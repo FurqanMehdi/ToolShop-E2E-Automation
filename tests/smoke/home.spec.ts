@@ -3432,7 +3432,10 @@ test("TC-PROD-022: Verify cart total updates after removing a product", async ({
     await cartPage.productQuantityInput.press("Enter");
 
     // Step 7: Calculate expected total
-    const expectedTotal = Number((addedProduct!.price * 2).toFixed(2));
+    // Step 7: Calculate expected total dynamically
+const expectedTotal = Number(
+  (addedProduct!.price * 2).toFixed(2),
+);
 
     // Step 8: Verify updated cart total
     await expect
