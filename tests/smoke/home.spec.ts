@@ -23,9 +23,7 @@ test.describe("Home Page Smoke Tests", () => {
     await expect(homePage.searchInput).toHaveValue("hammer");
   });
 
-  test("TC-HOME-003: Search results display matching product", async ({
-    page,
-  }) => {
+  test("TC-HOME-003: Search results display matching product", async ({ page }) => {
     const homePage = new HomePage(page);
 
     await homePage.openHomePage();
@@ -36,14 +34,10 @@ test.describe("Home Page Smoke Tests", () => {
         hasText: "Claw Hammer with Shock Reduction Grip",
       }),
     ).toBeVisible();
-    await expect(
-      homePage.productNames.filter({ hasText: "Combination Pliers" }),
-    ).toHaveCount(0);
+    await expect(homePage.productNames.filter({ hasText: "Combination Pliers" })).toHaveCount(0);
   });
 
-  test("TC-HOME-004: No products displayed for invalid search", async ({
-    page,
-  }) => {
+  test("TC-HOME-004: No products displayed for invalid search", async ({ page }) => {
     const homePage = new HomePage(page);
 
     await homePage.openHomePage();
@@ -62,15 +56,10 @@ test.describe("Home Page Smoke Tests", () => {
     await expect(homePage.maxPriceSlider).toBeVisible();
 
     await expect(homePage.minPriceSlider).toHaveAttribute("aria-valuenow", "1");
-    await expect(homePage.maxPriceSlider).toHaveAttribute(
-      "aria-valuenow",
-      "100",
-    );
+    await expect(homePage.maxPriceSlider).toHaveAttribute("aria-valuenow", "100");
   });
 
-  test("TC-FILTER-002: Minimum price slider increases with ArrowRight", async ({
-    page,
-  }) => {
+  test("TC-FILTER-002: Minimum price slider increases with ArrowRight", async ({ page }) => {
     const homePage = new HomePage(page);
 
     await homePage.openHomePage();
@@ -83,25 +72,17 @@ test.describe("Home Page Smoke Tests", () => {
     await expect(homePage.minPriceSlider).toHaveAttribute("aria-valuenow", "2");
   });
 
-  test("TC-FILTER-003: Maximum price slider increases with ArrowRight", async ({
-    page,
-  }) => {
+  test("TC-FILTER-003: Maximum price slider increases with ArrowRight", async ({ page }) => {
     const homePage = new HomePage(page);
 
     await homePage.openHomePage();
 
-    await expect(homePage.maxPriceSlider).toHaveAttribute(
-      "aria-valuenow",
-      "20",
-    );
+    await expect(homePage.maxPriceSlider).toHaveAttribute("aria-valuenow", "20");
 
     await homePage.maxPriceSlider.focus();
     await homePage.maxPriceSlider.press("ArrowRight");
 
-    await expect(homePage.maxPriceSlider).toHaveAttribute(
-      "aria-valuenow",
-      "21",
-    );
+    await expect(homePage.maxPriceSlider).toHaveAttribute("aria-valuenow", "21");
   });
 
   test("TC-FILTER-004: Product prices are visible", async ({ page }) => {
@@ -114,24 +95,18 @@ test.describe("Home Page Smoke Tests", () => {
 
     console.log("First product price:", priceText);
     const prices = await homePage.productPrices.allTextContents();
-    const numericPrices = prices.map((priceText) =>
-      Number(priceText.replace("$", "").trim()),
-    );
+    const numericPrices = prices.map((priceText) => Number(priceText.replace("$", "").trim()));
 
     console.log("All numeric prices:", numericPrices);
   });
 
-  test("TC-FILTER-005: Maximum price filter shows products within limit", async ({
-    page,
-  }) => {
+  test("TC-FILTER-005: Maximum price filter shows products within limit", async ({ page }) => {
     const homePage = new HomePage(page);
 
     await homePage.openHomePage();
 
     await homePage.setMaximumPrice(20);
-    const maxPrice = Number(
-      await homePage.maxPriceSlider.getAttribute("aria-valuenow"),
-    );
+    const maxPrice = Number(await homePage.maxPriceSlider.getAttribute("aria-valuenow"));
 
     await expect(async () => {
       const prices = await homePage.getProductPrices();
@@ -150,18 +125,14 @@ test.describe("Home Page Smoke Tests", () => {
     }
   });
 
-  test("TC-FILTER-006: Minimum price filter shows products within range", async ({
-    page,
-  }) => {
+  test("TC-FILTER-006: Minimum price filter shows products within range", async ({ page }) => {
     const homePage = new HomePage(page);
 
     await homePage.openHomePage();
 
     await homePage.setMinimumPrice(20);
 
-    const minPrice = Number(
-      await homePage.minPriceSlider.getAttribute("aria-valuenow"),
-    );
+    const minPrice = Number(await homePage.minPriceSlider.getAttribute("aria-valuenow"));
 
     await expect(async () => {
       const prices = await homePage.getProductPrices();
@@ -176,30 +147,22 @@ test.describe("Home Page Smoke Tests", () => {
     console.log("Filtered prices:", prices);
   });
 
-  test("TC-FILTER-007: Combined price range filters products correctly", async ({
-    page,
-  }) => {
+  test("TC-FILTER-007: Combined price range filters products correctly", async ({ page }) => {
     const homePage = new HomePage(page);
 
     await homePage.openHomePage();
 
     await homePage.setPriceRange(20, 40);
 
-    const minPrice = Number(
-      await homePage.minPriceSlider.getAttribute("aria-valuenow"),
-    );
+    const minPrice = Number(await homePage.minPriceSlider.getAttribute("aria-valuenow"));
 
-    const maxPrice = Number(
-      await homePage.maxPriceSlider.getAttribute("aria-valuenow"),
-    );
+    const maxPrice = Number(await homePage.maxPriceSlider.getAttribute("aria-valuenow"));
 
     await expect(async () => {
       const prices = await homePage.getProductPrices();
 
       expect(prices.length).toBeGreaterThan(0);
-      expect(
-        prices.every((price) => price >= minPrice && price <= maxPrice),
-      ).toBe(true);
+      expect(prices.every((price) => price >= minPrice && price <= maxPrice)).toBe(true);
     }).toPass({ timeout: 10000 });
 
     const prices = await homePage.getProductPrices();
@@ -225,33 +188,23 @@ test.describe("Home Page Smoke Tests", () => {
     await expect(page.getByText("There are no products found.")).toBeVisible();
   });
 
-  test("TC-FILTER-009: Price range resets to default after page refresh", async ({
-    page,
-  }) => {
+  test("TC-FILTER-009: Price range resets to default after page refresh", async ({ page }) => {
     const homePage = new HomePage(page);
 
     await homePage.openHomePage();
 
     await homePage.setMaximumPrice(20);
 
-    await expect(homePage.maxPriceSlider).toHaveAttribute(
-      "aria-valuenow",
-      "20",
-    );
+    await expect(homePage.maxPriceSlider).toHaveAttribute("aria-valuenow", "20");
 
     await page.reload();
 
     await expect(homePage.minPriceSlider).toHaveAttribute("aria-valuenow", "1");
 
-    await expect(homePage.maxPriceSlider).toHaveAttribute(
-      "aria-valuenow",
-      "100",
-    );
+    await expect(homePage.maxPriceSlider).toHaveAttribute("aria-valuenow", "100");
   });
 
-  test("TC-FILTER-010: Minimum slider moves beyond maximum price", async ({
-    page,
-  }) => {
+  test("TC-FILTER-010: Minimum slider moves beyond maximum price", async ({ page }) => {
     const homePage = new HomePage(page);
 
     await homePage.openHomePage();
@@ -272,13 +225,9 @@ test.describe("Home Page Smoke Tests", () => {
     await homePage.setMinimumPrice(50);
 
     // Step 4: Read the final slider values
-    const minPrice = Number(
-      await homePage.minPriceSlider.getAttribute("aria-valuenow"),
-    );
+    const minPrice = Number(await homePage.minPriceSlider.getAttribute("aria-valuenow"));
 
-    const maxPrice = Number(
-      await homePage.maxPriceSlider.getAttribute("aria-valuenow"),
-    );
+    const maxPrice = Number(await homePage.maxPriceSlider.getAttribute("aria-valuenow"));
 
     console.log("Minimum price after moving slider:", minPrice);
     console.log("Maximum price after moving slider:", maxPrice);
@@ -294,9 +243,7 @@ test.describe("Home Page Smoke Tests", () => {
     await expect(page.getByText("There are no products found.")).toBeVisible();
   });
 
-  test("TC-FILTER-011: Minimum and maximum price are equal", async ({
-    page,
-  }) => {
+  test("TC-FILTER-011: Minimum and maximum price are equal", async ({ page }) => {
     const homePage = new HomePage(page);
 
     await homePage.openHomePage();
@@ -308,15 +255,9 @@ test.describe("Home Page Smoke Tests", () => {
     await page.waitForTimeout(5000);
 
     // Step 3: Verify slider values
-    await expect(homePage.minPriceSlider).toHaveAttribute(
-      "aria-valuenow",
-      "20",
-    );
+    await expect(homePage.minPriceSlider).toHaveAttribute("aria-valuenow", "20");
 
-    await expect(homePage.maxPriceSlider).toHaveAttribute(
-      "aria-valuenow",
-      "20",
-    );
+    await expect(homePage.maxPriceSlider).toHaveAttribute("aria-valuenow", "20");
 
     // Step 4: Check whether products or the empty message are displayed
     const emptyMessage = page.getByText("There are no products found.");
@@ -342,9 +283,7 @@ test.describe("Home Page Smoke Tests", () => {
     }
   });
 
-  test("TC-FILTER-012: Products match the selected price range", async ({
-    page,
-  }) => {
+  test("TC-FILTER-012: Products match the selected price range", async ({ page }) => {
     const homePage = new HomePage(page);
 
     await homePage.openHomePage();
@@ -356,15 +295,9 @@ test.describe("Home Page Smoke Tests", () => {
     await page.waitForTimeout(3000);
 
     // Step 3: Verify the selected slider values
-    await expect(homePage.minPriceSlider).toHaveAttribute(
-      "aria-valuenow",
-      "20",
-    );
+    await expect(homePage.minPriceSlider).toHaveAttribute("aria-valuenow", "20");
 
-    await expect(homePage.maxPriceSlider).toHaveAttribute(
-      "aria-valuenow",
-      "25",
-    );
+    await expect(homePage.maxPriceSlider).toHaveAttribute("aria-valuenow", "25");
 
     // Step 4: Read displayed product prices
     const emptyMessage = page.getByText("There are no products found.");
@@ -387,9 +320,7 @@ test.describe("Home Page Smoke Tests", () => {
     }
   });
 
-  test("TC-FILTER-013: Minimum price cannot exceed maximum price", async ({
-    page,
-  }) => {
+  test("TC-FILTER-013: Minimum price cannot exceed maximum price", async ({ page }) => {
     const homePage = new HomePage(page);
 
     await homePage.openHomePage();
@@ -401,9 +332,7 @@ test.describe("Home Page Smoke Tests", () => {
     );
   });
 
-  test("TC-FILTER-014: Products respect the minimum price", async ({
-    page,
-  }) => {
+  test("TC-FILTER-014: Products respect the minimum price", async ({ page }) => {
     const homePage = new HomePage(page);
 
     await homePage.openHomePage();
@@ -415,10 +344,7 @@ test.describe("Home Page Smoke Tests", () => {
     await page.waitForTimeout(3000);
 
     // Step 3: Verify the minimum slider value
-    await expect(homePage.minPriceSlider).toHaveAttribute(
-      "aria-valuenow",
-      "20",
-    );
+    await expect(homePage.minPriceSlider).toHaveAttribute("aria-valuenow", "20");
 
     // Step 4: Check the displayed products
     const emptyMessage = page.getByText("There are no products found.");
@@ -440,9 +366,7 @@ test.describe("Home Page Smoke Tests", () => {
     }
   });
 
-  test("TC-FILTER-015: Products respect the maximum price", async ({
-    page,
-  }) => {
+  test("TC-FILTER-015: Products respect the maximum price", async ({ page }) => {
     const homePage = new HomePage(page);
 
     await homePage.openHomePage();
@@ -453,10 +377,7 @@ test.describe("Home Page Smoke Tests", () => {
     await page.waitForTimeout(3000);
 
     // Verify maximum slider value
-    await expect(homePage.maxPriceSlider).toHaveAttribute(
-      "aria-valuenow",
-      "25",
-    );
+    await expect(homePage.maxPriceSlider).toHaveAttribute("aria-valuenow", "25");
 
     const emptyMessage = page.getByText("There are no products found.");
 
@@ -476,9 +397,7 @@ test.describe("Home Page Smoke Tests", () => {
     }
   });
 
-  test("TC-FILTER-016: Products respect both price boundaries", async ({
-    page,
-  }) => {
+  test("TC-FILTER-016: Products respect both price boundaries", async ({ page }) => {
     const homePage = new HomePage(page);
 
     await homePage.openHomePage();
@@ -486,15 +405,9 @@ test.describe("Home Page Smoke Tests", () => {
     await homePage.setPriceRange(20, 25);
     await page.waitForTimeout(3000);
 
-    await expect(homePage.minPriceSlider).toHaveAttribute(
-      "aria-valuenow",
-      "20",
-    );
+    await expect(homePage.minPriceSlider).toHaveAttribute("aria-valuenow", "20");
 
-    await expect(homePage.maxPriceSlider).toHaveAttribute(
-      "aria-valuenow",
-      "25",
-    );
+    await expect(homePage.maxPriceSlider).toHaveAttribute("aria-valuenow", "25");
 
     const emptyMessage = page.getByText("There are no products found.");
 
@@ -515,9 +428,7 @@ test.describe("Home Page Smoke Tests", () => {
     }
   });
 
-  test("TC-FILTER-017: Price filter works across pagination", async ({
-    page,
-  }) => {
+  test("TC-FILTER-017: Price filter works across pagination", async ({ page }) => {
     const homePage = new HomePage(page);
 
     await homePage.openHomePage();
@@ -531,10 +442,7 @@ test.describe("Home Page Smoke Tests", () => {
     // Step 2: Verify the selected price range
     await expect(homePage.minPriceSlider).toHaveAttribute("aria-valuenow", "1");
 
-    await expect(homePage.maxPriceSlider).toHaveAttribute(
-      "aria-valuenow",
-      "30",
-    );
+    await expect(homePage.maxPriceSlider).toHaveAttribute("aria-valuenow", "30");
 
     // Step 3: Verify pagination controls
     await expect(homePage.nextPageButton).toBeVisible();
@@ -605,9 +513,7 @@ test.describe("Home Page Smoke Tests", () => {
     console.log("Successfully returned to Page 1.");
   });
 
-  test("TC-FILTER-018: Price filter remains applied across pagination", async ({
-    page,
-  }) => {
+  test("TC-FILTER-018: Price filter remains applied across pagination", async ({ page }) => {
     const homePage = new HomePage(page);
 
     await homePage.openHomePage();
@@ -621,10 +527,7 @@ test.describe("Home Page Smoke Tests", () => {
     // Step 2: Verify selected range on Page 1
     await expect(homePage.minPriceSlider).toHaveAttribute("aria-valuenow", "1");
 
-    await expect(homePage.maxPriceSlider).toHaveAttribute(
-      "aria-valuenow",
-      "30",
-    );
+    await expect(homePage.maxPriceSlider).toHaveAttribute("aria-valuenow", "30");
 
     // Verify Page 1 is active
     await expect(page.locator("li.page-item.active button")).toHaveAttribute(
@@ -654,10 +557,7 @@ test.describe("Home Page Smoke Tests", () => {
     // Step 4: Verify price range remains selected
     await expect(homePage.minPriceSlider).toHaveAttribute("aria-valuenow", "1");
 
-    await expect(homePage.maxPriceSlider).toHaveAttribute(
-      "aria-valuenow",
-      "30",
-    );
+    await expect(homePage.maxPriceSlider).toHaveAttribute("aria-valuenow", "30");
 
     // Verify Page 2 product prices
     const secondPagePrices = await homePage.getProductPrices();
@@ -680,17 +580,12 @@ test.describe("Home Page Smoke Tests", () => {
     // Step 6: Verify range remains selected after returning
     await expect(homePage.minPriceSlider).toHaveAttribute("aria-valuenow", "1");
 
-    await expect(homePage.maxPriceSlider).toHaveAttribute(
-      "aria-valuenow",
-      "30",
-    );
+    await expect(homePage.maxPriceSlider).toHaveAttribute("aria-valuenow", "30");
 
     console.log("Price filter remained applied across pagination.");
   });
 
-  test("TC-FILTER-019: Price filter resets to default range", async ({
-    page,
-  }) => {
+  test("TC-FILTER-019: Price filter resets to default range", async ({ page }) => {
     const homePage = new HomePage(page);
 
     await homePage.openHomePage();
@@ -704,10 +599,7 @@ test.describe("Home Page Smoke Tests", () => {
     // Verify the restricted range is applied
     await expect(homePage.minPriceSlider).toHaveAttribute("aria-valuenow", "1");
 
-    await expect(homePage.maxPriceSlider).toHaveAttribute(
-      "aria-valuenow",
-      "30",
-    );
+    await expect(homePage.maxPriceSlider).toHaveAttribute("aria-valuenow", "30");
 
     // Step 2: Click the X reset button
     await expect(homePage.resetSearchButton).toBeVisible();
@@ -719,10 +611,7 @@ test.describe("Home Page Smoke Tests", () => {
     // Step 3: Verify the default price range
     await expect(homePage.minPriceSlider).toHaveAttribute("aria-valuenow", "1");
 
-    await expect(homePage.maxPriceSlider).toHaveAttribute(
-      "aria-valuenow",
-      "100",
-    );
+    await expect(homePage.maxPriceSlider).toHaveAttribute("aria-valuenow", "100");
 
     // Step 4: Validate products after reset
     const resetPrices = await homePage.getProductPrices();
@@ -739,9 +628,7 @@ test.describe("Home Page Smoke Tests", () => {
     console.log("Price filter successfully reset to 1–100.");
   });
 
-  test("TC-FILTER-020: Search and price filter work together", async ({
-    page,
-  }) => {
+  test("TC-FILTER-020: Search and price filter work together", async ({ page }) => {
     const homePage = new HomePage(page);
 
     await homePage.openHomePage();
@@ -761,10 +648,7 @@ test.describe("Home Page Smoke Tests", () => {
     // Step 3: Verify selected price range
     await expect(homePage.minPriceSlider).toHaveAttribute("aria-valuenow", "1");
 
-    await expect(homePage.maxPriceSlider).toHaveAttribute(
-      "aria-valuenow",
-      "30",
-    );
+    await expect(homePage.maxPriceSlider).toHaveAttribute("aria-valuenow", "30");
 
     // Step 4: Capture search results and prices
     const productNames = await homePage.productNames.allTextContents();
@@ -791,9 +675,7 @@ test.describe("Home Page Smoke Tests", () => {
     console.log("Search and price filters work together.");
   });
 
-  test("TC-FILTER-021: Reset button clears search and price filters", async ({
-    page,
-  }) => {
+  test("TC-FILTER-021: Reset button clears search and price filters", async ({ page }) => {
     const homePage = new HomePage(page);
 
     await homePage.openHomePage();
@@ -809,10 +691,7 @@ test.describe("Home Page Smoke Tests", () => {
     // Verify the restricted range
     await expect(homePage.minPriceSlider).toHaveAttribute("aria-valuenow", "1");
 
-    await expect(homePage.maxPriceSlider).toHaveAttribute(
-      "aria-valuenow",
-      "30",
-    );
+    await expect(homePage.maxPriceSlider).toHaveAttribute("aria-valuenow", "30");
 
     // Step 3: Click the reset button
 
@@ -839,10 +718,7 @@ test.describe("Home Page Smoke Tests", () => {
     console.log("Search and price filters successfully reset.");
   });
 
-  test("TC-FILTER-022: Products display after clearing search", async ({
-    page,
-    homePage,
-  }) => {
+  test("TC-FILTER-022: Products display after clearing search", async ({ page, homePage }) => {
     await homePage.openHomePage();
 
     // Step 1: Search for Hammer
@@ -872,10 +748,7 @@ test.describe("Home Page Smoke Tests", () => {
     console.log("Products after clearing search:", productsAfterClear);
   });
 
-  test("TC-FILTER-023: Search results work across pagination", async ({
-    page,
-    homePage,
-  }) => {
+  test("TC-FILTER-023: Search results work across pagination", async ({ page, homePage }) => {
     await homePage.openHomePage();
 
     // Step 1: Search for Hammer
@@ -919,10 +792,7 @@ test.describe("Home Page Smoke Tests", () => {
     }
   });
 
-  test("TC-FILTER-024: Search results update when keyword changes", async ({
-    page,
-    homePage,
-  }) => {
+  test("TC-FILTER-024: Search results update when keyword changes", async ({ page, homePage }) => {
     await homePage.openHomePage();
 
     // Step 1: Search for Hammer
@@ -979,9 +849,7 @@ test.describe("Home Page Smoke Tests", () => {
     expect(productNames.length).toBeGreaterThan(0);
 
     // Step 5: Verify alphabetical ascending order
-    const normalizedNames = productNames.map((name) =>
-      name.trim().toLowerCase(),
-    );
+    const normalizedNames = productNames.map((name) => name.trim().toLowerCase());
 
     const sortedNames = [...normalizedNames].sort((a, b) => a.localeCompare(b));
 
@@ -1006,19 +874,14 @@ test.describe("Home Page Smoke Tests", () => {
     expect(productNames.length).toBeGreaterThan(0);
 
     // Step 5: Verify descending alphabetical order
-    const normalizedNames = productNames.map((name) =>
-      name.trim().toLowerCase(),
-    );
+    const normalizedNames = productNames.map((name) => name.trim().toLowerCase());
 
     const sortedNames = [...normalizedNames].sort((a, b) => b.localeCompare(a));
 
     expect(normalizedNames).toEqual(sortedNames);
   });
 
-  test("TC-SORT-003: Sort products by Price Low-High", async ({
-    page,
-    homePage,
-  }) => {
+  test("TC-SORT-003: Sort products by Price Low-High", async ({ page, homePage }) => {
     await homePage.openHomePage();
 
     await homePage.sortDropdown.selectOption("price,asc");
@@ -1037,10 +900,7 @@ test.describe("Home Page Smoke Tests", () => {
     console.log("Products sorted by price: Low to High", productPrices);
   });
 
-  test("TC-SORT-004: Sort products by Price High-Low", async ({
-    page,
-    homePage,
-  }) => {
+  test("TC-SORT-004: Sort products by Price High-Low", async ({ page, homePage }) => {
     await homePage.openHomePage();
 
     await homePage.sortDropdown.selectOption("price,desc");
@@ -1059,10 +919,7 @@ test.describe("Home Page Smoke Tests", () => {
     console.log("Products sorted by price: High to Low", productPrices);
   });
 
-  test("TC-SORT-005: Sort products by CO2 Rating A-E", async ({
-    page,
-    homePage,
-  }) => {
+  test("TC-SORT-005: Sort products by CO2 Rating A-E", async ({ page, homePage }) => {
     await homePage.openHomePage();
 
     await homePage.sortDropdown.selectOption("co2_rating,asc");
@@ -1095,9 +952,7 @@ test.describe("Home Page Smoke Tests", () => {
       );
 
       // Verify CO2 ratings are in A-E order on this page
-      const expectedRatings = [...ratings].sort(
-        (a, b) => ratingOrder[a] - ratingOrder[b],
-      );
+      const expectedRatings = [...ratings].sort((a, b) => ratingOrder[a] - ratingOrder[b]);
 
       expect(ratings).toEqual(expectedRatings);
 
@@ -1106,14 +961,9 @@ test.describe("Home Page Smoke Tests", () => {
       const nextButton = homePage.nextPageButton;
 
       // Check whether the Next button's parent <li> is disabled
-      const nextPageDisabled = await nextButton
-        .locator("xpath=ancestor::li")
-        .getAttribute("class");
+      const nextPageDisabled = await nextButton.locator("xpath=ancestor::li").getAttribute("class");
 
-      if (
-        !(await nextButton.isVisible()) ||
-        nextPageDisabled?.split(/\s+/).includes("disabled")
-      ) {
+      if (!(await nextButton.isVisible()) || nextPageDisabled?.split(/\s+/).includes("disabled")) {
         console.log("Last page reached. Pagination completed.");
         break;
       }
@@ -1125,10 +975,7 @@ test.describe("Home Page Smoke Tests", () => {
     }
   });
 
-  test("TC-SORT-006: Sort products by CO2 Rating E-A", async ({
-    page,
-    homePage,
-  }) => {
+  test("TC-SORT-006: Sort products by CO2 Rating E-A", async ({ page, homePage }) => {
     await homePage.openHomePage();
 
     await homePage.sortDropdown.selectOption("co2_rating,desc");
@@ -1161,9 +1008,7 @@ test.describe("Home Page Smoke Tests", () => {
       );
 
       // Verify ratings are in E-A order on this page
-      const expectedRatings = [...ratings].sort(
-        (a, b) => ratingOrder[a] - ratingOrder[b],
-      );
+      const expectedRatings = [...ratings].sort((a, b) => ratingOrder[a] - ratingOrder[b]);
 
       expect(ratings).toEqual(expectedRatings);
 
@@ -1171,14 +1016,9 @@ test.describe("Home Page Smoke Tests", () => {
 
       // Check whether the parent pagination item is disabled
       const nextButton = homePage.nextPageButton;
-      const nextPageClass = await nextButton
-        .locator("xpath=ancestor::li")
-        .getAttribute("class");
+      const nextPageClass = await nextButton.locator("xpath=ancestor::li").getAttribute("class");
 
-      if (
-        !(await nextButton.isVisible()) ||
-        nextPageClass?.split(/\s+/).includes("disabled")
-      ) {
+      if (!(await nextButton.isVisible()) || nextPageClass?.split(/\s+/).includes("disabled")) {
         console.log("Last page reached. Pagination completed.");
         break;
       }
@@ -1220,14 +1060,9 @@ test.describe("Home Page Smoke Tests", () => {
       console.log(`Page ${pageNumber} ratings:`, ratings);
 
       const nextButton = homePage.nextPageButton;
-      const nextPageClass = await nextButton
-        .locator("xpath=ancestor::li")
-        .getAttribute("class");
+      const nextPageClass = await nextButton.locator("xpath=ancestor::li").getAttribute("class");
 
-      if (
-        !(await nextButton.isVisible()) ||
-        nextPageClass?.split(/\s+/).includes("disabled")
-      ) {
+      if (!(await nextButton.isVisible()) || nextPageClass?.split(/\s+/).includes("disabled")) {
         break;
       }
 
@@ -1237,19 +1072,14 @@ test.describe("Home Page Smoke Tests", () => {
       pageNumber++;
     }
 
-    const expectedRatings = [...allRatings].sort(
-      (a, b) => ratingOrder[a] - ratingOrder[b],
-    );
+    const expectedRatings = [...allRatings].sort((a, b) => ratingOrder[a] - ratingOrder[b]);
 
     console.log("All collected ratings:", allRatings);
 
     expect(allRatings).toEqual(expectedRatings);
   });
 
-  test("TC-SORT-008: Verify default sort option on home page", async ({
-    page,
-    homePage,
-  }) => {
+  test("TC-SORT-008: Verify default sort option on home page", async ({ page, homePage }) => {
     await homePage.openHomePage();
 
     const selectedSortValue = await homePage.sortDropdown.inputValue();
@@ -1259,10 +1089,7 @@ test.describe("Home Page Smoke Tests", () => {
     expect(selectedSortValue).toBe("");
   });
 
-  test("TC-SORT-009: Verify products display with default sorting", async ({
-    page,
-    homePage,
-  }) => {
+  test("TC-SORT-009: Verify products display with default sorting", async ({ page, homePage }) => {
     await homePage.openHomePage();
 
     await expect(homePage.productNames.first()).toBeVisible({
@@ -1271,9 +1098,7 @@ test.describe("Home Page Smoke Tests", () => {
 
     const selectedSortValue = await homePage.sortDropdown.inputValue();
 
-    const productNames = (await homePage.productNames.allTextContents()).map(
-      (name) => name.trim(),
-    );
+    const productNames = (await homePage.productNames.allTextContents()).map((name) => name.trim());
 
     console.log("Default sort value:", selectedSortValue);
     console.log("Default product order:", productNames);
@@ -1282,10 +1107,7 @@ test.describe("Home Page Smoke Tests", () => {
     expect(productNames.length).toBeGreaterThan(0);
   });
 
-  test("TC-SORT-010: Verify default sorting after page reload", async ({
-    page,
-    homePage,
-  }) => {
+  test("TC-SORT-010: Verify default sorting after page reload", async ({ page, homePage }) => {
     await homePage.openHomePage();
 
     await expect(homePage.productNames.first()).toBeVisible({
@@ -1300,9 +1122,7 @@ test.describe("Home Page Smoke Tests", () => {
 
     const selectedSortValue = await homePage.sortDropdown.inputValue();
 
-    const productNames = (await homePage.productNames.allTextContents()).map(
-      (name) => name.trim(),
-    );
+    const productNames = (await homePage.productNames.allTextContents()).map((name) => name.trim());
 
     console.log("Sort value after reload:", selectedSortValue);
     console.log("Products after reload:", productNames);
@@ -1338,9 +1158,7 @@ test.describe("Home Page Smoke Tests", () => {
 
     console.log("Sorting reset to default after reload.");
 
-    const productNames = (await homePage.productNames.allTextContents()).map(
-      (name) => name.trim(),
-    );
+    const productNames = (await homePage.productNames.allTextContents()).map((name) => name.trim());
 
     console.log("Products after reload:", productNames);
 
@@ -1364,9 +1182,9 @@ test.describe("Home Page Smoke Tests", () => {
     await expect(homePage.sortDropdown).toHaveValue("name,asc");
 
     // Capture first page products
-    const firstPageProducts = (
-      await homePage.productNames.allTextContents()
-    ).map((name) => name.trim());
+    const firstPageProducts = (await homePage.productNames.allTextContents()).map((name) =>
+      name.trim(),
+    );
 
     console.log("First page products A-Z:", firstPageProducts);
 
@@ -1378,9 +1196,7 @@ test.describe("Home Page Smoke Tests", () => {
 
     await expect
       .poll(async () => {
-        const names = (await homePage.productNames.allTextContents()).map(
-          (name) => name.trim(),
-        );
+        const names = (await homePage.productNames.allTextContents()).map((name) => name.trim());
 
         return names.join("|");
       })
@@ -1391,9 +1207,9 @@ test.describe("Home Page Smoke Tests", () => {
       timeout: 15000,
     });
 
-    const secondPageProducts = (
-      await homePage.productNames.allTextContents()
-    ).map((name) => name.trim());
+    const secondPageProducts = (await homePage.productNames.allTextContents()).map((name) =>
+      name.trim(),
+    );
 
     const selectedSortValue = await homePage.sortDropdown.inputValue();
 
@@ -1407,10 +1223,7 @@ test.describe("Home Page Smoke Tests", () => {
     expect(secondPageProducts.length).toBeGreaterThan(0);
   });
 
-  test("TC-SORT-013: Verify alphabetical order on second page", async ({
-    page,
-    homePage,
-  }) => {
+  test("TC-SORT-013: Verify alphabetical order on second page", async ({ page, homePage }) => {
     await homePage.openHomePage();
 
     await expect(homePage.productNames.first()).toBeVisible({
@@ -1419,31 +1232,27 @@ test.describe("Home Page Smoke Tests", () => {
 
     await homePage.sortDropdown.selectOption("name,asc");
 
-    const firstPageProducts = (
-      await homePage.productNames.allTextContents()
-    ).map((name) => name.trim());
+    const firstPageProducts = (await homePage.productNames.allTextContents()).map((name) =>
+      name.trim(),
+    );
 
     await homePage.nextPageButton.click();
 
     await expect
       .poll(async () => {
-        const names = (await homePage.productNames.allTextContents()).map(
-          (name) => name.trim(),
-        );
+        const names = (await homePage.productNames.allTextContents()).map((name) => name.trim());
 
         return names.join("|");
       })
       .not.toBe(firstPageProducts.join("|"));
 
-    const secondPageProducts = (
-      await homePage.productNames.allTextContents()
-    ).map((name) => name.trim());
+    const secondPageProducts = (await homePage.productNames.allTextContents()).map((name) =>
+      name.trim(),
+    );
 
     console.log("Second page products A-Z:", secondPageProducts);
 
-    const expectedOrder = [...secondPageProducts].sort((a, b) =>
-      a.localeCompare(b),
-    );
+    const expectedOrder = [...secondPageProducts].sort((a, b) => a.localeCompare(b));
 
     expect(secondPageProducts).toEqual(expectedOrder);
   });
@@ -1462,17 +1271,15 @@ test.describe("Home Page Smoke Tests", () => {
 
     await expect(homePage.sortDropdown).toHaveValue("name,asc");
 
-    const firstPageProducts = (
-      await homePage.productNames.allTextContents()
-    ).map((name) => name.trim());
+    const firstPageProducts = (await homePage.productNames.allTextContents()).map((name) =>
+      name.trim(),
+    );
 
     await homePage.nextPageButton.click();
 
     await expect
       .poll(async () => {
-        const names = (await homePage.productNames.allTextContents()).map(
-          (name) => name.trim(),
-        );
+        const names = (await homePage.productNames.allTextContents()).map((name) => name.trim());
 
         return names.join("|");
       })
@@ -1480,10 +1287,7 @@ test.describe("Home Page Smoke Tests", () => {
 
     await expect(homePage.sortDropdown).toHaveValue("name,asc");
 
-    console.log(
-      "Selected sort on second page:",
-      await homePage.sortDropdown.inputValue(),
-    );
+    console.log("Selected sort on second page:", await homePage.sortDropdown.inputValue());
   });
 
   test("TC-SORT-015: Verify Price Low-High sorting persists on second page", async ({
@@ -1500,17 +1304,15 @@ test.describe("Home Page Smoke Tests", () => {
 
     await expect(homePage.sortDropdown).toHaveValue("price,asc");
 
-    const firstPageProducts = (
-      await homePage.productNames.allTextContents()
-    ).map((name) => name.trim());
+    const firstPageProducts = (await homePage.productNames.allTextContents()).map((name) =>
+      name.trim(),
+    );
 
     await homePage.nextPageButton.click();
 
     await expect
       .poll(async () => {
-        const names = (await homePage.productNames.allTextContents()).map(
-          (name) => name.trim(),
-        );
+        const names = (await homePage.productNames.allTextContents()).map((name) => name.trim());
 
         return names.join("|");
       })
@@ -1518,10 +1320,7 @@ test.describe("Home Page Smoke Tests", () => {
 
     await expect(homePage.sortDropdown).toHaveValue("price,asc");
 
-    console.log(
-      "Selected sort on second page:",
-      await homePage.sortDropdown.inputValue(),
-    );
+    console.log("Selected sort on second page:", await homePage.sortDropdown.inputValue());
   });
 
   test("TC-SORT-016: Verify product prices are ascending on second page", async ({
@@ -1538,25 +1337,25 @@ test.describe("Home Page Smoke Tests", () => {
 
     await expect(homePage.sortDropdown).toHaveValue("price,asc");
 
-    const firstPagePrices = (
-      await homePage.productPrices.allTextContents()
-    ).map((price) => price.trim());
+    const firstPagePrices = (await homePage.productPrices.allTextContents()).map((price) =>
+      price.trim(),
+    );
 
     await homePage.nextPageButton.click();
 
     await expect
       .poll(async () => {
-        const prices = (await homePage.productPrices.allTextContents()).map(
-          (price) => price.trim(),
+        const prices = (await homePage.productPrices.allTextContents()).map((price) =>
+          price.trim(),
         );
 
         return prices.join("|");
       })
       .not.toBe(firstPagePrices.join("|"));
 
-    const secondPagePrices = (
-      await homePage.productPrices.allTextContents()
-    ).map((price) => Number(price.replace(/[^0-9.]/g, "")));
+    const secondPagePrices = (await homePage.productPrices.allTextContents()).map((price) =>
+      Number(price.replace(/[^0-9.]/g, "")),
+    );
 
     console.log("Second page prices Low-High:", secondPagePrices);
 
@@ -1579,25 +1378,25 @@ test.describe("Home Page Smoke Tests", () => {
 
     await expect(homePage.sortDropdown).toHaveValue("price,desc");
 
-    const firstPagePrices = (
-      await homePage.productPrices.allTextContents()
-    ).map((price) => price.trim());
+    const firstPagePrices = (await homePage.productPrices.allTextContents()).map((price) =>
+      price.trim(),
+    );
 
     await homePage.nextPageButton.click();
 
     await expect
       .poll(async () => {
-        const prices = (await homePage.productPrices.allTextContents()).map(
-          (price) => price.trim(),
+        const prices = (await homePage.productPrices.allTextContents()).map((price) =>
+          price.trim(),
         );
 
         return prices.join("|");
       })
       .not.toBe(firstPagePrices.join("|"));
 
-    const secondPagePrices = (
-      await homePage.productPrices.allTextContents()
-    ).map((price) => Number(price.replace(/[^0-9.]/g, "")));
+    const secondPagePrices = (await homePage.productPrices.allTextContents()).map((price) =>
+      Number(price.replace(/[^0-9.]/g, "")),
+    );
 
     console.log("Second page prices High-Low:", secondPagePrices);
 
@@ -1636,8 +1435,8 @@ test.describe("Home Page Smoke Tests", () => {
     await expect(homePage.previousPageButton).toBeDisabled();
 
     // Verify products are sorted in ascending price order
-    const prices = (await homePage.productPrices.allTextContents()).map(
-      (price) => Number(price.replace(/[^0-9.]/g, "")),
+    const prices = (await homePage.productPrices.allTextContents()).map((price) =>
+      Number(price.replace(/[^0-9.]/g, "")),
     );
 
     const expectedOrder = [...prices].sort((a, b) => a - b);
@@ -1645,10 +1444,7 @@ test.describe("Home Page Smoke Tests", () => {
     expect(prices).toEqual(expectedOrder);
   });
 
-  test("TC-PAG-001: Verify navigation between Page 1 and Page 2", async ({
-    page,
-    homePage,
-  }) => {
+  test("TC-PAG-001: Verify navigation between Page 1 and Page 2", async ({ page, homePage }) => {
     await homePage.openHomePage();
 
     // Step 1: Verify Page 1 is loaded
@@ -1661,9 +1457,9 @@ test.describe("Home Page Smoke Tests", () => {
       "Page-1",
     );
 
-    const firstPageProducts = (
-      await homePage.productNames.allTextContents()
-    ).map((name) => name.trim());
+    const firstPageProducts = (await homePage.productNames.allTextContents()).map((name) =>
+      name.trim(),
+    );
 
     expect(firstPageProducts.length).toBeGreaterThan(0);
 
@@ -1679,17 +1475,15 @@ test.describe("Home Page Smoke Tests", () => {
     // Step 4: Verify Page 2 products are different
     await expect
       .poll(async () => {
-        const names = (await homePage.productNames.allTextContents()).map(
-          (name) => name.trim(),
-        );
+        const names = (await homePage.productNames.allTextContents()).map((name) => name.trim());
 
         return names.join("|");
       })
       .not.toBe(firstPageProducts.join("|"));
 
-    const secondPageProducts = (
-      await homePage.productNames.allTextContents()
-    ).map((name) => name.trim());
+    const secondPageProducts = (await homePage.productNames.allTextContents()).map((name) =>
+      name.trim(),
+    );
 
     expect(secondPageProducts.length).toBeGreaterThan(0);
 
@@ -1705,9 +1499,7 @@ test.describe("Home Page Smoke Tests", () => {
     // Step 7: Verify original Page 1 products are displayed
     await expect
       .poll(async () => {
-        const names = (await homePage.productNames.allTextContents()).map(
-          (name) => name.trim(),
-        );
+        const names = (await homePage.productNames.allTextContents()).map((name) => name.trim());
 
         return names.join("|");
       })
@@ -1726,9 +1518,7 @@ test.describe("Home Page Smoke Tests", () => {
 
     const productsBefore = await homePage.productNames.allTextContents();
 
-    await expect(homePage.previousPageButton.locator("..")).toHaveClass(
-      /disabled/,
-    );
+    await expect(homePage.previousPageButton.locator("..")).toHaveClass(/disabled/);
 
     await expect(activePage).toHaveAttribute("aria-label", "Page-1");
 
@@ -1737,10 +1527,7 @@ test.describe("Home Page Smoke Tests", () => {
     expect(productsAfter).toEqual(productsBefore);
   });
 
-  test("TC-PAG-003: Verify Next button is disabled on last page", async ({
-    page,
-    homePage,
-  }) => {
+  test("TC-PAG-003: Verify Next button is disabled on last page", async ({ page, homePage }) => {
     await homePage.openHomePage();
 
     await expect(homePage.productNames.first()).toBeVisible({
@@ -1761,9 +1548,7 @@ test.describe("Home Page Smoke Tests", () => {
     await expect(homePage.nextPageButton.locator("..")).toHaveClass(/disabled/);
 
     // Verify Previous button is enabled
-    await expect(homePage.previousPageButton.locator("..")).not.toHaveClass(
-      /disabled/,
-    );
+    await expect(homePage.previousPageButton.locator("..")).not.toHaveClass(/disabled/);
   });
 
   test("TC-PAG-004: Verify pagination buttons are enabled on intermediate pages", async ({
@@ -1784,20 +1569,13 @@ test.describe("Home Page Smoke Tests", () => {
         `Page-${pageNumber}`,
       );
 
-      await expect(homePage.previousPageButton.locator("..")).not.toHaveClass(
-        /disabled/,
-      );
+      await expect(homePage.previousPageButton.locator("..")).not.toHaveClass(/disabled/);
 
-      await expect(homePage.nextPageButton.locator("..")).not.toHaveClass(
-        /disabled/,
-      );
+      await expect(homePage.nextPageButton.locator("..")).not.toHaveClass(/disabled/);
     }
   });
 
-  test("TC-PAG-005: Verify product list updates across all pages", async ({
-    page,
-    homePage,
-  }) => {
+  test("TC-PAG-005: Verify product list updates across all pages", async ({ page, homePage }) => {
     await homePage.openHomePage();
 
     await expect(homePage.productNames.first()).toBeVisible({
@@ -1827,10 +1605,7 @@ test.describe("Home Page Smoke Tests", () => {
     }
   });
 
-  test("TC-PAG-006: Verify direct page-number navigation", async ({
-    page,
-    homePage,
-  }) => {
+  test("TC-PAG-006: Verify direct page-number navigation", async ({ page, homePage }) => {
     await homePage.openHomePage();
 
     await expect(homePage.productNames.first()).toBeVisible({
@@ -1907,9 +1682,7 @@ test.describe("Home Page Smoke Tests", () => {
     await expect(homePage.handToolsCategory).toBeChecked();
 
     // Wait until 3 pages are available
-    const pageButtons = page.locator(
-      'li.page-item button[aria-label^="Page-"]',
-    );
+    const pageButtons = page.locator('li.page-item button[aria-label^="Page-"]');
 
     await expect(pageButtons).toHaveCount(3, { timeout: 10000 });
 
@@ -2032,9 +1805,7 @@ test.describe("Home Page Smoke Tests", () => {
     const page1Products = await homePage.productNames.allTextContents();
 
     // Step 2: Verify Previous button is disabled on Page 1
-    await expect(homePage.previousPageButton.locator("..")).toHaveClass(
-      /disabled/,
-    );
+    await expect(homePage.previousPageButton.locator("..")).toHaveClass(/disabled/);
 
     // Step 3: Navigate from Page 1 to Page 3
     await homePage.getPageButton(3).click();
@@ -2054,9 +1825,7 @@ test.describe("Home Page Smoke Tests", () => {
     const page3Products = await homePage.productNames.allTextContents();
 
     // Step 4: Verify Previous button is enabled on Page 3
-    await expect(homePage.previousPageButton.locator("..")).not.toHaveClass(
-      /disabled/,
-    );
+    await expect(homePage.previousPageButton.locator("..")).not.toHaveClass(/disabled/);
 
     // Step 5: Navigate from Page 3 to Page 2
     await homePage.previousPageButton.click();
@@ -2093,9 +1862,7 @@ test.describe("Home Page Smoke Tests", () => {
     expect(page1Products).not.toEqual(page2Products);
 
     // Step 8: Verify Previous button is disabled on Page 1
-    await expect(homePage.previousPageButton.locator("..")).toHaveClass(
-      /disabled/,
-    );
+    await expect(homePage.previousPageButton.locator("..")).toHaveClass(/disabled/);
   });
 
   test("TC-PAG-012: Pagination resets to Page 1 after browser refresh", async ({
@@ -2146,15 +1913,10 @@ test.describe("Home Page Smoke Tests", () => {
       .toEqual(page1Products);
 
     // Step 6: Verify Previous button is disabled
-    await expect(homePage.previousPageButton.locator("..")).toHaveClass(
-      /disabled/,
-    );
+    await expect(homePage.previousPageButton.locator("..")).toHaveClass(/disabled/);
   });
 
-  test("TC-PAG-013: URL remains unchanged during pagination", async ({
-    page,
-    homePage,
-  }) => {
+  test("TC-PAG-013: URL remains unchanged during pagination", async ({ page, homePage }) => {
     // Step 1: Open Home Page
     await homePage.openHomePage();
 
@@ -2202,10 +1964,7 @@ test.describe("Home Page Smoke Tests", () => {
     expect(page.url()).toBe(initialURL);
   });
 
-  test("TC-PAG-014: Browser Back and Forward navigation", async ({
-    page,
-    homePage,
-  }) => {
+  test("TC-PAG-014: Browser Back and Forward navigation", async ({ page, homePage }) => {
     // Step 1: Create previous browser history entry
     await page.goto("data:text/html,<h1>Previous Page</h1>");
 
@@ -2385,10 +2144,7 @@ test.describe("Home Page Smoke Tests", () => {
       .toEqual(page3Products);
   });
 
-  test("TC-PAG-018: Search trims leading and trailing spaces", async ({
-    page,
-    homePage,
-  }) => {
+  test("TC-PAG-018: Search trims leading and trailing spaces", async ({ page, homePage }) => {
     // Step 1: Open Home Page
     await homePage.openHomePage();
 
@@ -2481,10 +2237,7 @@ test.describe("Home Page Smoke Tests", () => {
       .toEqual(page3Products);
   });
 
-  test("TC-PAG-020: Search with special characters", async ({
-    page,
-    homePage,
-  }) => {
+  test("TC-PAG-020: Search with special characters", async ({ page, homePage }) => {
     // Step 1: Open Home Page
     await homePage.openHomePage();
 
@@ -2593,10 +2346,7 @@ test.describe("Home Page Smoke Tests", () => {
       .toEqual(page3Products);
   });
 
-  test("TC-PAG-023: Search using partial product name", async ({
-    page,
-    homePage,
-  }) => {
+  test("TC-PAG-023: Search using partial product name", async ({ page, homePage }) => {
     await homePage.openHomePage();
 
     await homePage.getPageButton(3).click();
@@ -2612,9 +2362,7 @@ test.describe("Home Page Smoke Tests", () => {
 
     await expect(homePage.searchCaption).toContainText("Searched for: Plie");
 
-    await expect
-      .poll(async () => await homePage.productNames.count())
-      .toBeGreaterThan(0);
+    await expect.poll(async () => await homePage.productNames.count()).toBeGreaterThan(0);
 
     await expect(homePage.searchInput).toHaveValue("");
 
@@ -2630,10 +2378,7 @@ test.describe("Home Page Smoke Tests", () => {
       .toEqual(page3Products);
   });
 
-  test("TC-PAG-024: Clear search using keyboard input", async ({
-    page,
-    homePage,
-  }) => {
+  test("TC-PAG-024: Clear search using keyboard input", async ({ page, homePage }) => {
     await homePage.openHomePage();
 
     await homePage.getPageButton(3).click();
@@ -2674,19 +2419,14 @@ test.describe("Home Page Smoke Tests", () => {
       .toEqual(page3Products);
   });
 
-  test("TC-CAT-001: Filter products by a single category", async ({
-    page,
-    homePage,
-  }) => {
+  test("TC-CAT-001: Filter products by a single category", async ({ page, homePage }) => {
     await homePage.openHomePage();
 
     await homePage.handToolsCategory.check();
 
     await expect(homePage.handToolsCategory).toBeChecked();
 
-    await expect
-      .poll(async () => await homePage.productNames.count())
-      .toBeGreaterThan(0);
+    await expect.poll(async () => await homePage.productNames.count()).toBeGreaterThan(0);
 
     await expect(homePage.nextPageButton).toBeVisible();
 
@@ -2696,19 +2436,14 @@ test.describe("Home Page Smoke Tests", () => {
     expect(productNames.length).toBeGreaterThan(0);
   });
 
-  test("TC-CAT-002: Filter products by Power Tools", async ({
-    page,
-    homePage,
-  }) => {
+  test("TC-CAT-002: Filter products by Power Tools", async ({ page, homePage }) => {
     await homePage.openHomePage();
 
     await homePage.powerToolsCategory.check();
 
     await expect(homePage.powerToolsCategory).toBeChecked();
 
-    await expect
-      .poll(async () => await homePage.productNames.count())
-      .toBeGreaterThan(0);
+    await expect.poll(async () => await homePage.productNames.count()).toBeGreaterThan(0);
 
     await expect(homePage.nextPageButton).toBeHidden();
 
@@ -2736,16 +2471,11 @@ test.describe("Home Page Smoke Tests", () => {
 
     await expect(homePage.powerToolsCategory).toBeChecked();
 
-    await expect
-      .poll(async () => await homePage.productNames.count())
-      .toBeGreaterThan(0);
+    await expect.poll(async () => await homePage.productNames.count()).toBeGreaterThan(0);
 
     await expect(homePage.nextPageButton).toBeHidden();
   });
-  test("TC-CAT-004: Select multiple categories simultaneously", async ({
-    page,
-    homePage,
-  }) => {
+  test("TC-CAT-004: Select multiple categories simultaneously", async ({ page, homePage }) => {
     await homePage.openHomePage();
 
     await homePage.handToolsCategory.check();
@@ -2754,9 +2484,7 @@ test.describe("Home Page Smoke Tests", () => {
     await expect(homePage.handToolsCategory).toBeChecked();
     await expect(homePage.powerToolsCategory).toBeChecked();
 
-    await expect
-      .poll(async () => await homePage.productNames.count())
-      .toBeGreaterThan(0);
+    await expect.poll(async () => await homePage.productNames.count()).toBeGreaterThan(0);
 
     await expect(homePage.nextPageButton).toBeVisible();
   });
@@ -2780,9 +2508,7 @@ test.describe("Home Page Smoke Tests", () => {
     await expect(homePage.handToolsCategory).not.toBeChecked();
     await expect(homePage.powerToolsCategory).toBeChecked();
 
-    await expect
-      .poll(async () => await homePage.productNames.count())
-      .toBeGreaterThan(0);
+    await expect.poll(async () => await homePage.productNames.count()).toBeGreaterThan(0);
 
     await expect(homePage.nextPageButton).toBeHidden();
   });
@@ -2804,9 +2530,7 @@ test.describe("Home Page Smoke Tests", () => {
     await expect(homePage.handToolsCategory).not.toBeChecked();
     await expect(homePage.powerToolsCategory).not.toBeChecked();
 
-    await expect
-      .poll(async () => await homePage.productNames.count())
-      .toBe(originalProductCount);
+    await expect.poll(async () => await homePage.productNames.count()).toBe(originalProductCount);
 
     await expect(page.locator("li.page-item.active button")).toHaveAttribute(
       "aria-label",
@@ -2814,10 +2538,7 @@ test.describe("Home Page Smoke Tests", () => {
     );
   });
 
-  test("TC-CAT-007: Category filter resets pagination", async ({
-    page,
-    homePage,
-  }) => {
+  test("TC-CAT-007: Category filter resets pagination", async ({ page, homePage }) => {
     await homePage.openHomePage();
 
     await homePage.handToolsCategory.check();
@@ -2845,10 +2566,7 @@ test.describe("Home Page Smoke Tests", () => {
     await expect(homePage.productNames.first()).toBeVisible();
   });
 
-  test("TC-CAT-008: Category filter resets after page refresh", async ({
-    page,
-    homePage,
-  }) => {
+  test("TC-CAT-008: Category filter resets after page refresh", async ({ page, homePage }) => {
     await homePage.openHomePage();
 
     await homePage.handToolsCategory.check();
@@ -2864,19 +2582,14 @@ test.describe("Home Page Smoke Tests", () => {
     await expect(homePage.nextPageButton).toBeVisible();
   });
 
-  test("TC-BRAND-001: Filter products by a single brand", async ({
-    page,
-    homePage,
-  }) => {
+  test("TC-BRAND-001: Filter products by a single brand", async ({ page, homePage }) => {
     await homePage.openHomePage();
 
     await homePage.forgeFlexBrand.check();
 
     await expect(homePage.forgeFlexBrand).toBeChecked();
 
-    await expect
-      .poll(async () => await homePage.productNames.count())
-      .toBeGreaterThan(0);
+    await expect.poll(async () => await homePage.productNames.count()).toBeGreaterThan(0);
 
     await expect(homePage.productNames.first()).toBeVisible();
 
@@ -2885,19 +2598,14 @@ test.describe("Home Page Smoke Tests", () => {
     expect(productCount).toBeGreaterThan(0);
   });
 
-  test("TC-BRAND-002: Filter products by MightyCraft Hardware", async ({
-    page,
-    homePage,
-  }) => {
+  test("TC-BRAND-002: Filter products by MightyCraft Hardware", async ({ page, homePage }) => {
     await homePage.openHomePage();
 
     await homePage.mightyCraftBrand.check();
 
     await expect(homePage.mightyCraftBrand).toBeChecked();
 
-    await expect
-      .poll(async () => await homePage.productNames.count())
-      .toBeGreaterThan(0);
+    await expect.poll(async () => await homePage.productNames.count()).toBeGreaterThan(0);
 
     await expect(homePage.productNames.first()).toBeVisible();
 
@@ -2916,9 +2624,7 @@ test.describe("Home Page Smoke Tests", () => {
     await expect(homePage.forgeFlexBrand).toBeChecked();
     await expect(homePage.mightyCraftBrand).toBeChecked();
 
-    await expect
-      .poll(async () => await homePage.productNames.count())
-      .toBeGreaterThan(0);
+    await expect.poll(async () => await homePage.productNames.count()).toBeGreaterThan(0);
 
     await expect(homePage.nextPageButton).toBeVisible();
   });
@@ -2941,17 +2647,12 @@ test.describe("Home Page Smoke Tests", () => {
     await expect(homePage.forgeFlexBrand).not.toBeChecked();
     await expect(homePage.mightyCraftBrand).toBeChecked();
 
-    await expect
-      .poll(async () => await homePage.productNames.count())
-      .toBeGreaterThan(0);
+    await expect.poll(async () => await homePage.productNames.count()).toBeGreaterThan(0);
 
     await expect(homePage.nextPageButton).toBeHidden();
   });
 
-  test("TC-BRAND-005: Clear all selected brand filters", async ({
-    page,
-    homePage,
-  }) => {
+  test("TC-BRAND-005: Clear all selected brand filters", async ({ page, homePage }) => {
     await homePage.openHomePage();
 
     await homePage.forgeFlexBrand.check();
@@ -2970,10 +2671,7 @@ test.describe("Home Page Smoke Tests", () => {
     await expect(homePage.productNames.first()).toBeVisible();
   });
 
-  test("TC-BRAND-006: Brand filter resets pagination to Page 1", async ({
-    page,
-    homePage,
-  }) => {
+  test("TC-BRAND-006: Brand filter resets pagination to Page 1", async ({ page, homePage }) => {
     await homePage.openHomePage();
 
     // Navigate to Page 2
@@ -2992,10 +2690,7 @@ test.describe("Home Page Smoke Tests", () => {
     await expect(homePage.productNames.first()).toBeVisible();
   });
 
-  test("TC-SUS-001: Filter eco-friendly products", async ({
-    page,
-    homePage,
-  }) => {
+  test("TC-SUS-001: Filter eco-friendly products", async ({ page, homePage }) => {
     await homePage.openHomePage();
 
     await homePage.ecoFriendlyFilter.check();
@@ -3060,10 +2755,7 @@ test.describe("Home Page Smoke Tests", () => {
     await expect(homePage.nextPageButton).toBeVisible();
   });
 
-  test("TC-SUS-005: Eco-friendly filter resets after page refresh", async ({
-    page,
-    homePage,
-  }) => {
+  test("TC-SUS-005: Eco-friendly filter resets after page refresh", async ({ page, homePage }) => {
     await homePage.openHomePage();
 
     await homePage.ecoFriendlyFilter.check();
@@ -3076,10 +2768,7 @@ test.describe("Home Page Smoke Tests", () => {
     await expect(homePage.nextPageButton).toBeVisible();
   });
 
-  test("TC-PROD-001: Verify product cards display", async ({
-    page,
-    homePage,
-  }) => {
+  test("TC-PROD-001: Verify product cards display", async ({ page, homePage }) => {
     await homePage.openHomePage();
 
     await expect(homePage.productCards.first()).toBeVisible();
@@ -3135,10 +2824,7 @@ test.describe("Home Page Smoke Tests", () => {
     await expect(productDetailPage.productSpecifications).toBeVisible();
   });
 
-  test("TC-PROD-004: Verify default product quantity", async ({
-    homePage,
-    productDetailPage,
-  }) => {
+  test("TC-PROD-004: Verify default product quantity", async ({ homePage, productDetailPage }) => {
     await homePage.openHomePage();
 
     await homePage.productCards.first().click();
@@ -3146,10 +2832,7 @@ test.describe("Home Page Smoke Tests", () => {
     await expect(productDetailPage.quantityInput).toHaveValue("1");
   });
 
-  test("TC-PROD-005: Increase product quantity", async ({
-    homePage,
-    productDetailPage,
-  }) => {
+  test("TC-PROD-005: Increase product quantity", async ({ homePage, productDetailPage }) => {
     await homePage.openHomePage();
 
     await homePage.productCards.first().click();
@@ -3159,10 +2842,7 @@ test.describe("Home Page Smoke Tests", () => {
     await expect(productDetailPage.quantityInput).toHaveValue("2");
   });
 
-  test("TC-PROD-006: Decrease product quantity", async ({
-    homePage,
-    productDetailPage,
-  }) => {
+  test("TC-PROD-006: Decrease product quantity", async ({ homePage, productDetailPage }) => {
     await homePage.openHomePage();
 
     await homePage.productCards.first().click();
@@ -3216,10 +2896,7 @@ test.describe("Home Page Smoke Tests", () => {
     await expect(productDetailPage.quantityInput).toHaveValue("5");
   });
 
-  test("TC-PROD-010: Add product to cart successfully", async ({
-    homePage,
-    productDetailPage,
-  }) => {
+  test("TC-PROD-010: Add product to cart successfully", async ({ homePage, productDetailPage }) => {
     await homePage.openHomePage();
 
     await homePage.productCards.first().click();
@@ -3231,10 +2908,7 @@ test.describe("Home Page Smoke Tests", () => {
     );
   });
 
-  test("TC-PROD-011: Add multiple quantities to cart", async ({
-    homePage,
-    productDetailPage,
-  }) => {
+  test("TC-PROD-011: Add multiple quantities to cart", async ({ homePage, productDetailPage }) => {
     await homePage.openHomePage();
 
     await homePage.productCards.first().click();
@@ -3281,9 +2955,7 @@ test.describe("Home Page Smoke Tests", () => {
     await homePage.inStockProductCards.first().click();
 
     // Capture dynamic product name and unit price
-    const productName = (
-      await productDetailPage.productName.textContent()
-    )?.trim();
+    const productName = (await productDetailPage.productName.textContent())?.trim();
 
     const priceText = await productDetailPage.productPrice.textContent();
 
@@ -3327,9 +2999,7 @@ test.describe("Home Page Smoke Tests", () => {
     await homePage.inStockProductCards.first().click();
 
     // Capture dynamic product details
-    const productName = (
-      await productDetailPage.productName.textContent()
-    )?.trim();
+    const productName = (await productDetailPage.productName.textContent())?.trim();
 
     const priceText = await productDetailPage.productPrice.textContent();
 
@@ -3543,9 +3213,7 @@ test.describe("Home Page Smoke Tests", () => {
         continue;
       }
 
-      const productName = (
-        await productDetailPage.productName.textContent()
-      )?.trim();
+      const productName = (await productDetailPage.productName.textContent())?.trim();
 
       if (!productName || addedProducts.includes(productName)) {
         continue;
@@ -3556,9 +3224,7 @@ test.describe("Home Page Smoke Tests", () => {
 
       addedProducts.push(productName);
 
-      await expect(homePage.cartQuantity).toHaveText(
-        String(addedProducts.length),
-      );
+      await expect(homePage.cartQuantity).toHaveText(String(addedProducts.length));
     }
 
     expect(addedProducts).toHaveLength(2);
@@ -3586,102 +3252,123 @@ test.describe("Home Page Smoke Tests", () => {
     await expect(cartPage.productTitle).toHaveText(addedProducts[1]);
   });
 
-  test("TC-PROD-022: Verify cart total updates after removing a product", async ({
-    page,
-    homePage,
-    productDetailPage,
-    cartPage,
-  }) => {
-    // Step 1: Open Home Page
-    await homePage.openHomePage();
+  
+test("TC-PROD-022: Verify cart total updates after removing a product", async ({
+  page,
+  homePage,
+  productDetailPage,
+  cartPage,
+}) => {
+  // Step 1: Open Home Page
+  await homePage.openHomePage();
 
-    await expect(homePage.productCards.first()).toBeVisible();
+  await expect(homePage.productCards.first()).toBeVisible();
 
-    // Step 2: Collect product URLs
-    const productUrls = await homePage.productCards.evaluateAll((cards) =>
-      cards.map((card) => (card as HTMLAnchorElement).href),
+  // Step 2: Collect product URLs
+  const productUrls = await homePage.productCards.evaluateAll((cards) =>
+    cards.map((card) => (card as HTMLAnchorElement).href),
+  );
+
+  const addedProducts: {
+    name: string;
+    price: number;
+    quantity: number;
+  }[] = [];
+
+  // Generic function to calculate expected cart total
+  const calculateExpectedTotal = (
+    products: { price: number; quantity: number }[],
+  ) => {
+    const total = products.reduce(
+      (sum, product) => sum + product.price * product.quantity,
+      0,
     );
 
-    const addedProducts: { name: string; price: number }[] = [];
+    return Number(total.toFixed(2));
+  };
 
-    // Step 3: Find and add two available products
-    for (const productUrl of productUrls) {
-      if (addedProducts.length === 2) break;
+  // Step 3: Find and add two available products
+  for (const productUrl of productUrls) {
+    if (addedProducts.length === 2) break;
 
-      await page.goto(productUrl);
+    await page.goto(productUrl);
 
-      await expect(productDetailPage.productName).toBeVisible();
+    await expect(productDetailPage.productName).toBeVisible();
 
-      // Skip out-of-stock products
-      if (await productDetailPage.outOfStockMessage.isVisible()) {
-        continue;
-      }
-
-      const name = (await productDetailPage.productName.textContent())?.trim();
-      const priceText = await productDetailPage.productPrice.textContent();
-      const price = Number(priceText?.replace(/[^0-9.]/g, ""));
-
-      // Skip invalid or duplicate products
-      if (!name || !price || addedProducts.some((p) => p.name === name)) {
-        continue;
-      }
-
-      // Add product to cart
-      await expect(productDetailPage.addToCartButton).toBeEnabled();
-      await productDetailPage.addToCartButton.click();
-
-      // Verify cart quantity
-      await expect(homePage.cartQuantity).toHaveText(
-        String(addedProducts.length + 1),
-      );
-
-      addedProducts.push({ name, price });
+    // Skip out-of-stock products
+    if (await productDetailPage.outOfStockMessage.isVisible()) {
+      continue;
     }
 
-    // Ensure two products were added
-    expect(addedProducts).toHaveLength(2);
+    const name = (await productDetailPage.productName.textContent())?.trim();
+    const priceText = await productDetailPage.productPrice.textContent();
+    const price = Number(priceText?.replace(/[^0-9.]/g, ""));
 
-    // Step 4: Calculate expected initial total
-    const expectedTotal = Number(
-      (addedProducts[0].price + addedProducts[1].price).toFixed(2),
+    // Skip invalid or duplicate products
+    if (!name || !Number.isFinite(price) || price <= 0 ||
+        addedProducts.some((p) => p.name === name)) {
+      continue;
+    }
+
+    // Add product to cart
+    await expect(productDetailPage.addToCartButton).toBeEnabled();
+    await productDetailPage.addToCartButton.click();
+
+    // Verify cart quantity
+    await expect(homePage.cartQuantity).toHaveText(
+      String(addedProducts.length + 1),
     );
 
-    // Step 5: Open Cart
-    await page.locator('[data-test="nav-cart"]').click();
+    addedProducts.push({
+      name,
+      price,
+      quantity: 1,
+    });
+  }
 
-    await expect(cartPage.productTitle).toHaveCount(2);
+  // Step 4: Ensure two products were added
+  expect(addedProducts).toHaveLength(2);
 
-    // Verify initial cart total
-    await expect
-      .poll(async () => {
-        const totalText = await cartPage.cartTotal.textContent();
-        return Number(totalText?.replace(/[^0-9.]/g, ""));
-      })
-      .toBe(expectedTotal);
+  // Calculate expected initial total dynamically
+  const expectedTotal = calculateExpectedTotal(addedProducts);
 
-    // Step 6: Remove first product
-    await cartPage.removeProductButton.first().click();
+  // Step 5: Open Cart
+  await page.locator('[data-test="nav-cart"]').click();
 
-    // Calculate expected remaining total
-    const expectedRemainingTotal = Number(
-      (expectedTotal - addedProducts[0].price).toFixed(2),
-    );
+  await expect(cartPage.productTitle).toHaveCount(2);
 
-    // Step 7: Verify one product remains
-    await expect(cartPage.productTitle).toHaveCount(1);
+  // Verify initial cart total
+  await expect
+    .poll(async () => {
+      const totalText = await cartPage.cartTotal.textContent();
+      return Number(totalText?.replace(/[^0-9.]/g, ""));
+    })
+    .toBe(expectedTotal);
 
-    // Verify updated cart total
-    await expect
-      .poll(async () => {
-        const totalText = await cartPage.cartTotal.textContent();
-        return Number(totalText?.replace(/[^0-9.]/g, ""));
-      })
-      .toBe(expectedRemainingTotal);
+  // Step 6: Remove first product
+  await cartPage.removeProductButton.first().click();
 
-    // Step 8: Verify remaining product
-    await expect(cartPage.productTitle).toHaveText(addedProducts[1].name);
-    await expect(homePage.cartQuantity).toHaveText("1");
-  });
+  // Calculate expected remaining total dynamically
+  const expectedRemainingTotal = calculateExpectedTotal(
+    addedProducts.slice(1),
+  );
+
+  // Step 7: Verify one product remains
+  await expect(cartPage.productTitle).toHaveCount(1);
+
+  // Verify updated cart total
+  await expect
+    .poll(async () => {
+      const totalText = await cartPage.cartTotal.textContent();
+      return Number(totalText?.replace(/[^0-9.]/g, ""));
+    })
+    .toBe(expectedRemainingTotal);
+
+  // Step 8: Verify remaining product
+  await expect(cartPage.productTitle).toHaveText([addedProducts[1].name]);
+  await expect(homePage.cartQuantity).toHaveText("1");
+});
+
 
   test("TC-PROD-023: Verify cart total updates when product quantity is increased", async ({
     page,
@@ -3913,9 +3600,7 @@ test.describe("Home Page Smoke Tests", () => {
         .toBe(expectedTotal);
 
       // Verify product line total
-      await expect(cartPage.linePrice).toHaveText(
-        `$${expectedTotal.toFixed(2)}`,
-      );
+      await expect(cartPage.linePrice).toHaveText(`$${expectedTotal.toFixed(2)}`);
 
       // Verify cart quantity
       await expect(homePage.cartQuantity).toHaveText(String(quantity));
@@ -4083,9 +3768,7 @@ test.describe("Home Page Smoke Tests", () => {
       await expect(productDetailPage.addToCartButton).toBeEnabled();
       await productDetailPage.addToCartButton.click();
 
-      await expect(homePage.cartQuantity).toHaveText(
-        String(addedProducts.length + 1),
-      );
+      await expect(homePage.cartQuantity).toHaveText(String(addedProducts.length + 1));
 
       addedProducts.push(name);
     }
@@ -4155,9 +3838,7 @@ test.describe("Home Page Smoke Tests", () => {
       await expect(productDetailPage.addToCartButton).toBeEnabled();
       await productDetailPage.addToCartButton.click();
 
-      await expect(homePage.cartQuantity).toHaveText(
-        String(addedProducts.length + 1),
-      );
+      await expect(homePage.cartQuantity).toHaveText(String(addedProducts.length + 1));
 
       addedProducts.push(name);
     }
@@ -4231,9 +3912,7 @@ test.describe("Home Page Smoke Tests", () => {
       await expect(productDetailPage.addToCartButton).toBeEnabled();
       await productDetailPage.addToCartButton.click();
 
-      await expect(homePage.cartQuantity).toHaveText(
-        String(addedProducts.length + 1),
-      );
+      await expect(homePage.cartQuantity).toHaveText(String(addedProducts.length + 1));
 
       addedProducts.push(name);
     }
@@ -4247,7 +3926,11 @@ test.describe("Home Page Smoke Tests", () => {
     await expect(cartPage.productTitle).toHaveText(addedProducts);
 
     // Capture cart quantities and total before reload
-    const quantitiesBefore = await cartPage.productQuantity.allTextContents();
+    const quantitiesBefore = await Promise.all(
+  (await cartPage.productQuantityInput.all()).map((input) =>
+    input.inputValue(),
+  ),
+);
     const totalBefore = await cartPage.cartTotal.textContent();
 
     // Step 5: Reload Cart Page
@@ -4259,8 +3942,14 @@ test.describe("Home Page Smoke Tests", () => {
 
     // Verify quantities remain unchanged
     await expect
-      .poll(async () => cartPage.productQuantity.allTextContents())
-      .toEqual(quantitiesBefore);
+  .poll(async () =>
+    Promise.all(
+      (await cartPage.productQuantityInput.all()).map((input) =>
+        input.inputValue(),
+      ),
+    ),
+  )
+  .toEqual(quantitiesBefore);
 
     // Verify cart total remains unchanged
     await expect(cartPage.cartTotal).toHaveText(totalBefore!.trim());
@@ -4308,9 +3997,7 @@ test.describe("Home Page Smoke Tests", () => {
       });
 
       // Step 7: Verify cart badge is absent
-      await expect(newPage.locator('[data-test="cart-quantity"]')).toHaveCount(
-        0,
-      );
+      await expect(newPage.locator('[data-test="cart-quantity"]')).toHaveCount(0);
 
       // Step 8: Open checkout directly
       await newPage.goto("https://practicesoftwaretesting.com/checkout", {
@@ -4318,13 +4005,9 @@ test.describe("Home Page Smoke Tests", () => {
       });
 
       // Step 9: Verify guest cart is empty
-      await expect(newPage.locator('[data-test="product-title"]')).toHaveCount(
-        0,
-      );
+      await expect(newPage.locator('[data-test="product-title"]')).toHaveCount(0);
 
-      await expect(
-        newPage.locator('[data-test="product-quantity"]'),
-      ).toHaveCount(0);
+      await expect(newPage.locator('[data-test="product-quantity"]')).toHaveCount(0);
 
       await expect(newPage.locator('[data-test="cart-total"]')).toHaveCount(0);
     } finally {
@@ -4348,13 +4031,9 @@ test.describe("Home Page Smoke Tests", () => {
       });
 
       // Step 3: Verify cart is initially empty
-      await expect(newPage.locator('[data-test="product-title"]')).toHaveCount(
-        0,
-      );
+      await expect(newPage.locator('[data-test="product-title"]')).toHaveCount(0);
 
-      await expect(
-        newPage.locator('[data-test="product-quantity"]'),
-      ).toHaveCount(0);
+      await expect(newPage.locator('[data-test="product-quantity"]')).toHaveCount(0);
 
       await expect(newPage.locator('[data-test="cart-total"]')).toHaveCount(0);
 
@@ -4364,13 +4043,9 @@ test.describe("Home Page Smoke Tests", () => {
       });
 
       // Step 5: Verify cart remains empty
-      await expect(newPage.locator('[data-test="product-title"]')).toHaveCount(
-        0,
-      );
+      await expect(newPage.locator('[data-test="product-title"]')).toHaveCount(0);
 
-      await expect(
-        newPage.locator('[data-test="product-quantity"]'),
-      ).toHaveCount(0);
+      await expect(newPage.locator('[data-test="product-quantity"]')).toHaveCount(0);
 
       await expect(newPage.locator('[data-test="cart-total"]')).toHaveCount(0);
     } finally {
@@ -4394,9 +4069,7 @@ test.describe("Home Page Smoke Tests", () => {
       });
 
       // Step 3: Verify cart is empty
-      await expect(newPage.locator('[data-test="product-title"]')).toHaveCount(
-        0,
-      );
+      await expect(newPage.locator('[data-test="product-title"]')).toHaveCount(0);
 
       // Step 4: Navigate to home page
       await newPage.goto("https://practicesoftwaretesting.com/", {
@@ -4411,13 +4084,9 @@ test.describe("Home Page Smoke Tests", () => {
       });
 
       // Step 6: Verify cart remains empty
-      await expect(newPage.locator('[data-test="product-title"]')).toHaveCount(
-        0,
-      );
+      await expect(newPage.locator('[data-test="product-title"]')).toHaveCount(0);
 
-      await expect(
-        newPage.locator('[data-test="product-quantity"]'),
-      ).toHaveCount(0);
+      await expect(newPage.locator('[data-test="product-quantity"]')).toHaveCount(0);
 
       await expect(newPage.locator('[data-test="cart-total"]')).toHaveCount(0);
     } finally {
@@ -4441,9 +4110,7 @@ test.describe("Home Page Smoke Tests", () => {
       });
 
       // Step 3: Verify cart is empty
-      await expect(newPage.locator('[data-test="product-title"]')).toHaveCount(
-        0,
-      );
+      await expect(newPage.locator('[data-test="product-title"]')).toHaveCount(0);
 
       // Step 4: Navigate to home page
       await newPage.goto("https://practicesoftwaretesting.com/", {
@@ -4456,9 +4123,7 @@ test.describe("Home Page Smoke Tests", () => {
       await expect(newPage).toHaveURL(/\/checkout/);
 
       // Step 6: Verify cart is still empty
-      await expect(newPage.locator('[data-test="product-title"]')).toHaveCount(
-        0,
-      );
+      await expect(newPage.locator('[data-test="product-title"]')).toHaveCount(0);
 
       // Step 7: Navigate forward to home
       await newPage.goForward();
@@ -4471,13 +4136,9 @@ test.describe("Home Page Smoke Tests", () => {
       await expect(newPage).toHaveURL(/\/checkout/);
 
       // Step 9: Verify cart remains empty
-      await expect(newPage.locator('[data-test="product-title"]')).toHaveCount(
-        0,
-      );
+      await expect(newPage.locator('[data-test="product-title"]')).toHaveCount(0);
 
-      await expect(
-        newPage.locator('[data-test="product-quantity"]'),
-      ).toHaveCount(0);
+      await expect(newPage.locator('[data-test="product-quantity"]')).toHaveCount(0);
 
       await expect(newPage.locator('[data-test="cart-total"]')).toHaveCount(0);
     } finally {
@@ -4508,17 +4169,11 @@ test.describe("Home Page Smoke Tests", () => {
       });
 
       // Step 4: Verify cart is empty in second tab
-      await expect(
-        secondPage.locator('[data-test="product-title"]'),
-      ).toHaveCount(0);
+      await expect(secondPage.locator('[data-test="product-title"]')).toHaveCount(0);
 
-      await expect(
-        secondPage.locator('[data-test="product-quantity"]'),
-      ).toHaveCount(0);
+      await expect(secondPage.locator('[data-test="product-quantity"]')).toHaveCount(0);
 
-      await expect(secondPage.locator('[data-test="cart-total"]')).toHaveCount(
-        0,
-      );
+      await expect(secondPage.locator('[data-test="cart-total"]')).toHaveCount(0);
 
       // Step 5: Close second tab
       await secondPage.close();
@@ -4531,17 +4186,11 @@ test.describe("Home Page Smoke Tests", () => {
       });
 
       // Step 7: Verify cart remains empty
-      await expect(
-        thirdPage.locator('[data-test="product-title"]'),
-      ).toHaveCount(0);
+      await expect(thirdPage.locator('[data-test="product-title"]')).toHaveCount(0);
 
-      await expect(
-        thirdPage.locator('[data-test="product-quantity"]'),
-      ).toHaveCount(0);
+      await expect(thirdPage.locator('[data-test="product-quantity"]')).toHaveCount(0);
 
-      await expect(thirdPage.locator('[data-test="cart-total"]')).toHaveCount(
-        0,
-      );
+      await expect(thirdPage.locator('[data-test="cart-total"]')).toHaveCount(0);
     } finally {
       // Step 8: Close browser context
       await newContext.close();
@@ -4563,13 +4212,9 @@ test.describe("Home Page Smoke Tests", () => {
       });
 
       // Step 3: Verify cart is initially empty
-      await expect(newPage.locator('[data-test="product-title"]')).toHaveCount(
-        0,
-      );
+      await expect(newPage.locator('[data-test="product-title"]')).toHaveCount(0);
 
-      await expect(
-        newPage.locator('[data-test="product-quantity"]'),
-      ).toHaveCount(0);
+      await expect(newPage.locator('[data-test="product-quantity"]')).toHaveCount(0);
 
       await expect(newPage.locator('[data-test="cart-total"]')).toHaveCount(0);
 
@@ -4579,13 +4224,9 @@ test.describe("Home Page Smoke Tests", () => {
       });
 
       // Step 5: Verify cart remains empty
-      await expect(newPage.locator('[data-test="product-title"]')).toHaveCount(
-        0,
-      );
+      await expect(newPage.locator('[data-test="product-title"]')).toHaveCount(0);
 
-      await expect(
-        newPage.locator('[data-test="product-quantity"]'),
-      ).toHaveCount(0);
+      await expect(newPage.locator('[data-test="product-quantity"]')).toHaveCount(0);
 
       await expect(newPage.locator('[data-test="cart-total"]')).toHaveCount(0);
     } finally {
@@ -4616,24 +4257,16 @@ test.describe("Home Page Smoke Tests", () => {
       });
 
       // Step 4: Verify first context cart is empty
-      await expect(pageOne.locator('[data-test="product-title"]')).toHaveCount(
-        0,
-      );
+      await expect(pageOne.locator('[data-test="product-title"]')).toHaveCount(0);
 
-      await expect(
-        pageOne.locator('[data-test="product-quantity"]'),
-      ).toHaveCount(0);
+      await expect(pageOne.locator('[data-test="product-quantity"]')).toHaveCount(0);
 
       await expect(pageOne.locator('[data-test="cart-total"]')).toHaveCount(0);
 
       // Step 5: Verify second context cart is empty
-      await expect(pageTwo.locator('[data-test="product-title"]')).toHaveCount(
-        0,
-      );
+      await expect(pageTwo.locator('[data-test="product-title"]')).toHaveCount(0);
 
-      await expect(
-        pageTwo.locator('[data-test="product-quantity"]'),
-      ).toHaveCount(0);
+      await expect(pageTwo.locator('[data-test="product-quantity"]')).toHaveCount(0);
 
       await expect(pageTwo.locator('[data-test="cart-total"]')).toHaveCount(0);
     } finally {
@@ -4656,9 +4289,7 @@ test.describe("Home Page Smoke Tests", () => {
       // Step 1: Open home page in first context
       await pageOne.goto("https://practicesoftwaretesting.com/");
 
-      await expect(
-        pageOne.locator('a.card[data-test^="product-"]').first(),
-      ).toBeVisible();
+      await expect(pageOne.locator('a.card[data-test^="product-"]').first()).toBeVisible();
 
       // Step 2: Open an available product
       const productUrl = await pageOne
@@ -4668,9 +4299,7 @@ test.describe("Home Page Smoke Tests", () => {
 
       expect(productUrl).toBeTruthy();
 
-      await pageOne.goto(
-        new URL(productUrl!, "https://practicesoftwaretesting.com").toString(),
-      );
+      await pageOne.goto(new URL(productUrl!, "https://practicesoftwaretesting.com").toString());
 
       // Step 3: Verify product is in stock
       await expect(pageOne.locator('[data-test="product-name"]')).toBeVisible();
@@ -4680,41 +4309,29 @@ test.describe("Home Page Smoke Tests", () => {
       // Step 4: Add product to cart in first context
       await pageOne.locator('[data-test="add-to-cart"]').click();
 
-      await expect(pageOne.locator('[data-test="cart-quantity"]')).toHaveText(
-        "1",
-      );
+      await expect(pageOne.locator('[data-test="cart-quantity"]')).toHaveText("1");
 
       // Step 5: Open home page in second context
       await pageTwo.goto("https://practicesoftwaretesting.com/");
 
       // Step 6: Verify second context has no cart badge
-      await expect(pageTwo.locator('[data-test="cart-quantity"]')).toHaveCount(
-        0,
-      );
+      await expect(pageTwo.locator('[data-test="cart-quantity"]')).toHaveCount(0);
 
       // Step 7: Verify second context checkout is empty
       await pageTwo.goto("https://practicesoftwaretesting.com/checkout");
 
-      await expect(pageTwo.locator('[data-test="product-title"]')).toHaveCount(
-        0,
-      );
+      await expect(pageTwo.locator('[data-test="product-title"]')).toHaveCount(0);
 
-      await expect(
-        pageTwo.locator('[data-test="product-quantity"]'),
-      ).toHaveCount(0);
+      await expect(pageTwo.locator('[data-test="product-quantity"]')).toHaveCount(0);
 
       await expect(pageTwo.locator('[data-test="cart-total"]')).toHaveCount(0);
 
       // Step 8: Verify first context still has its product
       await pageOne.goto("https://practicesoftwaretesting.com/checkout");
 
-      await expect(pageOne.locator('[data-test="product-title"]')).toHaveCount(
-        1,
-      );
+      await expect(pageOne.locator('[data-test="product-title"]')).toHaveCount(1);
 
-      await expect(pageOne.locator('[data-test="cart-quantity"]')).toHaveText(
-        "1",
-      );
+      await expect(pageOne.locator('[data-test="cart-quantity"]')).toHaveText("1");
     } finally {
       await contextOne.close();
       await contextTwo.close();
@@ -4750,9 +4367,7 @@ test.describe("Home Page Smoke Tests", () => {
 
         await pageOne.goto(productUrl);
 
-        await expect(
-          pageOne.locator('[data-test="product-name"]'),
-        ).toBeVisible();
+        await expect(pageOne.locator('[data-test="product-name"]')).toBeVisible();
 
         if (await pageOne.locator('[data-test="out-of-stock"]').isVisible()) {
           continue;
@@ -4781,32 +4396,22 @@ test.describe("Home Page Smoke Tests", () => {
       // Step 4: Verify first context cart contains two products
       await pageOne.goto("https://practicesoftwaretesting.com/checkout");
 
-      await expect(pageOne.locator('[data-test="product-title"]')).toHaveCount(
-        2,
-      );
+      await expect(pageOne.locator('[data-test="product-title"]')).toHaveCount(2);
 
-      await expect(pageOne.locator('[data-test="cart-quantity"]')).toHaveText(
-        "2",
-      );
+      await expect(pageOne.locator('[data-test="cart-quantity"]')).toHaveText("2");
 
       // Step 5: Open home page in second context
       await pageTwo.goto("https://practicesoftwaretesting.com/");
 
       // Step 6: Verify second context cart is empty
-      await expect(pageTwo.locator('[data-test="cart-quantity"]')).toHaveCount(
-        0,
-      );
+      await expect(pageTwo.locator('[data-test="cart-quantity"]')).toHaveCount(0);
 
       // Step 7: Verify second context checkout is empty
       await pageTwo.goto("https://practicesoftwaretesting.com/checkout");
 
-      await expect(pageTwo.locator('[data-test="product-title"]')).toHaveCount(
-        0,
-      );
+      await expect(pageTwo.locator('[data-test="product-title"]')).toHaveCount(0);
 
-      await expect(
-        pageTwo.locator('[data-test="product-quantity"]'),
-      ).toHaveCount(0);
+      await expect(pageTwo.locator('[data-test="product-quantity"]')).toHaveCount(0);
 
       await expect(pageTwo.locator('[data-test="cart-total"]')).toHaveCount(0);
     } finally {
@@ -4837,9 +4442,7 @@ test.describe("Home Page Smoke Tests", () => {
       expect(productUrl).toBeTruthy();
 
       // Step 2: Open product details
-      await pageOne.goto(
-        new URL(productUrl!, "https://practicesoftwaretesting.com").toString(),
-      );
+      await pageOne.goto(new URL(productUrl!, "https://practicesoftwaretesting.com").toString());
 
       await expect(pageOne.locator('[data-test="product-name"]')).toBeVisible();
 
@@ -4848,44 +4451,30 @@ test.describe("Home Page Smoke Tests", () => {
 
       await pageOne.locator('[data-test="add-to-cart"]').click();
 
-      await expect(pageOne.locator('[data-test="cart-quantity"]')).toHaveText(
-        "1",
-      );
+      await expect(pageOne.locator('[data-test="cart-quantity"]')).toHaveText("1");
 
       // Step 4: Open checkout in both contexts
       await pageOne.goto("https://practicesoftwaretesting.com/checkout");
       await pageTwo.goto("https://practicesoftwaretesting.com/checkout");
 
       // Step 5: Verify initial cart isolation
-      await expect(pageOne.locator('[data-test="product-title"]')).toHaveCount(
-        1,
-      );
+      await expect(pageOne.locator('[data-test="product-title"]')).toHaveCount(1);
 
-      await expect(pageTwo.locator('[data-test="product-title"]')).toHaveCount(
-        0,
-      );
+      await expect(pageTwo.locator('[data-test="product-title"]')).toHaveCount(0);
 
       // Step 6: Refresh both contexts
       await pageOne.reload();
       await pageTwo.reload();
 
       // Step 7: Verify first context retains its cart
-      await expect(pageOne.locator('[data-test="product-title"]')).toHaveCount(
-        1,
-      );
+      await expect(pageOne.locator('[data-test="product-title"]')).toHaveCount(1);
 
-      await expect(pageOne.locator('[data-test="cart-quantity"]')).toHaveText(
-        "1",
-      );
+      await expect(pageOne.locator('[data-test="cart-quantity"]')).toHaveText("1");
 
       // Step 8: Verify second context remains empty
-      await expect(pageTwo.locator('[data-test="product-title"]')).toHaveCount(
-        0,
-      );
+      await expect(pageTwo.locator('[data-test="product-title"]')).toHaveCount(0);
 
-      await expect(
-        pageTwo.locator('[data-test="product-quantity"]'),
-      ).toHaveCount(0);
+      await expect(pageTwo.locator('[data-test="product-quantity"]')).toHaveCount(0);
 
       await expect(pageTwo.locator('[data-test="cart-total"]')).toHaveCount(0);
     } finally {
@@ -4914,9 +4503,7 @@ test.describe("Home Page Smoke Tests", () => {
       const productUrl = await productCards.first().getAttribute("href");
       expect(productUrl).toBeTruthy();
 
-      await pageOne.goto(
-        new URL(productUrl!, "https://practicesoftwaretesting.com").toString(),
-      );
+      await pageOne.goto(new URL(productUrl!, "https://practicesoftwaretesting.com").toString());
 
       await expect(pageOne.locator('[data-test="product-name"]')).toBeVisible();
 
@@ -4924,62 +4511,42 @@ test.describe("Home Page Smoke Tests", () => {
 
       await pageOne.locator('[data-test="add-to-cart"]').click();
 
-      await expect(pageOne.locator('[data-test="cart-quantity"]')).toHaveText(
-        "1",
-      );
+      await expect(pageOne.locator('[data-test="cart-quantity"]')).toHaveText("1");
 
       // Step 2: Open home page in Context 2
       await pageTwo.goto("https://practicesoftwaretesting.com/");
 
-      await expect(pageTwo.locator('[data-test="cart-quantity"]')).toHaveCount(
-        0,
-      );
+      await expect(pageTwo.locator('[data-test="cart-quantity"]')).toHaveCount(0);
 
       // Step 3: Navigate Context 1 through different pages
       await pageOne.goto("https://practicesoftwaretesting.com/");
-      await expect(pageOne.locator('[data-test="cart-quantity"]')).toHaveText(
-        "1",
-      );
+      await expect(pageOne.locator('[data-test="cart-quantity"]')).toHaveText("1");
 
       await pageOne.goto("https://practicesoftwaretesting.com/checkout");
 
-      await expect(pageOne.locator('[data-test="product-title"]')).toHaveCount(
-        1,
-      );
+      await expect(pageOne.locator('[data-test="product-title"]')).toHaveCount(1);
 
       // Step 4: Navigate Context 2 through different pages
       await pageTwo.goto("https://practicesoftwaretesting.com/checkout");
 
-      await expect(pageTwo.locator('[data-test="product-title"]')).toHaveCount(
-        0,
-      );
+      await expect(pageTwo.locator('[data-test="product-title"]')).toHaveCount(0);
 
       await pageTwo.goto("https://practicesoftwaretesting.com/");
 
-      await expect(pageTwo.locator('[data-test="cart-quantity"]')).toHaveCount(
-        0,
-      );
+      await expect(pageTwo.locator('[data-test="cart-quantity"]')).toHaveCount(0);
 
       // Step 5: Return to checkout in both contexts
       await pageOne.goto("https://practicesoftwaretesting.com/checkout");
       await pageTwo.goto("https://practicesoftwaretesting.com/checkout");
 
       // Step 6: Verify cart data remains isolated
-      await expect(pageOne.locator('[data-test="product-title"]')).toHaveCount(
-        1,
-      );
+      await expect(pageOne.locator('[data-test="product-title"]')).toHaveCount(1);
 
-      await expect(pageOne.locator('[data-test="cart-quantity"]')).toHaveText(
-        "1",
-      );
+      await expect(pageOne.locator('[data-test="cart-quantity"]')).toHaveText("1");
 
-      await expect(pageTwo.locator('[data-test="product-title"]')).toHaveCount(
-        0,
-      );
+      await expect(pageTwo.locator('[data-test="product-title"]')).toHaveCount(0);
 
-      await expect(
-        pageTwo.locator('[data-test="product-quantity"]'),
-      ).toHaveCount(0);
+      await expect(pageTwo.locator('[data-test="product-quantity"]')).toHaveCount(0);
 
       await expect(pageTwo.locator('[data-test="cart-total"]')).toHaveCount(0);
     } finally {
@@ -5021,60 +4588,44 @@ test.describe("Home Page Smoke Tests", () => {
       // Step 3: Add product to cart
       await pageOne.locator('[data-test="add-to-cart"]').click();
 
-      await expect(pageOne.locator('[data-test="cart-quantity"]')).toHaveText(
-        "1",
-      );
+      await expect(pageOne.locator('[data-test="cart-quantity"]')).toHaveText("1");
 
       // Step 4: Context 1 - Open Checkout
       await pageOne.goto(`${baseUrl}/checkout`);
 
-      await expect(pageOne.locator('[data-test="product-title"]')).toHaveCount(
-        1,
-      );
+      await expect(pageOne.locator('[data-test="product-title"]')).toHaveCount(1);
 
       // Step 5: Context 2 - Create Home to Checkout history
       await pageTwo.goto(baseUrl);
 
-      await expect(
-        pageTwo.locator('a.card[data-test^="product-"]').first(),
-      ).toBeVisible();
+      await expect(pageTwo.locator('a.card[data-test^="product-"]').first()).toBeVisible();
 
-      await expect(pageTwo.locator('[data-test="cart-quantity"]')).toHaveCount(
-        0,
-      );
+      await expect(pageTwo.locator('[data-test="cart-quantity"]')).toHaveCount(0);
 
       await pageTwo.goto(`${baseUrl}/checkout`);
 
-      await expect(pageTwo.locator('[data-test="product-title"]')).toHaveCount(
-        0,
-      );
+      await expect(pageTwo.locator('[data-test="product-title"]')).toHaveCount(0);
 
       // Step 6: Context 1 - Browser Back to Product Detail
       await pageOne.goBack();
 
       await expect(pageOne).toHaveURL(/\/product\//);
 
-      await expect(pageOne.locator('[data-test="cart-quantity"]')).toHaveText(
-        "1",
-      );
+      await expect(pageOne.locator('[data-test="cart-quantity"]')).toHaveText("1");
 
       // Step 7: Context 1 - Browser Forward to Checkout
       await pageOne.goForward();
 
       await expect(pageOne).toHaveURL(/\/checkout/);
 
-      await expect(pageOne.locator('[data-test="product-title"]')).toHaveCount(
-        1,
-      );
+      await expect(pageOne.locator('[data-test="product-title"]')).toHaveCount(1);
 
       // Step 8: Context 2 - Browser Back to Home
       await pageTwo.goBack();
 
       await expect(pageTwo).toHaveURL(/\/$/);
 
-      await expect(pageTwo.locator('[data-test="cart-quantity"]')).toHaveCount(
-        0,
-      );
+      await expect(pageTwo.locator('[data-test="cart-quantity"]')).toHaveCount(0);
 
       // Step 9: Context 2 - Browser Forward to Checkout
       await pageTwo.goForward();
@@ -5082,21 +4633,13 @@ test.describe("Home Page Smoke Tests", () => {
       await expect(pageTwo).toHaveURL(/\/checkout/);
 
       // Step 10: Final cart isolation verification
-      await expect(pageOne.locator('[data-test="product-title"]')).toHaveCount(
-        1,
-      );
+      await expect(pageOne.locator('[data-test="product-title"]')).toHaveCount(1);
 
-      await expect(pageOne.locator('[data-test="cart-quantity"]')).toHaveText(
-        "1",
-      );
+      await expect(pageOne.locator('[data-test="cart-quantity"]')).toHaveText("1");
 
-      await expect(pageTwo.locator('[data-test="product-title"]')).toHaveCount(
-        0,
-      );
+      await expect(pageTwo.locator('[data-test="product-title"]')).toHaveCount(0);
 
-      await expect(
-        pageTwo.locator('[data-test="product-quantity"]'),
-      ).toHaveCount(0);
+      await expect(pageTwo.locator('[data-test="product-quantity"]')).toHaveCount(0);
 
       await expect(pageTwo.locator('[data-test="cart-total"]')).toHaveCount(0);
     } finally {
@@ -5131,9 +4674,7 @@ test.describe("Home Page Smoke Tests", () => {
       for (const productUrl of productUrls) {
         await pageOne.goto(productUrl);
 
-        await expect(
-          pageOne.locator('[data-test="product-name"]'),
-        ).toBeVisible();
+        await expect(pageOne.locator('[data-test="product-name"]')).toBeVisible();
 
         if (await pageOne.locator('[data-test="out-of-stock"]').isVisible()) {
           continue;
@@ -5142,9 +4683,7 @@ test.describe("Home Page Smoke Tests", () => {
         // Step 3: Add available product to cart
         await pageOne.locator('[data-test="add-to-cart"]').click();
 
-        await expect(pageOne.locator('[data-test="cart-quantity"]')).toHaveText(
-          "1",
-        );
+        await expect(pageOne.locator('[data-test="cart-quantity"]')).toHaveText("1");
 
         productAdded = true;
         break;
@@ -5155,9 +4694,7 @@ test.describe("Home Page Smoke Tests", () => {
       // Step 4: Verify active cart in Context 1
       await pageOne.goto(`${baseUrl}/checkout`);
 
-      await expect(pageOne.locator('[data-test="product-title"]')).toHaveCount(
-        1,
-      );
+      await expect(pageOne.locator('[data-test="product-title"]')).toHaveCount(1);
 
       // Step 5: Create a new independent browser context
       const contextTwo = await browser.newContext();
@@ -5168,35 +4705,23 @@ test.describe("Home Page Smoke Tests", () => {
         await pageTwo.goto(baseUrl);
 
         // Step 6: Verify new context has no cart badge
-        await expect(
-          pageTwo.locator('[data-test="cart-quantity"]'),
-        ).toHaveCount(0);
+        await expect(pageTwo.locator('[data-test="cart-quantity"]')).toHaveCount(0);
 
         // Step 7: Verify new context checkout is empty
         await pageTwo.goto(`${baseUrl}/checkout`);
 
-        await expect(
-          pageTwo.locator('[data-test="product-title"]'),
-        ).toHaveCount(0);
+        await expect(pageTwo.locator('[data-test="product-title"]')).toHaveCount(0);
 
-        await expect(
-          pageTwo.locator('[data-test="product-quantity"]'),
-        ).toHaveCount(0);
+        await expect(pageTwo.locator('[data-test="product-quantity"]')).toHaveCount(0);
 
-        await expect(pageTwo.locator('[data-test="cart-total"]')).toHaveCount(
-          0,
-        );
+        await expect(pageTwo.locator('[data-test="cart-total"]')).toHaveCount(0);
 
         // Step 8: Verify original context still has its cart
         await pageOne.goto(`${baseUrl}/checkout`);
 
-        await expect(
-          pageOne.locator('[data-test="product-title"]'),
-        ).toHaveCount(1);
+        await expect(pageOne.locator('[data-test="product-title"]')).toHaveCount(1);
 
-        await expect(pageOne.locator('[data-test="cart-quantity"]')).toHaveText(
-          "1",
-        );
+        await expect(pageOne.locator('[data-test="cart-quantity"]')).toHaveText("1");
       } finally {
         await contextTwo.close();
       }
@@ -5231,26 +4756,20 @@ test.describe("Home Page Smoke Tests", () => {
       for (const productUrl of productUrls) {
         await pageOne.goto(productUrl);
 
-        await expect(
-          pageOne.locator('[data-test="product-name"]'),
-        ).toBeVisible();
+        await expect(pageOne.locator('[data-test="product-name"]')).toBeVisible();
 
         if (await pageOne.locator('[data-test="out-of-stock"]').isVisible()) {
           continue;
         }
 
         addedProductName =
-          (
-            await pageOne.locator('[data-test="product-name"]').textContent()
-          )?.trim() ?? "";
+          (await pageOne.locator('[data-test="product-name"]').textContent())?.trim() ?? "";
 
         if (!addedProductName) continue;
 
         await pageOne.locator('[data-test="add-to-cart"]').click();
 
-        await expect(pageOne.locator('[data-test="cart-quantity"]')).toHaveText(
-          "1",
-        );
+        await expect(pageOne.locator('[data-test="cart-quantity"]')).toHaveText("1");
 
         break;
       }
@@ -5260,9 +4779,7 @@ test.describe("Home Page Smoke Tests", () => {
       // Step 3: Verify product exists in original context cart
       await pageOne.goto(`${baseUrl}/checkout`);
 
-      await expect(pageOne.locator('[data-test="product-title"]')).toHaveText(
-        addedProductName,
-      );
+      await expect(pageOne.locator('[data-test="product-title"]')).toHaveText(addedProductName);
 
       // Step 4: Create Context 2 after Context 1 already has a cart
       const contextTwo = await browser.newContext();
@@ -5272,35 +4789,23 @@ test.describe("Home Page Smoke Tests", () => {
         await pageTwo.goto(baseUrl);
 
         // Step 5: Verify Context 2 has no cart badge
-        await expect(
-          pageTwo.locator('[data-test="cart-quantity"]'),
-        ).toHaveCount(0);
+        await expect(pageTwo.locator('[data-test="cart-quantity"]')).toHaveCount(0);
 
         // Step 6: Verify Context 2 checkout is empty
         await pageTwo.goto(`${baseUrl}/checkout`);
 
-        await expect(
-          pageTwo.locator('[data-test="product-title"]'),
-        ).toHaveCount(0);
+        await expect(pageTwo.locator('[data-test="product-title"]')).toHaveCount(0);
 
-        await expect(
-          pageTwo.locator('[data-test="product-quantity"]'),
-        ).toHaveCount(0);
+        await expect(pageTwo.locator('[data-test="product-quantity"]')).toHaveCount(0);
 
-        await expect(pageTwo.locator('[data-test="cart-total"]')).toHaveCount(
-          0,
-        );
+        await expect(pageTwo.locator('[data-test="cart-total"]')).toHaveCount(0);
 
         // Step 7: Verify original cart is still intact
         await pageOne.goto(`${baseUrl}/checkout`);
 
-        await expect(pageOne.locator('[data-test="product-title"]')).toHaveText(
-          addedProductName,
-        );
+        await expect(pageOne.locator('[data-test="product-title"]')).toHaveText(addedProductName);
 
-        await expect(pageOne.locator('[data-test="cart-quantity"]')).toHaveText(
-          "1",
-        );
+        await expect(pageOne.locator('[data-test="cart-quantity"]')).toHaveText("1");
       } finally {
         await contextTwo.close();
       }
@@ -5375,15 +4880,9 @@ test.describe("Home Page Smoke Tests", () => {
 
         const productName = (await nameLocator.textContent())?.trim();
 
-        const isOutOfStock = await pageOne
-          .locator('[data-test="out-of-stock"]')
-          .isVisible();
+        const isOutOfStock = await pageOne.locator('[data-test="out-of-stock"]').isVisible();
 
-        if (
-          isOutOfStock ||
-          !productName ||
-          addedProducts.includes(productName)
-        ) {
+        if (isOutOfStock || !productName || addedProducts.includes(productName)) {
           continue;
         }
 
@@ -5417,23 +4916,15 @@ test.describe("Home Page Smoke Tests", () => {
 
         const productName = (await nameLocator.textContent())?.trim();
 
-        const isOutOfStock = await pageTwo
-          .locator('[data-test="out-of-stock"]')
-          .isVisible();
+        const isOutOfStock = await pageTwo.locator('[data-test="out-of-stock"]').isVisible();
 
-        if (
-          isOutOfStock ||
-          !productName ||
-          addedProducts.includes(productName)
-        ) {
+        if (isOutOfStock || !productName || addedProducts.includes(productName)) {
           continue;
         }
 
         await pageTwo.locator('[data-test="add-to-cart"]').click();
 
-        await expect(pageTwo.locator('[data-test="cart-quantity"]')).toHaveText(
-          "1",
-        );
+        await expect(pageTwo.locator('[data-test="cart-quantity"]')).toHaveText("1");
 
         contextTwoProduct = productName;
         break;
@@ -5455,9 +4946,7 @@ test.describe("Home Page Smoke Tests", () => {
       await expect(contextOneCart).toHaveCount(2);
       await expect(contextOneCart).toHaveText(addedProducts);
 
-      await expect(pageOne.locator('[data-test="cart-quantity"]')).toHaveText(
-        "2",
-      );
+      await expect(pageOne.locator('[data-test="cart-quantity"]')).toHaveText("2");
 
       // Step 8: Verify Context 2 remains unchanged
       await navigateWithRetry(pageTwo, `${baseUrl}/checkout`);
@@ -5465,9 +4954,7 @@ test.describe("Home Page Smoke Tests", () => {
       await expect(contextTwoCart).toHaveCount(1);
       await expect(contextTwoCart).toHaveText([contextTwoProduct]);
 
-      await expect(pageTwo.locator('[data-test="cart-quantity"]')).toHaveText(
-        "1",
-      );
+      await expect(pageTwo.locator('[data-test="cart-quantity"]')).toHaveText("1");
     } finally {
       await contextOne.close();
       await contextTwo.close();
@@ -5491,9 +4978,7 @@ test.describe("Home Page Smoke Tests", () => {
 
       const productUrls = await pageOne
         .locator('a.card[data-test^="product-"]')
-        .evaluateAll((cards) =>
-          cards.map((card) => (card as HTMLAnchorElement).href),
-        );
+        .evaluateAll((cards) => cards.map((card) => (card as HTMLAnchorElement).href));
 
       const addedProducts: string[] = [];
 
@@ -5505,9 +4990,7 @@ test.describe("Home Page Smoke Tests", () => {
           waitUntil: "domcontentloaded",
         });
 
-        await expect(
-          pageOne.locator('[data-test="product-name"]'),
-        ).toBeVisible();
+        await expect(pageOne.locator('[data-test="product-name"]')).toBeVisible();
 
         if (await pageOne.locator('[data-test="out-of-stock"]').isVisible()) {
           continue;
@@ -5533,9 +5016,7 @@ test.describe("Home Page Smoke Tests", () => {
       // Step 3: Verify Context 1 has two products
       await pageOne.goto(`${baseUrl}/checkout`);
 
-      await expect(pageOne.locator('[data-test="product-title"]')).toHaveCount(
-        2,
-      );
+      await expect(pageOne.locator('[data-test="product-title"]')).toHaveCount(2);
 
       // Step 4: Add one different available product in Context 2
       let contextTwoProduct = "";
@@ -5545,9 +5026,7 @@ test.describe("Home Page Smoke Tests", () => {
           waitUntil: "domcontentloaded",
         });
 
-        await expect(
-          pageTwo.locator('[data-test="product-name"]'),
-        ).toBeVisible();
+        await expect(pageTwo.locator('[data-test="product-name"]')).toBeVisible();
 
         if (await pageTwo.locator('[data-test="out-of-stock"]').isVisible()) {
           continue;
@@ -5561,9 +5040,7 @@ test.describe("Home Page Smoke Tests", () => {
 
         await pageTwo.locator('[data-test="add-to-cart"]').click();
 
-        await expect(pageTwo.locator('[data-test="cart-quantity"]')).toHaveText(
-          "1",
-        );
+        await expect(pageTwo.locator('[data-test="cart-quantity"]')).toHaveText("1");
 
         contextTwoProduct = productName;
         break;
@@ -5574,42 +5051,26 @@ test.describe("Home Page Smoke Tests", () => {
       // Step 5: Verify Context 2 has one product
       await pageTwo.goto(`${baseUrl}/checkout`);
 
-      await expect(pageTwo.locator('[data-test="product-title"]')).toHaveText(
-        contextTwoProduct,
-      );
+      await expect(pageTwo.locator('[data-test="product-title"]')).toHaveText(contextTwoProduct);
 
       // Step 6: Remove first product from Context 1
       await pageOne.locator("a.btn-danger").first().click();
 
-      await expect(pageOne.locator('[data-test="product-title"]')).toHaveCount(
-        1,
-      );
+      await expect(pageOne.locator('[data-test="product-title"]')).toHaveCount(1);
 
-      await expect(pageOne.locator('[data-test="cart-quantity"]')).toHaveText(
-        "1",
-      );
+      await expect(pageOne.locator('[data-test="cart-quantity"]')).toHaveText("1");
 
       // Step 7: Verify Context 2 cart is unaffected
-      await expect(pageTwo.locator('[data-test="product-title"]')).toHaveCount(
-        1,
-      );
+      await expect(pageTwo.locator('[data-test="product-title"]')).toHaveCount(1);
 
-      await expect(pageTwo.locator('[data-test="product-title"]')).toHaveText(
-        contextTwoProduct,
-      );
+      await expect(pageTwo.locator('[data-test="product-title"]')).toHaveText(contextTwoProduct);
 
-      await expect(pageTwo.locator('[data-test="cart-quantity"]')).toHaveText(
-        "1",
-      );
+      await expect(pageTwo.locator('[data-test="cart-quantity"]')).toHaveText("1");
 
       // Step 8: Verify Context 1 still has its remaining product
-      await expect(pageOne.locator('[data-test="product-title"]')).toHaveCount(
-        1,
-      );
+      await expect(pageOne.locator('[data-test="product-title"]')).toHaveCount(1);
 
-      await expect(pageOne.locator('[data-test="cart-quantity"]')).toHaveText(
-        "1",
-      );
+      await expect(pageOne.locator('[data-test="cart-quantity"]')).toHaveText("1");
     } finally {
       await contextOne.close();
       await contextTwo.close();
@@ -5656,17 +5117,13 @@ test.describe("Home Page Smoke Tests", () => {
           waitUntil: "domcontentloaded",
         });
 
-        const productNameLocator = pageOne.locator(
-          '[data-test="product-name"]',
-        );
+        const productNameLocator = pageOne.locator('[data-test="product-name"]');
 
         await expect(productNameLocator).toBeVisible();
 
         const productName = (await productNameLocator.textContent())?.trim();
 
-        const isOutOfStock = await pageOne
-          .locator('[data-test="out-of-stock"]')
-          .isVisible();
+        const isOutOfStock = await pageOne.locator('[data-test="out-of-stock"]').isVisible();
 
         if (isOutOfStock || !productName) continue;
 
@@ -5688,9 +5145,7 @@ test.describe("Home Page Smoke Tests", () => {
         waitUntil: "domcontentloaded",
       });
 
-      const contextOneCartProducts = pageOne.locator(
-        '[data-test="product-title"]',
-      );
+      const contextOneCartProducts = pageOne.locator('[data-test="product-title"]');
 
       await expect(contextOneCartProducts).toHaveCount(2);
 
@@ -5702,17 +5157,13 @@ test.describe("Home Page Smoke Tests", () => {
           waitUntil: "domcontentloaded",
         });
 
-        const productNameLocator = pageTwo.locator(
-          '[data-test="product-name"]',
-        );
+        const productNameLocator = pageTwo.locator('[data-test="product-name"]');
 
         await expect(productNameLocator).toBeVisible();
 
         const productName = (await productNameLocator.textContent())?.trim();
 
-        const isOutOfStock = await pageTwo
-          .locator('[data-test="out-of-stock"]')
-          .isVisible();
+        const isOutOfStock = await pageTwo.locator('[data-test="out-of-stock"]').isVisible();
 
         if (isOutOfStock || !productName) continue;
 
@@ -5720,9 +5171,7 @@ test.describe("Home Page Smoke Tests", () => {
 
         await pageTwo.locator('[data-test="add-to-cart"]').click();
 
-        await expect(pageTwo.locator('[data-test="cart-quantity"]')).toHaveText(
-          "1",
-        );
+        await expect(pageTwo.locator('[data-test="cart-quantity"]')).toHaveText("1");
 
         contextTwoProduct = productName;
         break;
@@ -5735,9 +5184,7 @@ test.describe("Home Page Smoke Tests", () => {
         waitUntil: "domcontentloaded",
       });
 
-      const contextTwoCartProducts = pageTwo.locator(
-        '[data-test="product-title"]',
-      );
+      const contextTwoCartProducts = pageTwo.locator('[data-test="product-title"]');
 
       await expect(contextTwoCartProducts).toHaveCount(1);
 
@@ -5752,32 +5199,22 @@ test.describe("Home Page Smoke Tests", () => {
 
         await removeButton.click();
 
-        await expect(
-          pageOne.locator('[data-test="product-title"]'),
-        ).toHaveCount(1 - i);
+        await expect(pageOne.locator('[data-test="product-title"]')).toHaveCount(1 - i);
       }
 
       // Step 8: Verify Context 1 cart is empty
-      await expect(pageOne.locator('[data-test="product-title"]')).toHaveCount(
-        0,
-      );
+      await expect(pageOne.locator('[data-test="product-title"]')).toHaveCount(0);
 
-      await expect(
-        pageOne.getByText("The cart is empty. Nothing to display."),
-      ).toBeVisible();
+      await expect(pageOne.getByText("The cart is empty. Nothing to display.")).toBeVisible();
 
-      await expect(pageOne.locator('[data-test="cart-quantity"]')).toHaveCount(
-        0,
-      );
+      await expect(pageOne.locator('[data-test="cart-quantity"]')).toHaveCount(0);
 
       // Step 9: Verify Context 2 cart remains unchanged
       await expect(contextTwoCartProducts).toHaveCount(1);
 
       await expect(contextTwoCartProducts).toHaveText(contextTwoProduct);
 
-      await expect(pageTwo.locator('[data-test="cart-quantity"]')).toHaveText(
-        "1",
-      );
+      await expect(pageTwo.locator('[data-test="cart-quantity"]')).toHaveText("1");
     } finally {
       await contextOne.close();
       await contextTwo.close();
@@ -5855,9 +5292,7 @@ test.describe("Home Page Smoke Tests", () => {
 
         const name = (await nameLocator.textContent())?.trim();
 
-        const outOfStock = await pageOne
-          .locator('[data-test="out-of-stock"]')
-          .isVisible();
+        const outOfStock = await pageOne.locator('[data-test="out-of-stock"]').isVisible();
 
         if (outOfStock || !name) {
           continue;
@@ -5865,9 +5300,7 @@ test.describe("Home Page Smoke Tests", () => {
 
         await pageOne.locator('[data-test="add-to-cart"]').click();
 
-        await expect(pageOne.locator('[data-test="cart-quantity"]')).toHaveText(
-          "1",
-        );
+        await expect(pageOne.locator('[data-test="cart-quantity"]')).toHaveText("1");
 
         contextOneProduct = name;
         break;
@@ -5887,9 +5320,7 @@ test.describe("Home Page Smoke Tests", () => {
 
         const name = (await nameLocator.textContent())?.trim();
 
-        const outOfStock = await pageTwo
-          .locator('[data-test="out-of-stock"]')
-          .isVisible();
+        const outOfStock = await pageTwo.locator('[data-test="out-of-stock"]').isVisible();
 
         if (outOfStock || !name || name === contextOneProduct) {
           continue;
@@ -5897,9 +5328,7 @@ test.describe("Home Page Smoke Tests", () => {
 
         await pageTwo.locator('[data-test="add-to-cart"]').click();
 
-        await expect(pageTwo.locator('[data-test="cart-quantity"]')).toHaveText(
-          "1",
-        );
+        await expect(pageTwo.locator('[data-test="cart-quantity"]')).toHaveText("1");
 
         contextTwoProduct = name;
         break;
@@ -5924,13 +5353,9 @@ test.describe("Home Page Smoke Tests", () => {
 
       await expect(contextOneCart).toHaveCount(0);
 
-      await expect(
-        pageOne.getByText("The cart is empty. Nothing to display."),
-      ).toBeVisible();
+      await expect(pageOne.getByText("The cart is empty. Nothing to display.")).toBeVisible();
 
-      await expect(pageOne.locator('[data-test="cart-quantity"]')).toHaveCount(
-        0,
-      );
+      await expect(pageOne.locator('[data-test="cart-quantity"]')).toHaveCount(0);
 
       // Step 7: Refresh Context 2
       await pageTwo.reload({
@@ -5940,16 +5365,12 @@ test.describe("Home Page Smoke Tests", () => {
       // Step 8: Verify Context 2 cart remains unchanged
       await expect(contextTwoCart).toHaveText([contextTwoProduct]);
 
-      await expect(pageTwo.locator('[data-test="cart-quantity"]')).toHaveText(
-        "1",
-      );
+      await expect(pageTwo.locator('[data-test="cart-quantity"]')).toHaveText("1");
 
       // Step 9: Verify Context 1 cart remains empty
       await expect(contextOneCart).toHaveCount(0);
 
-      await expect(pageOne.locator('[data-test="cart-quantity"]')).toHaveCount(
-        0,
-      );
+      await expect(pageOne.locator('[data-test="cart-quantity"]')).toHaveCount(0);
     } finally {
       await contextOne.close();
       await contextTwo.close();
@@ -6022,17 +5443,13 @@ test.describe("Home Page Smoke Tests", () => {
 
         const name = (await nameLocator.textContent())?.trim();
 
-        const outOfStock = await pageOne
-          .locator('[data-test="out-of-stock"]')
-          .isVisible();
+        const outOfStock = await pageOne.locator('[data-test="out-of-stock"]').isVisible();
 
         if (outOfStock || !name) continue;
 
         await pageOne.locator('[data-test="add-to-cart"]').click();
 
-        await expect(pageOne.locator('[data-test="cart-quantity"]')).toHaveText(
-          "1",
-        );
+        await expect(pageOne.locator('[data-test="cart-quantity"]')).toHaveText("1");
 
         contextOneProduct = name;
         break;
@@ -6052,9 +5469,7 @@ test.describe("Home Page Smoke Tests", () => {
 
         const name = (await nameLocator.textContent())?.trim();
 
-        const outOfStock = await pageTwo
-          .locator('[data-test="out-of-stock"]')
-          .isVisible();
+        const outOfStock = await pageTwo.locator('[data-test="out-of-stock"]').isVisible();
 
         if (outOfStock || !name || name === contextOneProduct) {
           continue;
@@ -6062,9 +5477,7 @@ test.describe("Home Page Smoke Tests", () => {
 
         await pageTwo.locator('[data-test="add-to-cart"]').click();
 
-        await expect(pageTwo.locator('[data-test="cart-quantity"]')).toHaveText(
-          "1",
-        );
+        await expect(pageTwo.locator('[data-test="cart-quantity"]')).toHaveText("1");
 
         contextTwoProduct = name;
         break;
@@ -6089,18 +5502,14 @@ test.describe("Home Page Smoke Tests", () => {
 
       await expect(quantityOne).toHaveValue("2");
 
-      await expect(pageOne.locator('[data-test="cart-quantity"]')).toHaveText(
-        "2",
-      );
+      await expect(pageOne.locator('[data-test="cart-quantity"]')).toHaveText("2");
 
       await quantityTwo.fill("2");
       await quantityTwo.press("Enter");
 
       await expect(quantityTwo).toHaveValue("2");
 
-      await expect(pageTwo.locator('[data-test="cart-quantity"]')).toHaveText(
-        "2",
-      );
+      await expect(pageTwo.locator('[data-test="cart-quantity"]')).toHaveText("2");
 
       // Step 7: Change Context 1 quantity to 3
       await quantityOne.fill("3");
@@ -6108,16 +5517,12 @@ test.describe("Home Page Smoke Tests", () => {
 
       await expect(quantityOne).toHaveValue("3");
 
-      await expect(pageOne.locator('[data-test="cart-quantity"]')).toHaveText(
-        "3",
-      );
+      await expect(pageOne.locator('[data-test="cart-quantity"]')).toHaveText("3");
 
       // Step 8: Verify Context 2 quantity remains 2
       await expect(quantityTwo).toHaveValue("2");
 
-      await expect(pageTwo.locator('[data-test="cart-quantity"]')).toHaveText(
-        "2",
-      );
+      await expect(pageTwo.locator('[data-test="cart-quantity"]')).toHaveText("2");
 
       // Step 9: Refresh both contexts and verify independent quantities
       await pageOne.reload({
@@ -6128,29 +5533,17 @@ test.describe("Home Page Smoke Tests", () => {
         waitUntil: "domcontentloaded",
       });
 
-      await expect(pageOne.locator('[data-test="product-title"]')).toHaveText([
-        contextOneProduct,
-      ]);
+      await expect(pageOne.locator('[data-test="product-title"]')).toHaveText([contextOneProduct]);
 
-      await expect(pageTwo.locator('[data-test="product-title"]')).toHaveText([
-        contextTwoProduct,
-      ]);
+      await expect(pageTwo.locator('[data-test="product-title"]')).toHaveText([contextTwoProduct]);
 
-      await expect(
-        pageOne.locator('[data-test="product-quantity"]'),
-      ).toHaveValue("3");
+      await expect(pageOne.locator('[data-test="product-quantity"]')).toHaveValue("3");
 
-      await expect(
-        pageTwo.locator('[data-test="product-quantity"]'),
-      ).toHaveValue("2");
+      await expect(pageTwo.locator('[data-test="product-quantity"]')).toHaveValue("2");
 
-      await expect(pageOne.locator('[data-test="cart-quantity"]')).toHaveText(
-        "3",
-      );
+      await expect(pageOne.locator('[data-test="cart-quantity"]')).toHaveText("3");
 
-      await expect(pageTwo.locator('[data-test="cart-quantity"]')).toHaveText(
-        "2",
-      );
+      await expect(pageTwo.locator('[data-test="cart-quantity"]')).toHaveText("2");
     } finally {
       await contextOne.close();
       await contextTwo.close();
@@ -6224,17 +5617,13 @@ test.describe("Home Page Smoke Tests", () => {
 
         const name = (await nameLocator.textContent())?.trim();
 
-        const outOfStock = await pageOne
-          .locator('[data-test="out-of-stock"]')
-          .isVisible();
+        const outOfStock = await pageOne.locator('[data-test="out-of-stock"]').isVisible();
 
         if (outOfStock || !name) continue;
 
         await pageOne.locator('[data-test="add-to-cart"]').click();
 
-        await expect(pageOne.locator('[data-test="cart-quantity"]')).toHaveText(
-          "1",
-        );
+        await expect(pageOne.locator('[data-test="cart-quantity"]')).toHaveText("1");
 
         contextOneProducts.push(name);
         break;
@@ -6254,9 +5643,7 @@ test.describe("Home Page Smoke Tests", () => {
 
         const name = (await nameLocator.textContent())?.trim();
 
-        const outOfStock = await pageTwo
-          .locator('[data-test="out-of-stock"]')
-          .isVisible();
+        const outOfStock = await pageTwo.locator('[data-test="out-of-stock"]').isVisible();
 
         if (outOfStock || !name || contextOneProducts.includes(name)) {
           continue;
@@ -6264,9 +5651,7 @@ test.describe("Home Page Smoke Tests", () => {
 
         await pageTwo.locator('[data-test="add-to-cart"]').click();
 
-        await expect(pageTwo.locator('[data-test="cart-quantity"]')).toHaveText(
-          "1",
-        );
+        await expect(pageTwo.locator('[data-test="cart-quantity"]')).toHaveText("1");
 
         contextTwoProduct = name;
         break;
@@ -6284,9 +5669,7 @@ test.describe("Home Page Smoke Tests", () => {
 
         const name = (await nameLocator.textContent())?.trim();
 
-        const outOfStock = await pageOne
-          .locator('[data-test="out-of-stock"]')
-          .isVisible();
+        const outOfStock = await pageOne.locator('[data-test="out-of-stock"]').isVisible();
 
         if (outOfStock || !name || contextOneProducts.includes(name)) {
           continue;
@@ -6294,9 +5677,7 @@ test.describe("Home Page Smoke Tests", () => {
 
         await pageOne.locator('[data-test="add-to-cart"]').click();
 
-        await expect(pageOne.locator('[data-test="cart-quantity"]')).toHaveText(
-          "2",
-        );
+        await expect(pageOne.locator('[data-test="cart-quantity"]')).toHaveText("2");
 
         contextOneProducts.push(name);
         break;
@@ -6321,24 +5702,18 @@ test.describe("Home Page Smoke Tests", () => {
       await expect(contextOneCart).toHaveCount(1);
 
       // Step 8: Verify one product remains in Context 1
-      const remainingProductName = (
-        await contextOneCart.first().textContent()
-      )?.trim();
+      const remainingProductName = (await contextOneCart.first().textContent())?.trim();
 
       expect(remainingProductName).toBeTruthy();
 
       expect(contextOneProducts).toContain(remainingProductName);
 
-      await expect(pageOne.locator('[data-test="cart-quantity"]')).toHaveText(
-        "1",
-      );
+      await expect(pageOne.locator('[data-test="cart-quantity"]')).toHaveText("1");
 
       // Step 9: Verify Context 2 cart remains unchanged
       await expect(contextTwoCart).toHaveText([contextTwoProduct]);
 
-      await expect(pageTwo.locator('[data-test="cart-quantity"]')).toHaveText(
-        "1",
-      );
+      await expect(pageTwo.locator('[data-test="cart-quantity"]')).toHaveText("1");
 
       // Step 10: Refresh both contexts and verify isolation
       await pageOne.reload({
@@ -6354,13 +5729,9 @@ test.describe("Home Page Smoke Tests", () => {
 
       await expect(contextTwoCart).toHaveText([contextTwoProduct]);
 
-      await expect(pageOne.locator('[data-test="cart-quantity"]')).toHaveText(
-        "1",
-      );
+      await expect(pageOne.locator('[data-test="cart-quantity"]')).toHaveText("1");
 
-      await expect(pageTwo.locator('[data-test="cart-quantity"]')).toHaveText(
-        "1",
-      );
+      await expect(pageTwo.locator('[data-test="cart-quantity"]')).toHaveText("1");
     } finally {
       await contextOne.close();
       await contextTwo.close();
@@ -6411,9 +5782,7 @@ test.describe("Home Page Smoke Tests", () => {
     await productDetailPage.addToFavoritesButton.click();
 
     // Verify success message
-    await expect(page.getByRole("alert")).toContainText(
-      "Product added to your favorites list.",
-    );
+    await expect(page.getByRole("alert")).toContainText("Product added to your favorites list.");
   });
 
   test("TC-PROD-053: Adding an already favorited product shows warning", async ({
@@ -6451,7 +5820,7 @@ test.describe("Home Page Smoke Tests", () => {
     ).toBeVisible();
   });
 
-    test("TC-PROD-054: User can remove a product from favorites and removal persists after refresh", async ({
+  test("TC-PROD-054: User can remove a product from favorites and removal persists after refresh", async ({
     page,
     homePage,
     productDetailPage,
@@ -6472,9 +5841,7 @@ test.describe("Home Page Smoke Tests", () => {
     // Step 4: Add product to favorites
     await productDetailPage.addToFavoritesButton.click();
 
-    await expect(page.getByRole("alert")).toContainText(
-      "Product added to your favorites list.",
-    );
+    await expect(page.getByRole("alert")).toContainText("Product added to your favorites list.");
 
     // Step 5: Open My Favorites page
     await favoritesPage.openFavoritesPage();
@@ -6482,9 +5849,7 @@ test.describe("Home Page Smoke Tests", () => {
     // Step 6: Verify favorite product is displayed
     await expect(favoritesPage.pageTitle).toHaveText("Favorites");
     await expect(favoritesPage.favoriteProducts).toHaveCount(1);
-    await expect(favoritesPage.productNames).toContainText(
-      productName!.trim(),
-    );
+    await expect(favoritesPage.productNames).toContainText(productName!.trim());
 
     // Step 7: Remove product from favorites
     await favoritesPage.deleteButtons.first().click();
@@ -6499,7 +5864,7 @@ test.describe("Home Page Smoke Tests", () => {
     await expect(favoritesPage.favoriteProducts).toHaveCount(0);
   });
 
-    test("TC-PROD-055: Removing one favorite product does not affect other favorites", async ({
+  test("TC-PROD-055: Removing one favorite product does not affect other favorites", async ({
     page,
     homePage,
     productDetailPage,
@@ -6514,31 +5879,23 @@ test.describe("Home Page Smoke Tests", () => {
     await homePage.openHomePage();
     await homePage.productCards.nth(0).click();
 
-    const firstProductName = (
-      await productDetailPage.productName.textContent()
-    )!.trim();
+    const firstProductName = (await productDetailPage.productName.textContent())!.trim();
 
     await productDetailPage.addToFavoritesButton.click();
 
-    await expect(page.getByRole("alert")).toContainText(
-      "Product added to your favorites list.",
-    );
+    await expect(page.getByRole("alert")).toContainText("Product added to your favorites list.");
 
     // Step 3: Add second product to favorites
     await homePage.openHomePage();
     await homePage.productCards.nth(1).click();
 
-    const secondProductName = (
-      await productDetailPage.productName.textContent()
-    )!.trim();
+    const secondProductName = (await productDetailPage.productName.textContent())!.trim();
 
     expect(secondProductName).not.toBe(firstProductName);
 
     await productDetailPage.addToFavoritesButton.click();
 
-    await expect(page.getByRole("alert")).toContainText(
-      "Product added to your favorites list.",
-    );
+    await expect(page.getByRole("alert")).toContainText("Product added to your favorites list.");
 
     // Step 4: Open Favorites page
     await favoritesPage.openFavoritesPage();
@@ -6554,21 +5911,17 @@ test.describe("Home Page Smoke Tests", () => {
 
     // Step 7: Verify second product remains
     await expect(favoritesPage.favoriteProducts).toHaveCount(1);
-    await expect(favoritesPage.productNames).toContainText(
-      secondProductName,
-    );
+    await expect(favoritesPage.productNames).toContainText(secondProductName);
 
     // Step 8: Refresh Favorites page
     await page.reload();
 
     // Step 9: Verify remaining product persists
     await expect(favoritesPage.favoriteProducts).toHaveCount(1);
-    await expect(favoritesPage.productNames).toContainText(
-      secondProductName,
-    );
+    await expect(favoritesPage.productNames).toContainText(secondProductName);
   });
 
-    test("TC-PROD-056: Verify empty favorites message when all favorite products are removed", async ({
+  test("TC-PROD-056: Verify empty favorites message when all favorite products are removed", async ({
     page,
     homePage,
     productDetailPage,
@@ -6584,9 +5937,7 @@ test.describe("Home Page Smoke Tests", () => {
     await homePage.productCards.first().click();
     await productDetailPage.addToFavoritesButton.click();
 
-    await expect(page.getByRole("alert")).toContainText(
-      "Product added to your favorites list.",
-    );
+    await expect(page.getByRole("alert")).toContainText("Product added to your favorites list.");
 
     // Step 3: Open Favorites page
     await favoritesPage.openFavoritesPage();
@@ -6602,7 +5953,7 @@ test.describe("Home Page Smoke Tests", () => {
     await expect(favoritesPage.emptyFavoritesMessage).toBeVisible();
   });
 
-    test("TC-PROD-057: Favorites persist correctly after logout and login", async ({
+  test("TC-PROD-057: Favorites persist correctly after logout and login", async ({
     page,
     homePage,
     productDetailPage,
@@ -6611,38 +5962,26 @@ test.describe("Home Page Smoke Tests", () => {
     favoritesPage,
   }) => {
     // Step 1: Register a new user and log in
-    const user = await registerAndLoginUser(
-      page,
-      registerPage,
-      loginPage,
-    );
+    const user = await registerAndLoginUser(page, registerPage, loginPage);
 
     // Step 2: Add two products to favorites
     await homePage.openHomePage();
     await homePage.productCards.nth(0).click();
 
-    const firstProductName = (
-      await productDetailPage.productName.textContent()
-    )!.trim();
+    const firstProductName = (await productDetailPage.productName.textContent())!.trim();
 
     await productDetailPage.addToFavoritesButton.click();
 
-    await expect(page.getByRole("alert")).toContainText(
-      "Product added to your favorites list.",
-    );
+    await expect(page.getByRole("alert")).toContainText("Product added to your favorites list.");
 
     await homePage.openHomePage();
     await homePage.productCards.nth(1).click();
 
-    const secondProductName = (
-      await productDetailPage.productName.textContent()
-    )!.trim();
+    const secondProductName = (await productDetailPage.productName.textContent())!.trim();
 
     await productDetailPage.addToFavoritesButton.click();
 
-    await expect(page.getByRole("alert")).toContainText(
-      "Product added to your favorites list.",
-    );
+    await expect(page.getByRole("alert")).toContainText("Product added to your favorites list.");
 
     // Step 3: Open Favorites page and verify both products
     await favoritesPage.openFavoritesPage();
@@ -6673,16 +6012,12 @@ test.describe("Home Page Smoke Tests", () => {
     // Step 8: Verify removed product stays removed
     await expect(favoritesPage.favoriteProducts).toHaveCount(1);
 
-    await expect(favoritesPage.productNames).toContainText(
-      secondProductName,
-    );
+    await expect(favoritesPage.productNames).toContainText(secondProductName);
 
-    await expect(favoritesPage.productNames).not.toContainText(
-      firstProductName,
-    );
+    await expect(favoritesPage.productNames).not.toContainText(firstProductName);
   });
 
-    test("TC-PROD-058: Guest user is redirected to Home page when accessing Favorites", async ({
+  test("TC-PROD-058: Guest user is redirected to Home page when accessing Favorites", async ({
     page,
     favoritesPage,
   }) => {
@@ -6693,48 +6028,118 @@ test.describe("Home Page Smoke Tests", () => {
     await expect(page).toHaveURL("https://practicesoftwaretesting.com/");
 
     // Step 3: Verify Sign in button is visible
-    await expect(
-      page.getByRole("link", { name: "Sign in" }),
-    ).toBeVisible();
+    await expect(page.getByRole("link", { name: "Sign in" })).toBeVisible();
 
     // Step 4: Verify no error toast is displayed
     await expect(page.getByRole("alert")).toHaveCount(0);
   });
 
   test("TC-PROD-059: Browser Back and Forward navigation works correctly from Favorites page", async ({
-  page,
-  homePage,
-  productDetailPage,
-  registerPage,
-  loginPage,
-  favoritesPage,
-}) => {
-  // Step 1: Register a new user and log in
-  await registerAndLoginUser(page, registerPage, loginPage);
+    page,
+    homePage,
+    productDetailPage,
+    registerPage,
+    loginPage,
+    favoritesPage,
+  }) => {
+    // Step 1: Register a new user and log in
+    await registerAndLoginUser(page, registerPage, loginPage);
 
-  // Step 2: Open a product detail page
-  await homePage.openHomePage();
-  await homePage.productCards.first().click();
+    // Step 2: Open a product detail page
+    await homePage.openHomePage();
+    await homePage.productCards.first().click();
 
-  await expect(productDetailPage.productName).toBeVisible();
+    await expect(productDetailPage.productName).toBeVisible();
 
-  // Step 3: Open Favorites page
-  await favoritesPage.openFavoritesPage();
+    // Step 3: Open Favorites page
+    await favoritesPage.openFavoritesPage();
 
-  await expect(favoritesPage.pageTitle).toHaveText("Favorites");
+    await expect(favoritesPage.pageTitle).toHaveText("Favorites");
 
-  // Step 4: Navigate Back
-  await page.goBack();
+    // Step 4: Navigate Back
+    await page.goBack();
 
-  // Step 5: Verify Product Detail page
-  await expect(page).toHaveURL(/\/product\//);
-  await expect(productDetailPage.productName).toBeVisible();
+    // Step 5: Verify Product Detail page
+    await expect(page).toHaveURL(/\/product\//);
+    await expect(productDetailPage.productName).toBeVisible();
 
-  // Step 6: Navigate Forward
-  await page.goForward();
+    // Step 6: Navigate Forward
+    await page.goForward();
 
-  // Step 7: Verify Favorites page
-  await expect(page).toHaveURL(/\/favorites/);
-  await expect(favoritesPage.pageTitle).toHaveText("Favorites");
-});
+    // Step 7: Verify Favorites page
+    await expect(page).toHaveURL(/\/favorites/);
+    await expect(favoritesPage.pageTitle).toHaveText("Favorites");
+  });
+
+  test("TC-PROD-060: Clicking a favorite product image navigates to Product Detail page", async ({
+    page,
+    homePage,
+    productDetailPage,
+    registerPage,
+    loginPage,
+    favoritesPage,
+  }) => {
+    // Step 1: Register a new user and log in
+    await registerAndLoginUser(page, registerPage, loginPage);
+
+    // Step 2: Open a product detail page
+    await homePage.openHomePage();
+    await homePage.productCards.first().click();
+
+    await expect(productDetailPage.productName).toBeVisible();
+
+    // Step 3: Store the current product URL
+    const productUrl = page.url();
+
+    // Step 4: Add product to Favorites
+    await productDetailPage.addToFavoritesButton.click();
+
+    // Step 5: Open Favorites page
+    await favoritesPage.openFavoritesPage();
+
+    await expect(favoritesPage.pageTitle).toHaveText("Favorites");
+    await expect(favoritesPage.productImages).toHaveCount(1);
+
+    // Step 6: Click favorite product image
+    await favoritesPage.clickFirstFavoriteProductImage();
+
+    // Step 7: Verify navigation to Product Detail page
+    await expect(page).toHaveURL(productUrl);
+  });
+
+  test("TC-PROD-061: Clicking a favorite product name navigates to Product Detail page", async ({
+    page,
+    homePage,
+    productDetailPage,
+    registerPage,
+    loginPage,
+    favoritesPage,
+  }) => {
+    // Step 1: Register a new user and log in
+    await registerAndLoginUser(page, registerPage, loginPage);
+
+    // Step 2: Open a product detail page
+    await homePage.openHomePage();
+    await homePage.productCards.first().click();
+
+    await expect(productDetailPage.productName).toBeVisible();
+
+    // Step 3: Store the current product URL
+    const productUrl = page.url();
+
+    // Step 4: Add product to Favorites
+    await productDetailPage.addToFavoritesButton.click();
+
+    // Step 5: Open Favorites page
+    await favoritesPage.openFavoritesPage();
+
+    await expect(favoritesPage.pageTitle).toHaveText("Favorites");
+    await expect(favoritesPage.productNames).toHaveCount(1);
+
+    // Step 6: Click favorite product name
+    await favoritesPage.productNames.first().click();
+
+    // Step 7: Verify navigation to Product Detail page
+    await expect(page).toHaveURL(productUrl);
+  });
 });

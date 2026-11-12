@@ -151,3 +151,11 @@ Expected Result: Identical attributes hide ho jane chahiye.
 Actual Result: Brand, Category, Availability, CO₂ Rating aur Eco-Friendly rows visible rehti hain.
 
 Evidence: Playwright screenshot and video.
+
+BUG-FAV-001: Favorite Product Image and Name Are Not Clickable
+- Module: Favorites
+- Severity: Minor
+- Priority: Medium
+- Status: Open
+- Reproducibility: 100% in both automated tests.
+- Evidence: Playwright failure screenshots and videos.

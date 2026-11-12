@@ -16,16 +16,19 @@ export class FavoritesPage extends BasePage {
     "There are no favorites yet. In order to add favorites, please go to the product listing and mark some products as your favorite.",
   );
   readonly logoutButton = this.page.locator('[data-test="nav-sign-out"]');
-  readonly productImages = this.page.locator('[data-test="product-image"]');
+  readonly productImages = this.page.locator('[data-test^="favorite-"] img.card-img');
 
-  
   async openFavoritesPage() {
     await this.accountMenuButton.click();
     await this.page.locator('[data-test="nav-my-favorites"]').click();
   }
 
   async logout() {
-  await this.accountMenuButton.click();
-  await this.logoutButton.click();
-}
+    await this.accountMenuButton.click();
+    await this.logoutButton.click();
+  }
+
+  async clickFirstFavoriteProductImage() {
+    await this.productImages.first().click();
+  }
 }
