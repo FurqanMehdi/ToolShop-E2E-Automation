@@ -13,10 +13,12 @@ export class CheckoutPage extends BasePage {
   );
 
   // Checkout authentication
-  readonly signInTab = this.page.getByText("Sign in", { exact: true });
-  readonly guestTab = this.page.getByText("Continue as Guest", {
-    exact: true,
-  });
+  readonly signInTab = this.page.getByRole("tab", {
+  name: "Sign in",
+});
+  readonly guestTab = this.page.getByRole("tab", {
+  name: "Continue as Guest",
+});
 
   readonly emailInput = this.page.locator('[data-test="email"]');
   readonly passwordInput = this.page.locator('[data-test="password"]');
