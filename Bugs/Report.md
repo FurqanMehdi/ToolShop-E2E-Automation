@@ -159,3 +159,32 @@ BUG-FAV-001: Favorite Product Image and Name Are Not Clickable
 - Status: Open
 - Reproducibility: 100% in both automated tests.
 - Evidence: Playwright failure screenshots and videos.
+
+# BUG: Successfully Placed Order Not Displayed in My Invoices
+
+**Module:** My Invoices  
+**URL:** https://practicesoftwaretesting.com/account/invoices  
+**Severity:** Medium  
+**Priority:** High
+
+**Preconditions:**
+- User is logged in.
+- User has products available to order.
+
+**Steps to Reproduce:**
+1. Log in to the application.
+2. Add a product to the cart.
+3. Complete checkout with valid billing details.
+4. Select a payment method.
+5. Confirm the order.
+6. Note the generated invoice number.
+7. Navigate to My invoices.
+
+**Expected Result:**
+The successfully generated invoice should appear in the My invoices listing.
+
+**Actual Result:**
+The order confirmation displays invoice number `INV-2026000018`, but My invoices page shows no invoice records.
+
+**Status:** Needs further investigation.
+
