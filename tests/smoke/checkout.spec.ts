@@ -1,0 +1,582 @@
+import { test, expect } from "../../fixtures/test-fixtures";
+
+test.describe("Checkout Module", () => {
+  test("TC-CHK-001: Verify Continue Shopping button navigation", async ({
+    page,
+    homePage,
+    productDetailPage,
+    checkoutPage,
+  }) => {
+    await homePage.openHomePage();
+
+    await homePage.productCards.first().click();
+
+    await productDetailPage.addToCartButton.click();
+
+    await page.locator('[data-test="nav-cart"]').click();
+
+    await expect(checkoutPage.continueShoppingButton).toBeVisible();
+
+    await checkoutPage.continueShoppingButton.click();
+
+    await expect(page).toHaveURL("/");
+  });
+
+
+test("TC-CHK-002: Verify Proceed to Checkout button navigation", async ({
+  page,
+  homePage,
+  productDetailPage,
+  checkoutPage,
+}) => {
+  await homePage.openHomePage();
+
+  await homePage.productCards.first().click();
+
+  await productDetailPage.addToCartButton.click();
+
+  await page.locator('[data-test="nav-cart"]').click();
+
+  await expect(checkoutPage.proceedToCheckoutButton).toBeVisible();
+
+  await checkoutPage.proceedToCheckoutButton.click();
+
+  await expect(checkoutPage.signInTab).toBeVisible();
+  await expect(checkoutPage.guestTab).toBeVisible();
+});
+
+
+test("TC-CHK-003: Verify Sign in and Guest checkout options", async ({
+  page,
+  homePage,
+  productDetailPage,
+  checkoutPage,
+}) => {
+  await homePage.openHomePage();
+
+  await homePage.productCards.first().click();
+
+  await productDetailPage.addToCartButton.click();
+
+  await page.locator('[data-test="nav-cart"]').click();
+
+  await checkoutPage.proceedToCheckoutButton.click();
+
+  await expect(checkoutPage.signInTab).toBeVisible();
+  await expect(checkoutPage.guestTab).toBeVisible();
+
+  await expect(checkoutPage.emailInput).toBeVisible();
+  await expect(checkoutPage.passwordInput).toBeVisible();
+  await expect(checkoutPage.loginButton).toBeVisible();
+});
+
+test("TC-CHK-004: Verify Guest checkout form fields visibility", async ({
+  page,
+  homePage,
+  productDetailPage,
+  checkoutPage,
+}) => {
+  await homePage.openHomePage();
+
+  await homePage.productCards.first().click();
+
+  await productDetailPage.addToCartButton.click();
+
+  await page.locator('[data-test="nav-cart"]').click();
+
+  await checkoutPage.proceedToCheckoutButton.click();
+
+  await checkoutPage.guestTab.click();
+
+  await expect(checkoutPage.guestEmailInput).toBeVisible();
+  await expect(checkoutPage.guestFirstNameInput).toBeVisible();
+  await expect(checkoutPage.guestLastNameInput).toBeVisible();
+  await expect(checkoutPage.guestSubmitButton).toBeVisible();
+});
+
+
+test("TC-CHK-005: Verify Guest checkout required field validation", async ({
+  page,
+  homePage,
+  productDetailPage,
+  checkoutPage,
+}) => {
+  await homePage.openHomePage();
+
+  await homePage.productCards.first().click();
+
+  await productDetailPage.addToCartButton.click();
+
+  await page.locator('[data-test="nav-cart"]').click();
+
+  await checkoutPage.proceedToCheckoutButton.click();
+
+  await checkoutPage.guestTab.click();
+
+  await checkoutPage.guestSubmitButton.click();
+
+  await expect(checkoutPage.guestEmailInput).toBeVisible();
+  await expect(checkoutPage.guestFirstNameInput).toBeVisible();
+  await expect(checkoutPage.guestLastNameInput).toBeVisible();
+
+  await expect(checkoutPage.guestEmailInput).toHaveAttribute("required", "");
+  await expect(checkoutPage.guestFirstNameInput).toHaveAttribute("required", "");
+  await expect(checkoutPage.guestLastNameInput).toHaveAttribute("required", "");
+});
+
+
+test("TC-CHK-006: Verify Guest checkout invalid email validation", async ({
+  page,
+  homePage,
+  productDetailPage,
+  checkoutPage,
+}) => {
+  await homePage.openHomePage();
+
+  await homePage.productCards.first().click();
+
+  await productDetailPage.addToCartButton.click();
+
+  await page.locator('[data-test="nav-cart"]').click();
+
+  await checkoutPage.proceedToCheckoutButton.click();
+
+  await checkoutPage.guestTab.click();
+
+  await checkoutPage.guestEmailInput.fill("invalid-email");
+  await checkoutPage.guestFirstNameInput.fill("Furqan");
+  await checkoutPage.guestLastNameInput.fill("Mehdi");
+
+  await checkoutPage.guestSubmitButton.click();
+
+  await expect(checkoutPage.guestEmailInput).toHaveValue("invalid-email");
+  await expect(checkoutPage.guestEmailInput).toHaveAttribute("type", "email");
+});
+
+
+test("TC-CHK-007: Verify Guest checkout with valid details", async ({
+  page,
+  homePage,
+  productDetailPage,
+  checkoutPage,
+}) => {
+  await homePage.openHomePage();
+
+  await homePage.productCards.first().click();
+
+  await productDetailPage.addToCartButton.click();
+
+  await page.locator('[data-test="nav-cart"]').click();
+
+  await checkoutPage.proceedToCheckoutButton.click();
+
+  await checkoutPage.guestTab.click();
+
+  await checkoutPage.guestEmailInput.fill(
+    `furqan${Date.now()}@example.com`,
+  );
+  await checkoutPage.guestFirstNameInput.fill("Furqan");
+  await checkoutPage.guestLastNameInput.fill("Mehdi");
+
+  await checkoutPage.guestSubmitButton.click();
+
+  await expect(checkoutPage.proceedAsGuestButton).toBeVisible();
+});
+
+test("TC-CHK-008: Verify Billing Address form fields visibility", async ({
+  page,
+  homePage,
+  productDetailPage,
+  checkoutPage,
+}) => {
+  await homePage.openHomePage();
+
+  await homePage.productCards.first().click();
+
+  await productDetailPage.addToCartButton.click();
+
+  await page.locator('[data-test="nav-cart"]').click();
+
+  await checkoutPage.proceedToCheckoutButton.click();
+
+  await checkoutPage.guestTab.click();
+
+  await checkoutPage.guestEmailInput.fill(
+    `furqan${Date.now()}@example.com`,
+  );
+  await checkoutPage.guestFirstNameInput.fill("Furqan");
+  await checkoutPage.guestLastNameInput.fill("Mehdi");
+
+  await checkoutPage.guestSubmitButton.click();
+
+  await checkoutPage.proceedAsGuestButton.click();
+
+  await expect(checkoutPage.countrySelect).toBeVisible();
+  await expect(checkoutPage.postalCodeInput).toBeVisible();
+  await expect(checkoutPage.houseNumberInput).toBeVisible();
+  await expect(checkoutPage.streetInput).toBeVisible();
+  await expect(checkoutPage.cityInput).toBeVisible();
+  await expect(checkoutPage.stateInput).toBeVisible();
+  await expect(checkoutPage.proceedBillingButton).toBeVisible();
+});
+
+
+test("TC-CHK-009: Verify Country selection", async ({
+  page,
+  homePage,
+  productDetailPage,
+  checkoutPage,
+}) => {
+  await homePage.openHomePage();
+
+  await homePage.productCards.first().click();
+
+  await productDetailPage.addToCartButton.click();
+
+  await page.locator('[data-test="nav-cart"]').click();
+
+  await checkoutPage.proceedToCheckoutButton.click();
+
+  await checkoutPage.guestTab.click();
+
+  await checkoutPage.guestEmailInput.fill(
+    `furqan${Date.now()}@example.com`,
+  );
+  await checkoutPage.guestFirstNameInput.fill("Furqan");
+  await checkoutPage.guestLastNameInput.fill("Mehdi");
+
+  await checkoutPage.guestSubmitButton.click();
+
+  await checkoutPage.proceedAsGuestButton.click();
+
+  await checkoutPage.countrySelect.selectOption("PK");
+
+  await expect(checkoutPage.countrySelect).toHaveValue("PK");
+});
+
+
+test("TC-CHK-010: Verify Postal Code and House Number input", async ({
+  page,
+  homePage,
+  productDetailPage,
+  checkoutPage,
+}) => {
+  await homePage.openHomePage();
+
+  await homePage.productCards.first().click();
+
+  await productDetailPage.addToCartButton.click();
+
+  await page.locator('[data-test="nav-cart"]').click();
+
+  await checkoutPage.proceedToCheckoutButton.click();
+
+  await checkoutPage.guestTab.click();
+
+  await checkoutPage.guestEmailInput.fill(
+    `furqan${Date.now()}@example.com`,
+  );
+  await checkoutPage.guestFirstNameInput.fill("Furqan");
+  await checkoutPage.guestLastNameInput.fill("Mehdi");
+
+  await checkoutPage.guestSubmitButton.click();
+
+  await checkoutPage.proceedAsGuestButton.click();
+
+  await checkoutPage.countrySelect.selectOption("PK");
+  await checkoutPage.postalCodeInput.fill("72200");
+  await checkoutPage.houseNumberInput.fill("42");
+
+  await expect(checkoutPage.postalCodeInput).toHaveValue("72200");
+  await expect(checkoutPage.houseNumberInput).toHaveValue("42");
+});
+
+
+test("TC-CHK-011: Verify Automatic Address Lookup", async ({
+  page,
+  homePage,
+  productDetailPage,
+  checkoutPage,
+}) => {
+  await homePage.openHomePage();
+
+  await homePage.productCards.first().click();
+
+  await productDetailPage.addToCartButton.click();
+
+  await page.locator('[data-test="nav-cart"]').click();
+
+  await checkoutPage.proceedToCheckoutButton.click();
+
+  await checkoutPage.guestTab.click();
+
+  await checkoutPage.guestEmailInput.fill(
+    `furqan${Date.now()}@example.com`,
+  );
+  await checkoutPage.guestFirstNameInput.fill("Furqan");
+  await checkoutPage.guestLastNameInput.fill("Mehdi");
+
+  await checkoutPage.guestSubmitButton.click();
+
+  await checkoutPage.proceedAsGuestButton.click();
+
+  await checkoutPage.countrySelect.selectOption("PK");
+  await checkoutPage.postalCodeInput.fill("72200");
+  await checkoutPage.houseNumberInput.fill("42");
+
+  await expect(checkoutPage.streetInput).not.toBeEmpty();
+  await expect(checkoutPage.cityInput).not.toBeEmpty();
+  await expect(checkoutPage.stateInput).not.toBeEmpty();
+});
+
+
+test("TC-CHK-012: Verify Billing Address required field validation", async ({
+  page,
+  homePage,
+  productDetailPage,
+  checkoutPage,
+}) => {
+  await homePage.openHomePage();
+
+  await homePage.productCards.first().click();
+
+  await productDetailPage.addToCartButton.click();
+
+  await page.locator('[data-test="nav-cart"]').click();
+
+  await checkoutPage.proceedToCheckoutButton.click();
+
+  await checkoutPage.guestTab.click();
+
+  await checkoutPage.guestEmailInput.fill(
+    `furqan${Date.now()}@example.com`,
+  );
+  await checkoutPage.guestFirstNameInput.fill("Furqan");
+  await checkoutPage.guestLastNameInput.fill("Mehdi");
+
+  await checkoutPage.guestSubmitButton.click();
+
+  await checkoutPage.proceedAsGuestButton.click();
+
+  await expect(checkoutPage.proceedBillingButton).toBeDisabled();
+});
+
+
+test("TC-CHK-013: Verify Proceed button enabled after valid billing details", async ({
+  page,
+  homePage,
+  productDetailPage,
+  checkoutPage,
+}) => {
+  await homePage.openHomePage();
+
+  await homePage.productCards.first().click();
+
+  await productDetailPage.addToCartButton.click();
+
+  await page.locator('[data-test="nav-cart"]').click();
+
+  await checkoutPage.proceedToCheckoutButton.click();
+
+  await checkoutPage.guestTab.click();
+
+  await checkoutPage.guestEmailInput.fill(
+    `furqan${Date.now()}@example.com`,
+  );
+  await checkoutPage.guestFirstNameInput.fill("Furqan");
+  await checkoutPage.guestLastNameInput.fill("Mehdi");
+
+  await checkoutPage.guestSubmitButton.click();
+
+  await checkoutPage.proceedAsGuestButton.click();
+
+  await checkoutPage.countrySelect.selectOption("PK");
+  await checkoutPage.postalCodeInput.fill("72200");
+  await checkoutPage.houseNumberInput.fill("42");
+
+  await expect(checkoutPage.proceedBillingButton).toBeEnabled();
+});
+
+
+test("TC-CHK-014: Verify Payment Methods Dropdown Options", async ({
+  page,
+  homePage,
+  productDetailPage,
+  checkoutPage,
+}) => {
+  await homePage.openHomePage();
+
+  await homePage.productCards.first().click();
+
+  await productDetailPage.addToCartButton.click();
+
+  await page.locator('[data-test="nav-cart"]').click();
+
+  await checkoutPage.proceedToCheckoutButton.click();
+
+  await checkoutPage.guestTab.click();
+
+  await checkoutPage.guestEmailInput.fill(
+    `furqan${Date.now()}@example.com`,
+  );
+  await checkoutPage.guestFirstNameInput.fill("Furqan");
+  await checkoutPage.guestLastNameInput.fill("Mehdi");
+
+  await checkoutPage.guestSubmitButton.click();
+
+  await checkoutPage.proceedAsGuestButton.click();
+
+  await checkoutPage.countrySelect.selectOption("PK");
+  await checkoutPage.postalCodeInput.fill("72200");
+  await checkoutPage.houseNumberInput.fill("42");
+
+  await checkoutPage.proceedBillingButton.click();
+
+  await expect(checkoutPage.paymentMethodSelect).toBeVisible();
+
+  await expect(
+    checkoutPage.paymentMethodSelect.locator('option[value="bank-transfer"]'),
+  ).toHaveCount(1);
+
+  await expect(
+    checkoutPage.paymentMethodSelect.locator('option[value="cash-on-delivery"]'),
+  ).toHaveCount(1);
+
+  await expect(
+    checkoutPage.paymentMethodSelect.locator('option[value="credit-card"]'),
+  ).toHaveCount(1);
+
+  await expect(
+    checkoutPage.paymentMethodSelect.locator('option[value="buy-now-pay-later"]'),
+  ).toHaveCount(1);
+
+  await expect(
+    checkoutPage.paymentMethodSelect.locator('option[value="gift-card"]'),
+  ).toHaveCount(1);
+});
+
+
+test("TC-CHK-015: Verify Payment Method Required Validation", async ({
+  page,
+  homePage,
+  productDetailPage,
+  checkoutPage,
+}) => {
+  await homePage.openHomePage();
+
+  await homePage.productCards.first().click();
+
+  await productDetailPage.addToCartButton.click();
+
+  await page.locator('[data-test="nav-cart"]').click();
+
+  await checkoutPage.proceedToCheckoutButton.click();
+
+  await checkoutPage.guestTab.click();
+
+  await checkoutPage.guestEmailInput.fill(
+    `furqan${Date.now()}@example.com`,
+  );
+  await checkoutPage.guestFirstNameInput.fill("Furqan");
+  await checkoutPage.guestLastNameInput.fill("Mehdi");
+
+  await checkoutPage.guestSubmitButton.click();
+
+  await checkoutPage.proceedAsGuestButton.click();
+
+  await checkoutPage.countrySelect.selectOption("PK");
+  await checkoutPage.postalCodeInput.fill("72200");
+  await checkoutPage.houseNumberInput.fill("42");
+
+  await checkoutPage.proceedBillingButton.click();
+
+  await expect(checkoutPage.paymentMethodSelect).toBeVisible();
+
+  await expect(checkoutPage.finishButton).toBeDisabled();
+});
+
+
+test("TC-CHK-016: Verify Check Payment Button State", async ({
+  page,
+  homePage,
+  productDetailPage,
+  checkoutPage,
+}) => {
+  await homePage.openHomePage();
+
+  await homePage.productCards.first().click();
+
+  await productDetailPage.addToCartButton.click();
+
+  await page.locator('[data-test="nav-cart"]').click();
+
+  await checkoutPage.proceedToCheckoutButton.click();
+
+  await checkoutPage.guestTab.click();
+
+  await checkoutPage.guestEmailInput.fill(
+    `furqan${Date.now()}@example.com`,
+  );
+  await checkoutPage.guestFirstNameInput.fill("Furqan");
+  await checkoutPage.guestLastNameInput.fill("Mehdi");
+
+  await checkoutPage.guestSubmitButton.click();
+
+  await checkoutPage.proceedAsGuestButton.click();
+
+  await checkoutPage.countrySelect.selectOption("PK");
+  await checkoutPage.postalCodeInput.fill("72200");
+  await checkoutPage.houseNumberInput.fill("42");
+
+  await checkoutPage.proceedBillingButton.click();
+
+  await expect(checkoutPage.finishButton).toBeVisible();
+  await expect(checkoutPage.finishButton).toHaveText("Check payment");
+  await expect(checkoutPage.finishButton).toBeDisabled();
+});
+
+
+test("TC-CHK-017: Verify Payment Method Selection", async ({
+  page,
+  homePage,
+  productDetailPage,
+  checkoutPage,
+}) => {
+  await homePage.openHomePage();
+
+  await homePage.productCards.first().click();
+
+  await productDetailPage.addToCartButton.click();
+
+  await page.locator('[data-test="nav-cart"]').click();
+
+  await checkoutPage.proceedToCheckoutButton.click();
+
+  await checkoutPage.guestTab.click();
+
+  await checkoutPage.guestEmailInput.fill(
+    `furqan${Date.now()}@example.com`,
+  );
+  await checkoutPage.guestFirstNameInput.fill("Furqan");
+  await checkoutPage.guestLastNameInput.fill("Mehdi");
+
+  await checkoutPage.guestSubmitButton.click();
+
+  await checkoutPage.proceedAsGuestButton.click();
+
+  await checkoutPage.countrySelect.selectOption("PK");
+  await checkoutPage.postalCodeInput.fill("72200");
+  await checkoutPage.houseNumberInput.fill("42");
+
+  await checkoutPage.proceedBillingButton.click();
+
+  await checkoutPage.paymentMethodSelect.selectOption("cash-on-delivery");
+
+  await expect(checkoutPage.paymentMethodSelect).toHaveValue(
+    "cash-on-delivery",
+  );
+
+  await expect(checkoutPage.finishButton).toBeEnabled();
+});
+
+});
