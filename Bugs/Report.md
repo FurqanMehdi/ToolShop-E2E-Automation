@@ -188,3 +188,32 @@ The order confirmation displays invoice number `INV-2026000018`, but My invoices
 
 **Status:** Needs further investigation.
 
+# BUG: Invoice displays incorrect billing address after checkout address is edited
+
+**Module:** Checkout / Invoice  
+**Severity:** Major  
+**Priority:** High  
+**Test Case:** TC-INV-008  
+**Invoice ID:** INV-2026000008
+
+**Precondition:** User is registered and logged in.
+
+**Steps to Reproduce:**
+1. Login with a registered user.
+2. Add a product to cart.
+3. Proceed to checkout.
+4. Enter postal code and house number.
+5. Allow the system to auto-fetch the address.
+6. Edit Street to `QA Test Street`.
+7. Edit City to `Karachi`.
+8. Edit State to `Sindh`.
+9. Complete the order using Cash on Delivery.
+10. Open the generated invoice.
+
+**Expected Result:** Invoice should display the edited checkout address.
+
+**Actual Result:** Invoice displays `Louvenia Corner, Alfhaven, Washington` instead.
+
+**Evidence:** TC-INV-008 execution output and failure screenshot.
+
+**Impact:** Customer invoices may contain incorrect billing information.
