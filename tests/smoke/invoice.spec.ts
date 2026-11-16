@@ -1647,3 +1647,507 @@ const apiAddress = {
   console.log("\nInvoice Number:", invoiceResponseBody.invoice_number);
   console.log("TC-INV-011 diagnostic completed.");
 });
+
+
+test("TC-INV-012: Compare postcode lookup address with manually edited address validation", async ({
+  page,
+  homePage,
+  productDetailPage,
+  registerPage,
+  loginPage,
+  checkoutPage,
+}) => {
+  const scenarios = [
+    {
+      name: "SCENARIO A - AUTO-FILLED ADDRESS",
+      manuallyEdit: false,
+    },
+    {
+      name: "SCENARIO B - MANUALLY EDITED ADDRESS",
+      manuallyEdit: true,
+    },
+  ] as const;
+
+  for (const scenario of scenarios) {
+    console.log(`\n\n========== ${scenario.name} ==========`);
+
+    const user = generateUser();
+    const finalPassword = `${user.password}4`;
+
+    // STEP 1: Register a new user
+    await registerPage.openRegisterPage();
+
+    await registerPage.firstNameInput.fill(user.firstName);
+    await registerPage.lastNameInput.fill(user.lastName);
+    await registerPage.dobInput.fill(user.dateOfBirth);
+    await registerPage.countrySelect.selectOption(user.country);
+    await registerPage.postalCodeInput.fill(user.postalCode);
+    await registerPage.houseNumberInput.fill(user.houseNumber);
+    await registerPage.streetInput.fill(user.street);
+    await registerPage.cityInput.fill(user.city);
+    await registerPage.stateInput.fill(user.state);
+    await registerPage.phoneInput.fill(user.phone);
+    await registerPage.emailInput.fill(user.email);
+
+    await registerPage.passwordInput.fill(user.password);
+    await registerPage.passwordInput.press("Tab");
+    await registerPage.passwordInput.click();
+    await registerPage.passwordInput.press("End");
+    await registerPage.passwordInput.pressSequentially("4");
+
+    await expect(registerPage.passwordStrengthLabel).toHaveText("Excellent");
+
+    await registerPage.registerButton.click();
+
+    await expect(page).toHaveURL(/auth\/login/, {
+      timeout: 10000,
+    });
+
+    // STEP 2: Login
+    await loginPage.emailInput.fill(user.email);
+    await loginPage.passwordInput.fill(finalPassword);
+    await loginPage.loginButton.click();
+
+    await expect(page).not.toHaveURL(/auth\/login/);
+
+    // STEP 3: Add product to cart
+    await homePage.openHomePage();
+
+    const pliersProduct = homePage.productCards
+      .filter({ hasText: "Pliers" })
+      .last();
+
+    await expect(pliersProduct).toBeVisible();
+    await pliersProduct.click();
+
+    await expect(productDetailPage.addToCartButton).toBeEnabled();
+    await productDetailPage.addToCartButton.click();
+
+    // STEP 4: Open checkout
+    await page.locator('[data-test="nav-cart"]').click();
+    await checkoutPage.proceedToCheckoutButton.click();
+
+    await page.getByRole("button", {
+      name: "Proceed to checkout",
+    }).click();
+
+    await expect(checkoutPage.countrySelect).toBeVisible({
+      timeout: 10000,
+    });
+
+    // STEP 5: Trigger postcode lookup
+    await checkoutPage.countrySelect.selectOption(user.country);
+    await checkoutPage.postalCodeInput.fill(user.postalCode);
+
+    const lookupPromise = page.waitForResponse(
+      (response) =>
+        response.url().includes("/postcode-lookup") &&
+        response.status() === 200,
+      { timeout: 15000 },
+    );
+
+    await checkoutPage.houseNumberInput.fill(user.houseNumber);
+
+    const lookupResponse = await lookupPromise;
+    const lookupBody = await lookupResponse.json();
+
+    console.log("\nPOSTCODE LOOKUP RESPONSE:");
+    console.log(lookupBody);
+
+    // STEP 6: Wait for auto-filled address
+    await expect(checkoutPage.streetInput).not.toHaveValue("");
+    await expect(checkoutPage.cityInput).not.toHaveValue("");
+    await expect(checkoutPage.stateInput).not.toHaveValue("");
+
+    const autoFilledAddress = {
+      street: await checkoutPage.streetInput.inputValue(),
+      postalCode: await checkoutPage.postalCodeInput.inputValue(),
+      city: await checkoutPage.cityInput.inputValue(),
+      state: await checkoutPage.stateInput.inputValue(),
+      country: await checkoutPage.countrySelect.inputValue(),
+    };
+
+    console.log("\nAUTO-FILLED ADDRESS:");
+    console.log(autoFilledAddress);
+
+    // STEP 7: Edit address only in Scenario B
+    if (scenario.manuallyEdit) {
+      await checkoutPage.streetInput.fill("QA Final Test Street");
+      await checkoutPage.cityInput.fill("Karachi");
+      await checkoutPage.stateInput.fill("Sindh");
+    }
+
+    const checkoutAddress = {
+      street: await checkoutPage.streetInput.inputValue(),
+      postalCode: await checkoutPage.postalCodeInput.inputValue(),
+      city: await checkoutPage.cityInput.inputValue(),
+      state: await checkoutPage.stateInput.inputValue(),
+      country: await checkoutPage.countrySelect.inputValue(),
+    };
+
+    console.log("\nFINAL CHECKOUT ADDRESS:");
+    console.log(checkoutAddress);
+
+    // STEP 8: Proceed to payment
+    await checkoutPage.proceedBillingButton.click();
+
+    await expect(checkoutPage.paymentMethodSelect).toBeVisible({
+      timeout: 15000,
+    });
+
+    await checkoutPage.paymentMethodSelect.selectOption("cash-on-delivery");
+
+    // STEP 9: Reach final confirmation
+    await checkoutPage.finishButton.click();
+    await checkoutPage.finishButton.click();
+
+    await expect(checkoutPage.finishButton).toHaveText("Confirm");
+    await expect(checkoutPage.finishButton).toBeEnabled();
+
+    // STEP 10: Capture invoice API request and response
+    const invoiceRequestPromise = page.waitForRequest(
+      (request) =>
+        request.method() === "POST" &&
+        request.url().includes("/invoices"),
+      { timeout: 15000 },
+    );
+
+    const invoiceResponsePromise = page.waitForResponse(
+      (response) =>
+        response.request().method() === "POST" &&
+        response.url().includes("/invoices"),
+      { timeout: 15000 },
+    );
+
+    await checkoutPage.finishButton.click();
+
+    const [invoiceRequest, invoiceResponse] = await Promise.all([
+      invoiceRequestPromise,
+      invoiceResponsePromise,
+    ]);
+
+    const invoicePayload = invoiceRequest.postDataJSON() as {
+      billing_street: string;
+      billing_postal_code: string;
+      billing_city: string;
+      billing_state: string;
+      billing_country: string;
+      payment_method: string;
+    };
+
+    const responseText = await invoiceResponse.text();
+
+    let responseBody: unknown;
+
+    try {
+      responseBody = JSON.parse(responseText);
+    } catch {
+      responseBody = responseText;
+    }
+
+    const apiAddress = {
+      street: invoicePayload.billing_street,
+      postalCode: invoicePayload.billing_postal_code,
+      city: invoicePayload.billing_city,
+      state: invoicePayload.billing_state,
+      country: invoicePayload.billing_country,
+    };
+
+    // STEP 11: Compare checkout address with API payload
+    console.log("\nINVOICE API REQUEST PAYLOAD:");
+    console.log(invoicePayload);
+
+    console.log("\nINVOICE API RESPONSE STATUS:");
+    console.log(invoiceResponse.status());
+
+    console.log("\nINVOICE API RESPONSE BODY:");
+    console.log(responseBody);
+
+    console.log("\nADDRESS COMPARISON:");
+    console.log("Checkout UI:", checkoutAddress);
+    console.log("Invoice API:", apiAddress);
+
+    console.log(
+      "Complete address matches:",
+      JSON.stringify(apiAddress) === JSON.stringify(checkoutAddress),
+    );
+
+    console.log(`\n${scenario.name} COMPLETED`);
+  }
+});
+
+
+test("TC-INV-013: Identify city and state fields causing invoice address validation", async ({
+  page,
+  homePage,
+  productDetailPage,
+  registerPage,
+  loginPage,
+  checkoutPage,
+}) => {
+  const scenarios = [
+    {
+      name: "A - BASELINE LOOKUP ADDRESS",
+      city: null,
+      state: null,
+    },
+    {
+      name: "B - CHANGE CITY ONLY",
+      city: "Karachi",
+      state: null,
+    },
+    {
+      name: "C - CHANGE STATE ONLY",
+      city: null,
+      state: "Sindh",
+    },
+    {
+      name: "D - CHANGE CITY AND STATE",
+      city: "Karachi",
+      state: "Sindh",
+    },
+  ];
+
+  const results: {
+    scenario: string;
+    status: number;
+    city: string;
+    state: string;
+    addressMatches: boolean;
+    response: unknown;
+  }[] = [];
+
+  for (const scenario of scenarios) {
+    console.log(`\n========== SCENARIO ${scenario.name} ==========`);
+
+    const user = generateUser();
+    const finalPassword = `${user.password}4`;
+
+    // STEP 1: Register fresh user
+    await registerPage.openRegisterPage();
+
+    await registerPage.firstNameInput.fill(user.firstName);
+    await registerPage.lastNameInput.fill(user.lastName);
+    await registerPage.dobInput.fill(user.dateOfBirth);
+    await registerPage.countrySelect.selectOption(user.country);
+    await registerPage.postalCodeInput.fill(user.postalCode);
+    await registerPage.houseNumberInput.fill(user.houseNumber);
+    await registerPage.streetInput.fill(user.street);
+    await registerPage.cityInput.fill(user.city);
+    await registerPage.stateInput.fill(user.state);
+    await registerPage.phoneInput.fill(user.phone);
+    await registerPage.emailInput.fill(user.email);
+
+    await registerPage.passwordInput.fill(user.password);
+    await registerPage.passwordInput.press("Tab");
+    await registerPage.passwordInput.click();
+    await registerPage.passwordInput.press("End");
+    await registerPage.passwordInput.pressSequentially("4");
+
+    await expect(registerPage.passwordStrengthLabel).toHaveText("Excellent");
+
+    await registerPage.registerButton.click();
+
+    await expect(page).toHaveURL(/auth\/login/, {
+      timeout: 10000,
+    });
+
+    // STEP 2: Login
+    await loginPage.emailInput.fill(user.email);
+    await loginPage.passwordInput.fill(finalPassword);
+    await loginPage.loginButton.click();
+
+    await expect(page).not.toHaveURL(/auth\/login/);
+
+    // STEP 3: Add fresh product to cart
+    await homePage.openHomePage();
+
+    const pliersProduct = homePage.productCards
+      .filter({ hasText: "Pliers" })
+      .last();
+
+    await expect(pliersProduct).toBeVisible();
+    await pliersProduct.click();
+
+    await expect(productDetailPage.addToCartButton).toBeEnabled();
+    await productDetailPage.addToCartButton.click();
+
+    // STEP 4: Open checkout
+    await page.locator('[data-test="nav-cart"]').click();
+    await checkoutPage.proceedToCheckoutButton.click();
+
+    await page.getByRole("button", {
+      name: "Proceed to checkout",
+    }).click();
+
+    await expect(checkoutPage.countrySelect).toBeVisible({
+      timeout: 10000,
+    });
+
+    // STEP 5: Trigger postcode lookup
+    await checkoutPage.countrySelect.selectOption(user.country);
+    await checkoutPage.postalCodeInput.fill(user.postalCode);
+
+    const lookupPromise = page.waitForResponse(
+      (response) =>
+        response.url().includes("/postcode-lookup") &&
+        response.status() === 200,
+      { timeout: 15000 },
+    );
+
+    await checkoutPage.houseNumberInput.fill(user.houseNumber);
+
+    const lookupResponse = await lookupPromise;
+    const lookupBody = await lookupResponse.json();
+
+    console.log("\nPOSTCODE LOOKUP:");
+    console.log(lookupBody);
+
+    await expect(checkoutPage.streetInput).not.toHaveValue("");
+    await expect(checkoutPage.cityInput).not.toHaveValue("");
+    await expect(checkoutPage.stateInput).not.toHaveValue("");
+
+    // STEP 6: Capture baseline lookup address
+    const baselineAddress = {
+      street: await checkoutPage.streetInput.inputValue(),
+      postalCode: await checkoutPage.postalCodeInput.inputValue(),
+      city: await checkoutPage.cityInput.inputValue(),
+      state: await checkoutPage.stateInput.inputValue(),
+      country: await checkoutPage.countrySelect.inputValue(),
+    };
+
+    // STEP 7: Change only the fields required by this scenario
+    if (scenario.city !== null) {
+      await checkoutPage.cityInput.fill(scenario.city);
+    }
+
+    if (scenario.state !== null) {
+      await checkoutPage.stateInput.fill(scenario.state);
+    }
+
+    const checkoutAddress = {
+      street: await checkoutPage.streetInput.inputValue(),
+      postalCode: await checkoutPage.postalCodeInput.inputValue(),
+      city: await checkoutPage.cityInput.inputValue(),
+      state: await checkoutPage.stateInput.inputValue(),
+      country: await checkoutPage.countrySelect.inputValue(),
+    };
+
+    console.log("\nBASELINE ADDRESS:");
+    console.log(baselineAddress);
+
+    console.log("\nFINAL CHECKOUT ADDRESS:");
+    console.log(checkoutAddress);
+
+    // STEP 8: Proceed to payment
+    await checkoutPage.proceedBillingButton.click();
+
+    await expect(checkoutPage.paymentMethodSelect).toBeVisible({
+      timeout: 15000,
+    });
+
+    await checkoutPage.paymentMethodSelect.selectOption("cash-on-delivery");
+
+    // STEP 9: Reach final confirmation
+    await checkoutPage.finishButton.click();
+    await checkoutPage.finishButton.click();
+
+    await expect(checkoutPage.finishButton).toHaveText("Confirm");
+    await expect(checkoutPage.finishButton).toBeEnabled();
+
+    // STEP 10: Capture invoice API request and response
+    const invoiceRequestPromise = page.waitForRequest(
+      (request) =>
+        request.method() === "POST" &&
+        request.url().includes("/invoices"),
+      { timeout: 15000 },
+    );
+
+    const invoiceResponsePromise = page.waitForResponse(
+      (response) =>
+        response.request().method() === "POST" &&
+        response.url().includes("/invoices"),
+      { timeout: 15000 },
+    );
+
+    await checkoutPage.finishButton.click();
+
+    const [invoiceRequest, invoiceResponse] = await Promise.all([
+      invoiceRequestPromise,
+      invoiceResponsePromise,
+    ]);
+
+    const invoicePayload = invoiceRequest.postDataJSON() as {
+      billing_street: string;
+      billing_postal_code: string;
+      billing_city: string;
+      billing_state: string;
+      billing_country: string;
+      payment_method: string;
+      cart_id: string;
+    };
+
+    const responseText = await invoiceResponse.text();
+
+    let responseBody: unknown;
+
+    try {
+      responseBody = JSON.parse(responseText);
+    } catch {
+      responseBody = responseText;
+    }
+
+    const apiAddress = {
+      street: invoicePayload.billing_street,
+      postalCode: invoicePayload.billing_postal_code,
+      city: invoicePayload.billing_city,
+      state: invoicePayload.billing_state,
+      country: invoicePayload.billing_country,
+    };
+
+    const addressMatches =
+      JSON.stringify(apiAddress) === JSON.stringify(checkoutAddress);
+
+    console.log("\nINVOICE API REQUEST:");
+    console.log(invoicePayload);
+
+    console.log("\nINVOICE API STATUS:");
+    console.log(invoiceResponse.status());
+
+    console.log("\nINVOICE API RESPONSE:");
+    console.log(responseBody);
+
+    console.log("\nADDRESS MATCH:");
+    console.log(addressMatches);
+
+    console.log("\nCART ID:");
+    console.log(invoicePayload.cart_id);
+
+    results.push({
+      scenario: scenario.name,
+      status: invoiceResponse.status(),
+      city: checkoutAddress.city,
+      state: checkoutAddress.state,
+      addressMatches,
+      response: responseBody,
+    });
+
+    console.log(`\n${scenario.name} COMPLETED`);
+  }
+
+  // STEP 11: Final comparison report
+  console.log("\n\n========== TC-INV-013 FINAL RESULTS ==========");
+
+  for (const result of results) {
+    console.log({
+      scenario: result.scenario,
+      status: result.status,
+      city: result.city,
+      state: result.state,
+      addressMatches: result.addressMatches,
+      response: result.response,
+    });
+  }
+
+  console.log("\nTC-INV-013 diagnostic completed.");
+});
