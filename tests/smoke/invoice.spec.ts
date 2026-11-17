@@ -1,4 +1,4 @@
-import { test, expect } from "../../fixtures/test-fixtures";
+import { test, expect } from "../fixtures/test-fixtures";
 import { generateUser } from "../../test-data/users";
 
 test("TC-INV-001: Verify successful order appears in My Invoices", async ({

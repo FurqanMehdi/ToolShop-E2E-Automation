@@ -1,4 +1,4 @@
-import { test, expect } from "../../fixtures/test-fixtures";
+import { test, expect } from "../fixtures/test-fixtures";
 
 test.describe("Contact Module", () => {
   test("TC-CON-001: Navigate to Contact page", async ({

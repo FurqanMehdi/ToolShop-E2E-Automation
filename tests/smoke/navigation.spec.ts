@@ -1,4 +1,4 @@
-import { test, expect } from "../../fixtures/test-fixtures";
+import { test, expect } from "../fixtures/test-fixtures";
 
 test.describe("Navigation Tests", () => {
   test("TC-NAV-001 - Verify Home navigation link is visible", async ({

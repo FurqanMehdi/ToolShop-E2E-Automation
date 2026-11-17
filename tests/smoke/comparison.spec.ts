@@ -1,5 +1,5 @@
 
-import { test, expect } from "../../fixtures/test-fixtures";
+import { test, expect } from "../fixtures/test-fixtures";
 import { ProductDetailPage } from "../../pages/ProductDetailPage";
 
 test("TC-COMP-001: User can compare two products", async ({

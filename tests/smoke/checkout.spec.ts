@@ -1,4 +1,4 @@
-import { test, expect } from "../../fixtures/test-fixtures";
+import { test, expect } from "../fixtures/test-fixtures";
 
 test.describe("Checkout Module", () => {
   test("TC-CHK-001: Verify Continue Shopping button navigation", async ({

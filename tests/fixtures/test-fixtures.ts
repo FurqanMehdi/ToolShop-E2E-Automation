@@ -1,15 +1,15 @@
 import { test as base, expect } from "@playwright/test";
-import { HomePage } from "../pages/HomePage";
-import { ProductDetailPage } from "../pages/ProductDetailPage";
-import { CartPage } from "../pages/CartPage";
-import { LoginPage } from "../pages/LoginPage";
-import { RegisterPage } from "../pages/RegisterPage";
-import { ContactPage } from "../pages/ContactPage";
-import { NavigationPage } from "../pages/NavigationPage";
-import { ComparisonPage } from "../pages/ComparisonPage";
-import { FavoritesPage } from "../pages/FavoritesPage";
-import { CheckoutPage } from "../pages/CheckoutPage";
-import { InvoicePage } from "../pages/InvoicePage";
+import { HomePage } from "../../pages/HomePage";
+import { ProductDetailPage } from "../../pages/ProductDetailPage";
+import { CartPage } from "../../pages/CartPage";
+import { LoginPage } from "../../pages/LoginPage";
+import { RegisterPage } from "../../pages/RegisterPage";
+import { ContactPage } from "../../pages/ContactPage";
+import { NavigationPage } from "../../pages/NavigationPage";
+import { ComparisonPage } from "../../pages/ComparisonPage";
+import { FavoritesPage } from "../../pages/FavoritesPage";
+import { CheckoutPage } from "../../pages/CheckoutPage";
+import { InvoicePage } from "../../pages/InvoicePage";
 
 type TestFixtures = {
   homePage: HomePage;
