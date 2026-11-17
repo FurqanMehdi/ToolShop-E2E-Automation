@@ -4,8 +4,10 @@ export class BasePage {
     constructor(protected page: Page){}
 
     async open(path: string = '/') {
-
-        await this.page.goto(path);
-    };
+    await this.page.goto(path, {
+        waitUntil: "domcontentloaded",
+        timeout: 60000,
+    });
+}
 }
 
