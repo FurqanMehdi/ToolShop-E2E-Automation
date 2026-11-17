@@ -1131,6 +1131,19 @@ page.on("response", async (response) => {
     timeout: 15000,
   });
 
+  
+const paymentOptions = await checkoutPage.paymentMethodSelect
+  .locator("option")
+  .evaluateAll((options) =>
+    options.map((option) => ({
+      name: option.textContent?.trim(),
+      value: (option as HTMLOptionElement).value,
+      disabled: (option as HTMLOptionElement).disabled,
+    }))
+  );
+
+console.log("AVAILABLE PAYMENT METHODS:", paymentOptions);
+
   await checkoutPage.paymentMethodSelect.selectOption("cash-on-delivery");
 
   // STEP 9: Reach final confirmation
@@ -2150,4 +2163,1295 @@ test("TC-INV-013: Identify city and state fields causing invoice address validat
   }
 
   console.log("\nTC-INV-013 diagnostic completed.");
+});
+
+
+
+test("TC-INV-014: Verify cart ID isolation between different users", async ({
+  browser, registerPage
+}) => {
+  const cartIds: string[] = [];
+
+  for (let i = 1; i <= 2; i++) {
+    console.log(`\n========== USER ${i} ==========`);
+
+    const context = await browser.newContext({
+      baseURL: "https://practicesoftwaretesting.com/",
+    });
+
+    const page = await context.newPage();
+
+    try {
+      const user = generateUser();
+      const finalPassword = `${user.password}4`;
+
+      // STEP 1: Register fresh user
+      await page.goto("/auth/register");
+
+      await page.locator('[data-test="first-name"]').fill(user.firstName);
+      await page.locator('[data-test="last-name"]').fill(user.lastName);
+      await page.locator('[data-test="dob"]').fill(user.dateOfBirth);
+      await page.locator('[data-test="country"]').selectOption(user.country);
+      await page.locator('[data-test="postal_code"]').fill(user.postalCode);
+      await page.locator('[data-test="house_number"]').fill(user.houseNumber);
+      await page.locator('[data-test="street"]').fill(user.street);
+      await page.locator('[data-test="city"]').fill(user.city);
+      await page.locator('[data-test="state"]').fill(user.state);
+      await page.locator('[data-test="phone"]').fill(user.phone);
+      await page.locator('[data-test="email"]').fill(user.email);
+
+      const passwordInput = page.locator('[data-test="password"]');
+
+      await passwordInput.fill(user.password);
+      await passwordInput.press("Tab");
+      await passwordInput.click();
+      await passwordInput.press("End");
+      await passwordInput.pressSequentially("4");
+
+  await expect(
+  page.locator(".strength-labels span.active")
+).toHaveText("Excellent");
+
+      await page.locator('[data-test="register-submit"]').click();
+
+      await expect(page).toHaveURL(/auth\/login/, {
+        timeout: 15000,
+      });
+
+      // STEP 2: Login
+      await page.locator('[data-test="email"]').fill(user.email);
+      await page.locator('[data-test="password"]').fill(finalPassword);
+      await page.locator('[data-test="login-submit"]').click();
+
+      await expect(page).not.toHaveURL(/auth\/login/);
+
+      // STEP 3: Add product to cart
+      await page.goto("/");
+
+      const pliersProduct = page.locator('[data-test="product-name"]')
+        .filter({ hasText: "Pliers" })
+        .last();
+
+      await expect(pliersProduct).toBeVisible();
+      await pliersProduct.click();
+
+      await page.locator('[data-test="add-to-cart"]').click();
+
+      // STEP 4: Capture cart response
+      const cartResponsePromise = page.waitForResponse(
+        (response) =>
+          response.request().method() === "GET" &&
+          response.url().includes("/carts"),
+        { timeout: 15000 }
+      );
+
+      await page.locator('[data-test="nav-cart"]').click();
+
+      const cartResponse = await cartResponsePromise;
+      const cartBody = await cartResponse.json();
+
+      const cartId =
+        cartBody.id ??
+        cartBody.cart?.id ??
+        cartBody.data?.id;
+
+      expect(cartId, `User ${i} cart ID should exist`).toBeTruthy();
+
+      cartIds.push(String(cartId));
+
+      console.log(`USER ${i} EMAIL: ${user.email}`);
+      console.log(`USER ${i} CART ID: ${cartId}`);
+      console.log(`USER ${i} CART RESPONSE:`);
+      console.log(cartBody);
+    } finally {
+      await context.close();
+    }
+  }
+
+  // STEP 5: Compare cart IDs
+  console.log("\n========== CART ISOLATION RESULT ==========");
+  console.log("User 1 Cart ID:", cartIds[0]);
+  console.log("User 2 Cart ID:", cartIds[1]);
+
+  expect(cartIds[0]).not.toBe(cartIds[1]);
+});
+
+
+test("TC-INV-015: Verify cart quantity isolation between two authenticated users", async ({
+  browser,
+}) => {
+  const baseUrl = "https://practicesoftwaretesting.com/";
+
+  const contextOne = await browser.newContext({ baseURL: baseUrl });
+  const contextTwo = await browser.newContext({ baseURL: baseUrl });
+
+  try {
+    const pageOne = await contextOne.newPage();
+    const pageTwo = await contextTwo.newPage();
+
+    const pages = [pageOne, pageTwo];
+    const users = [generateUser(), generateUser()];
+
+    // STEP 1: Register and login both independent users
+    for (let i = 0; i < pages.length; i++) {
+      const page = pages[i];
+      const user = users[i];
+      const finalPassword = `${user.password}4`;
+
+      console.log(`\n========== USER ${i + 1} ==========`);
+
+      await page.goto("/auth/register");
+
+      await page.locator('[data-test="first-name"]').fill(user.firstName);
+      await page.locator('[data-test="last-name"]').fill(user.lastName);
+      await page.locator('[data-test="dob"]').fill(user.dateOfBirth);
+      await page.locator('[data-test="country"]').selectOption(user.country);
+      await page.locator('[data-test="postal_code"]').fill(user.postalCode);
+      await page.locator('[data-test="house_number"]').fill(user.houseNumber);
+      await page.locator('[data-test="street"]').fill(user.street);
+      await page.locator('[data-test="city"]').fill(user.city);
+      await page.locator('[data-test="state"]').fill(user.state);
+      await page.locator('[data-test="phone"]').fill(user.phone);
+      await page.locator('[data-test="email"]').fill(user.email);
+
+      const passwordInput = page.locator('[data-test="password"]');
+
+      await passwordInput.fill(user.password);
+      await passwordInput.press("Tab");
+      await passwordInput.click();
+      await passwordInput.press("End");
+      await passwordInput.pressSequentially("4");
+
+      await expect(
+        page.locator(".strength-labels span.active")
+      ).toHaveText("Excellent");
+
+      await page.locator('[data-test="register-submit"]').click();
+
+      await expect(page).toHaveURL(/auth\/login/, {
+        timeout: 15000,
+      });
+
+      // Login
+      await page.locator('[data-test="email"]').fill(user.email);
+      await page.locator('[data-test="password"]').fill(finalPassword);
+      await page.locator('[data-test="login-submit"]').click();
+
+      await expect(page).not.toHaveURL(/auth\/login/, {
+        timeout: 15000,
+      });
+
+      console.log(`USER ${i + 1} EMAIL: ${user.email}`);
+    }
+
+    // STEP 2: Add the same product to both users' carts
+    for (let i = 0; i < pages.length; i++) {
+      const page = pages[i];
+
+      await page.goto("/");
+
+      const pliersProduct = page
+        .locator('[data-test="product-name"]')
+        .filter({ hasText: "Pliers" })
+        .last();
+
+      await expect(pliersProduct).toBeVisible();
+      await pliersProduct.click();
+
+      await page.locator('[data-test="add-to-cart"]').click();
+
+      await expect(
+        page.locator('[data-test="cart-quantity"]')
+      ).toHaveText("1");
+
+      await page.locator('[data-test="nav-cart"]').click();
+
+      await expect(
+        page.locator('[data-test="product-quantity"]')
+      ).toHaveValue("1");
+    }
+
+    const quantityOne = pageOne.locator('[data-test="product-quantity"]');
+    const quantityTwo = pageTwo.locator('[data-test="product-quantity"]');
+
+    // STEP 3: Verify both users initially have quantity 1
+    await expect(quantityOne).toHaveValue("1");
+    await expect(quantityTwo).toHaveValue("1");
+
+    console.log("Both users initially have quantity 1.");
+
+    // STEP 4: Change User 1 quantity to 3
+    await quantityOne.fill("3");
+    await quantityOne.press("Enter");
+
+    await expect(quantityOne).toHaveValue("3");
+    await expect(
+      pageOne.locator('[data-test="cart-quantity"]')
+    ).toHaveText("3");
+
+    // STEP 5: Verify User 2 quantity remains 1
+    await expect(quantityTwo).toHaveValue("1");
+    await expect(
+      pageTwo.locator('[data-test="cart-quantity"]')
+    ).toHaveText("1");
+
+    console.log("User 1 quantity: 3");
+    console.log("User 2 quantity: 1");
+
+    // STEP 6: Reload both users' carts
+    await pageOne.reload({
+      waitUntil: "domcontentloaded",
+    });
+
+    await pageTwo.reload({
+      waitUntil: "domcontentloaded",
+    });
+
+    // STEP 7: Verify quantities remain isolated after reload
+    await expect(quantityOne).toHaveValue("3");
+    await expect(quantityTwo).toHaveValue("1");
+
+    await expect(
+      pageOne.locator('[data-test="cart-quantity"]')
+    ).toHaveText("3");
+
+    await expect(
+      pageTwo.locator('[data-test="cart-quantity"]')
+    ).toHaveText("1");
+
+    console.log("\n========== CART QUANTITY ISOLATION RESULT ==========");
+    console.log("User 1 quantity after reload: 3");
+    console.log("User 2 quantity after reload: 1");
+
+  } finally {
+    await contextOne.close();
+    await contextTwo.close();
+  }
+});
+
+
+test("TC-INV-016: Verify invoice data isolation between two authenticated users", async ({
+  browser,
+}) => {
+  const baseUrl = "https://practicesoftwaretesting.com/";
+
+  const contextOne = await browser.newContext({ baseURL: baseUrl });
+  const contextTwo = await browser.newContext({ baseURL: baseUrl });
+
+  try {
+    const pageOne = await contextOne.newPage();
+    const pageTwo = await contextTwo.newPage();
+
+    const pages = [pageOne, pageTwo];
+    const users = [generateUser(), generateUser()];
+
+    // STEP 1: Register and login both users
+    for (let i = 0; i < pages.length; i++) {
+      const page = pages[i];
+      const user = users[i];
+      const finalPassword = `${user.password}4`;
+
+      console.log(`========== USER ${i + 1} REGISTRATION ==========`);
+
+      await page.goto("/auth/register");
+
+      await page.locator('[data-test="first-name"]').fill(user.firstName);
+      await page.locator('[data-test="last-name"]').fill(user.lastName);
+      await page.locator('[data-test="dob"]').fill(user.dateOfBirth);
+      await page.locator('[data-test="country"]').selectOption(user.country);
+      await page.locator('[data-test="postal_code"]').fill(user.postalCode);
+      await page.locator('[data-test="house_number"]').fill(user.houseNumber);
+      await page.locator('[data-test="street"]').fill(user.street);
+      await page.locator('[data-test="city"]').fill(user.city);
+      await page.locator('[data-test="state"]').fill(user.state);
+      await page.locator('[data-test="phone"]').fill(user.phone);
+      await page.locator('[data-test="email"]').fill(user.email);
+
+      const passwordInput = page.locator('[data-test="password"]');
+
+      await passwordInput.fill(user.password);
+      await passwordInput.press("Tab");
+      await passwordInput.click();
+      await passwordInput.press("End");
+      await passwordInput.pressSequentially("4");
+
+      await expect(
+        page.locator(".strength-labels span.active")
+      ).toHaveText("Excellent");
+
+      await page.locator('[data-test="register-submit"]').click();
+
+      await expect(page).toHaveURL(/auth\/login/, {
+        timeout: 15000,
+      });
+
+      // Login
+      await page.locator('[data-test="email"]').fill(user.email);
+      await page.locator('[data-test="password"]').fill(finalPassword);
+      await page.locator('[data-test="login-submit"]').click();
+
+      await expect(page).not.toHaveURL(/auth\/login/, {
+        timeout: 15000,
+      });
+
+      console.log(`USER ${i + 1} EMAIL: ${user.email}`);
+    }
+
+    // STEP 2: Setup API diagnostics for User 1
+    pageOne.on("response", (response) => {
+      if (response.url().includes("/api/")) {
+        console.log(
+          "API RESPONSE:",
+          response.status(),
+          response.url()
+        );
+      }
+    });
+
+    pageOne.on("requestfailed", (request) => {
+      console.log(
+        "FAILED REQUEST:",
+        request.url(),
+        request.failure()?.errorText
+      );
+    });
+
+    // STEP 3: User 1 adds a product to cart
+    await pageOne.goto("/");
+
+    await pageOne.locator('[data-test^="product-"]').first().click();
+
+    await pageOne.locator('[data-test="add-to-cart"]').click();
+
+    await pageOne.locator('[data-test="nav-cart"]').click();
+
+    // STEP 4: Proceed from cart
+    await pageOne.locator('[data-test="proceed-1"]').click();
+
+    await expect(
+      pageOne.getByRole("button", {
+        name: "Proceed to checkout",
+      })
+    ).toBeVisible();
+
+    await pageOne.getByRole("button", {
+      name: "Proceed to checkout",
+    }).click();
+
+    // STEP 5: Fill billing address
+    await expect(
+      pageOne.locator('[data-test="country"]')
+    ).toBeVisible();
+
+    await pageOne.locator('[data-test="country"]').selectOption(users[0].country);
+    await pageOne.locator('[data-test="postal_code"]').fill(users[0].postalCode);
+    await pageOne.locator('[data-test="house_number"]').fill(users[0].houseNumber);
+    await pageOne.locator('[data-test="street"]').fill(users[0].street);
+    await pageOne.locator('[data-test="city"]').fill(users[0].city);
+    await pageOne.locator('[data-test="state"]').fill(users[0].state);
+
+    await expect(
+      pageOne.locator('[data-test="proceed-3"]')
+    ).toBeEnabled();
+
+    await pageOne.locator('[data-test="proceed-3"]').click();
+
+    // STEP 6: Complete payment
+    await pageOne.locator('[data-test="payment-method"]').selectOption(
+      "cash-on-delivery"
+    );
+
+    await pageOne.locator('[data-test="finish"]').click();
+    await pageOne.locator('[data-test="finish"]').click();
+
+    const confirmButton = pageOne.getByRole("button", {
+      name: "Confirm",
+    });
+
+    await expect(confirmButton).toBeVisible();
+    await expect(confirmButton).toBeEnabled();
+
+    // STEP 7: Confirm order and diagnose response
+    await confirmButton.click();
+
+    await expect(
+      pageOne.locator("#order-confirmation")
+    ).toBeVisible({
+      timeout: 15000,
+    });
+
+    const confirmation = pageOne.locator("#order-confirmation");
+
+    await expect(confirmation).toContainText("Thanks for your order!");
+
+    // STEP 8: Capture generated invoice number
+    const confirmationText = await confirmation.innerText();
+    const invoiceMatch = confirmationText.match(/INV-\d+/);
+
+    expect(invoiceMatch).not.toBeNull();
+
+    const generatedInvoiceNumber = invoiceMatch![0];
+
+    console.log("USER 1 GENERATED INVOICE:", generatedInvoiceNumber);
+
+    // STEP 9: Verify invoice exists for User 1
+    await pageOne.goto("/account/invoices");
+
+    await expect(
+      pageOne.locator('[data-test="page-title"]')
+    ).toHaveText("Invoices");
+
+    const invoiceRowsOne = pageOne.locator("tbody tr");
+
+    await expect(
+      invoiceRowsOne.filter({
+        hasText: generatedInvoiceNumber,
+      })
+    ).toBeVisible();
+
+    console.log("User 1 can access their invoice.");
+
+    // STEP 10: Verify User 2 cannot see User 1 invoice
+    await pageTwo.goto("/account/invoices");
+
+    await expect(
+      pageTwo.locator('[data-test="page-title"]')
+    ).toHaveText("Invoices");
+
+    const invoiceRowsTwo = pageTwo.locator("tbody tr");
+
+    await expect(invoiceRowsTwo).toHaveCount(0);
+
+    await expect(
+      invoiceRowsTwo.filter({
+        hasText: generatedInvoiceNumber,
+      })
+    ).toHaveCount(0);
+
+    console.log("User 2 cannot see User 1 invoice.");
+    console.log("User 2 invoice count:", await invoiceRowsTwo.count());
+
+  } finally {
+    await contextOne.close();
+    await contextTwo.close();
+  }
+});
+
+
+
+test("TC-INV-017: Verify successful Bank Transfer payment", async ({
+  page,
+  homePage,
+  productDetailPage,
+  registerPage,
+  loginPage,
+  checkoutPage,
+}) => {
+  const user = generateUser();
+  const finalPassword = `${user.password}4`;
+
+  // Step 1: Register a new user
+  await registerPage.openRegisterPage();
+
+  await registerPage.firstNameInput.fill(user.firstName);
+  await registerPage.lastNameInput.fill(user.lastName);
+  await registerPage.dobInput.fill(user.dateOfBirth);
+
+  // Select country before postcode lookup
+  await registerPage.countrySelect.selectOption(user.country);
+  await registerPage.postalCodeInput.fill(user.postalCode);
+  await registerPage.houseNumberInput.fill(user.houseNumber);
+
+  // Wait for automatic address lookup
+  await expect(registerPage.streetInput).not.toHaveValue("", {
+    timeout: 30000,
+  });
+
+  await registerPage.phoneInput.fill(user.phone);
+  await registerPage.emailInput.fill(user.email);
+
+  // Complete password strength validation
+  await registerPage.passwordInput.fill(user.password);
+  await registerPage.passwordInput.press("Tab");
+  await registerPage.passwordInput.click();
+  await registerPage.passwordInput.press("End");
+  await registerPage.passwordInput.pressSequentially("4");
+
+  await expect(registerPage.passwordStrengthLabel).toHaveText("Excellent");
+
+  // Submit registration
+  await registerPage.registerButton.click();
+  await expect(page).toHaveURL(/auth\/login/);
+
+  // Step 2: Login
+  await loginPage.emailInput.fill(user.email);
+  await loginPage.passwordInput.fill(finalPassword);
+  await loginPage.loginButton.click();
+
+  await expect(page).not.toHaveURL(/auth\/login/);
+
+  // Step 3: Add product to cart
+  await homePage.openHomePage();
+  await homePage.productCards.first().click();
+  await productDetailPage.addToCartButton.click();
+
+  // Step 4: Proceed to checkout
+  await page.locator('[data-test="nav-cart"]').click();
+
+  await checkoutPage.proceedToCheckoutButton.click();
+
+  await page.getByRole("button", {
+    name: "Proceed to checkout",
+  }).click();
+
+  // Step 5: Complete billing address
+  await expect(checkoutPage.countrySelect).toBeVisible();
+
+  await checkoutPage.countrySelect.selectOption(user.country);
+  await checkoutPage.postalCodeInput.fill(user.postalCode);
+  await checkoutPage.houseNumberInput.fill(user.houseNumber);
+
+  // Wait for postcode lookup to populate address
+  await expect(checkoutPage.streetInput).not.toHaveValue("");
+  await expect(checkoutPage.cityInput).not.toHaveValue("");
+  await expect(checkoutPage.stateInput).not.toHaveValue("");
+
+  await checkoutPage.proceedBillingButton.click();
+
+  // Step 6: Select Bank Transfer
+  await expect(checkoutPage.paymentMethodSelect).toBeVisible();
+
+  await checkoutPage.paymentMethodSelect.selectOption("bank-transfer");
+
+  const bankName = page.locator('[data-test="bank_name"]');
+  const accountName = page.locator('[data-test="account_name"]');
+  const accountNumber = page.locator('[data-test="account_number"]');
+
+  const checkPaymentButton = page.getByRole("button", {
+    name: "Check payment",
+  });
+
+  // Step 7: Verify Bank Transfer fields
+  await expect(bankName).toBeVisible();
+  await expect(accountName).toBeVisible();
+  await expect(accountNumber).toBeVisible();
+  await expect(checkPaymentButton).toBeVisible();
+
+  // Verify field attributes
+  const fieldValidation = {
+    bankName: await bankName.evaluate((el: HTMLInputElement) => ({
+      required: el.required,
+      type: el.type,
+      placeholder: el.placeholder,
+    })),
+
+    accountName: await accountName.evaluate((el: HTMLInputElement) => ({
+      required: el.required,
+      type: el.type,
+      placeholder: el.placeholder,
+    })),
+
+    accountNumber: await accountNumber.evaluate((el: HTMLInputElement) => ({
+      required: el.required,
+      type: el.type,
+      placeholder: el.placeholder,
+    })),
+  };
+
+  console.log("\nBANK TRANSFER FIELD VALIDATION:");
+  console.log(fieldValidation);
+
+    // Step 8: Verify Check Payment button is initially disabled
+  await expect(checkPaymentButton).toBeDisabled();
+
+  // Step 9: Fill Bank Transfer details
+  await bankName.fill("HBL Bank");
+  await accountName.fill("QA Test Account");
+  await accountNumber.fill("123456789012");
+
+  // Verify entered values
+  await expect(bankName).toHaveValue("HBL Bank");
+  await expect(accountName).toHaveValue("QA Test Account");
+  await expect(accountNumber).toHaveValue("123456789012");
+
+  // Step 10: Verify Check Payment button becomes enabled
+  await expect(checkPaymentButton).toBeEnabled();
+
+  console.log("\nBANK TRANSFER DETAILS:");
+  console.log({
+    bankName: await bankName.inputValue(),
+    accountName: await accountName.inputValue(),
+    accountNumber: await accountNumber.inputValue(),
+    buttonEnabled: await checkPaymentButton.isEnabled(),
+  });
+
+  // Step 11: Submit Bank Transfer payment
+  await checkPaymentButton.click();
+
+  // Verify successful payment response
+  await expect(page.getByText("Payment was successful")).toBeVisible();
+
+  // Verify Confirm button appears
+  await expect(checkoutPage.finishButton).toHaveText("Confirm");
+  await expect(checkoutPage.finishButton).toBeEnabled();
+
+  // Step 12: Confirm order
+  await checkoutPage.finishButton.click();
+
+  // Verify order confirmation
+  await expect(checkoutPage.orderConfirmation).toBeVisible();
+
+  await expect(checkoutPage.orderConfirmation).toContainText(
+    "Thanks for your order!"
+  );
+
+  console.log("\nBANK TRANSFER ORDER CONFIRMED");
+});
+
+
+test("TC-INV-018: Inspect Credit Card payment requirements", async ({
+  page,
+  homePage,
+  productDetailPage,
+  registerPage,
+  loginPage,
+  checkoutPage,
+}) => {
+  const user = generateUser();
+  const finalPassword = `${user.password}4`;
+
+  // Step 1: Register a new user
+  await registerPage.openRegisterPage();
+
+  await registerPage.firstNameInput.fill(user.firstName);
+  await registerPage.lastNameInput.fill(user.lastName);
+  await registerPage.dobInput.fill(user.dateOfBirth);
+
+  await registerPage.countrySelect.selectOption(user.country);
+  await registerPage.postalCodeInput.fill(user.postalCode);
+  await registerPage.houseNumberInput.fill(user.houseNumber);
+
+  await expect(registerPage.streetInput).not.toHaveValue("", {
+    timeout: 30000,
+  });
+
+  await registerPage.phoneInput.fill(user.phone);
+  await registerPage.emailInput.fill(user.email);
+
+  // Complete password strength validation
+  await registerPage.passwordInput.fill(user.password);
+  await registerPage.passwordInput.press("Tab");
+  await registerPage.passwordInput.click();
+  await registerPage.passwordInput.press("End");
+  await registerPage.passwordInput.pressSequentially("4");
+
+  await expect(registerPage.passwordStrengthLabel).toHaveText("Excellent");
+
+  // Submit registration
+  await registerPage.registerButton.click();
+  await expect(page).toHaveURL(/auth\/login/);
+
+  // Step 2: Login
+  await loginPage.emailInput.fill(user.email);
+  await loginPage.passwordInput.fill(finalPassword);
+  await loginPage.loginButton.click();
+
+  await expect(page).not.toHaveURL(/auth\/login/);
+
+  // Step 3: Add product to cart
+  await homePage.openHomePage();
+  await homePage.productCards.first().click();
+  await productDetailPage.addToCartButton.click();
+
+  // Step 4: Proceed to checkout
+  await page.locator('[data-test="nav-cart"]').click();
+
+  await checkoutPage.proceedToCheckoutButton.click();
+
+  await page.getByRole("button", {
+    name: "Proceed to checkout",
+  }).click();
+
+  // Step 5: Complete billing address
+  await expect(checkoutPage.countrySelect).toBeVisible();
+
+  await checkoutPage.countrySelect.selectOption(user.country);
+  await checkoutPage.postalCodeInput.fill(user.postalCode);
+  await checkoutPage.houseNumberInput.fill(user.houseNumber);
+
+  await expect(checkoutPage.streetInput).not.toHaveValue("");
+  await expect(checkoutPage.cityInput).not.toHaveValue("");
+  await expect(checkoutPage.stateInput).not.toHaveValue("");
+
+  await checkoutPage.proceedBillingButton.click();
+
+  // Step 6: Select Credit Card
+  await expect(checkoutPage.paymentMethodSelect).toBeVisible();
+
+  await checkoutPage.paymentMethodSelect.selectOption("credit-card");
+
+  
+  // Step 7: Locate Credit Card fields
+  const cardNumber = page.locator('[data-test="credit_card_number"]');
+  const expirationDate = page.locator('[data-test="expiration_date"]');
+  const cvv = page.locator('[data-test="cvv"]');
+  const cardHolderName = page.locator('[data-test="card_holder_name"]');
+
+  const checkPaymentButton = page.getByRole("button", {
+    name: "Check payment",
+  });
+
+  // Step 8: Verify Credit Card fields
+  await expect(cardNumber).toBeVisible();
+  await expect(expirationDate).toBeVisible();
+  await expect(cvv).toBeVisible();
+  await expect(cardHolderName).toBeVisible();
+
+  // Step 9: Enter dummy test card details
+  await cardNumber.fill("4111-1111-1111-1111");
+  await expirationDate.fill("12/2030");
+  await cvv.fill("123");
+  await cardHolderName.fill("QA Test User");
+
+  // Step 10: Verify field values
+  await expect(cardNumber).toHaveValue("4111-1111-1111-1111");
+  await expect(expirationDate).toHaveValue("12/2030");
+  await expect(cvv).toHaveValue("123");
+  await expect(cardHolderName).toHaveValue("QA Test User");
+
+  // Verify expiration date is valid
+  await expect(expirationDate).toHaveClass(/ng-valid/);
+
+  // Verify payment button is enabled
+  await expect(checkPaymentButton).toBeEnabled();
+
+  // Step 11: Submit Credit Card payment
+  await checkPaymentButton.click();
+
+  // Step 12: Verify successful payment
+  await expect(page.getByText("Payment was successful")).toBeVisible();
+
+  // Step 13: Verify Confirm button
+  await expect(checkoutPage.finishButton).toHaveText("Confirm");
+  await expect(checkoutPage.finishButton).toBeEnabled();
+
+  // Step 14: Confirm order
+  await checkoutPage.finishButton.click();
+
+  // Step 15: Verify order confirmation
+  await expect(checkoutPage.orderConfirmation).toBeVisible();
+
+  await expect(checkoutPage.orderConfirmation).toContainText(
+    "Thanks for your order!"
+  );
+
+  console.log("\nCREDIT CARD ORDER CONFIRMED");
+
+});
+
+
+test("TC-INV-019: Inspect Buy Now Pay Later payment requirements", async ({
+  page,
+  homePage,
+  productDetailPage,
+  registerPage,
+  loginPage,
+  checkoutPage,
+}) => {
+  const user = generateUser();
+  const finalPassword = `${user.password}4`;
+
+  // Step 1: Register a new user
+  await registerPage.openRegisterPage();
+
+  await registerPage.firstNameInput.fill(user.firstName);
+  await registerPage.lastNameInput.fill(user.lastName);
+  await registerPage.dobInput.fill(user.dateOfBirth);
+
+  await registerPage.countrySelect.selectOption(user.country);
+  await registerPage.postalCodeInput.fill(user.postalCode);
+  await registerPage.houseNumberInput.fill(user.houseNumber);
+
+  await expect(registerPage.streetInput).not.toHaveValue("", {
+    timeout: 30000,
+  });
+
+  await registerPage.phoneInput.fill(user.phone);
+  await registerPage.emailInput.fill(user.email);
+
+  // Complete password strength validation
+  await registerPage.passwordInput.fill(user.password);
+  await registerPage.passwordInput.press("Tab");
+  await registerPage.passwordInput.click();
+  await registerPage.passwordInput.press("End");
+  await registerPage.passwordInput.pressSequentially("4");
+
+  await expect(registerPage.passwordStrengthLabel).toHaveText("Excellent");
+
+  // Submit registration
+  await registerPage.registerButton.click();
+  await expect(page).toHaveURL(/auth\/login/);
+
+  // Step 2: Login
+  await loginPage.emailInput.fill(user.email);
+  await loginPage.passwordInput.fill(finalPassword);
+  await loginPage.loginButton.click();
+
+  await expect(page).not.toHaveURL(/auth\/login/);
+
+  // Step 3: Add product to cart
+  await homePage.openHomePage();
+  await homePage.productCards.first().click();
+  await productDetailPage.addToCartButton.click();
+
+  // Step 4: Proceed to checkout
+  await page.locator('[data-test="nav-cart"]').click();
+
+  await checkoutPage.proceedToCheckoutButton.click();
+
+  await page.getByRole("button", {
+    name: "Proceed to checkout",
+  }).click();
+
+  // Step 5: Complete billing address
+  await expect(checkoutPage.countrySelect).toBeVisible();
+
+  await checkoutPage.countrySelect.selectOption(user.country);
+  await checkoutPage.postalCodeInput.fill(user.postalCode);
+  await checkoutPage.houseNumberInput.fill(user.houseNumber);
+
+  await expect(checkoutPage.streetInput).not.toHaveValue("");
+  await expect(checkoutPage.cityInput).not.toHaveValue("");
+  await expect(checkoutPage.stateInput).not.toHaveValue("");
+
+  await checkoutPage.proceedBillingButton.click();
+
+  // Step 6: Select Buy Now Pay Later
+  await expect(checkoutPage.paymentMethodSelect).toBeVisible();
+
+  await checkoutPage.paymentMethodSelect.selectOption("buy-now-pay-later");
+
+  
+  // Step 7: Locate Monthly Installments dropdown
+  const monthlyInstallments = page.locator(
+    '[data-test="monthly_installments"]'
+  );
+
+  const checkPaymentButton = page.getByRole("button", {
+    name: "Check payment",
+  });
+
+  // Step 8: Verify installments dropdown
+  await expect(monthlyInstallments).toBeVisible();
+
+  // Verify payment button is initially disabled
+  await expect(checkPaymentButton).toBeDisabled();
+
+  // Step 9: Inspect available installment options
+  const installmentOptions = await monthlyInstallments.locator("option").evaluateAll(
+    (options) =>
+      options.map((option) => ({
+        text: option.textContent?.trim(),
+        value: (option as HTMLOptionElement).value,
+        disabled: (option as HTMLOptionElement).disabled,
+      }))
+  );
+
+  console.log("\nAVAILABLE INSTALLMENT OPTIONS:");
+  console.log(installmentOptions);
+
+  // Step 10: Select 3 monthly installments
+  await monthlyInstallments.selectOption("3");
+
+  await expect(monthlyInstallments).toHaveValue("3");
+
+  // Step 11: Verify payment button becomes enabled
+  await expect(checkPaymentButton).toBeEnabled();
+
+  console.log("\nSELECTED INSTALLMENT:");
+  console.log(await monthlyInstallments.locator("option:checked").textContent());
+
+  // Step 12: Submit payment
+  await checkPaymentButton.click();
+
+  // Step 13: Verify successful payment
+  await expect(page.getByText("Payment was successful")).toBeVisible();
+
+  // Step 14: Verify Confirm button
+  await expect(checkoutPage.finishButton).toHaveText("Confirm");
+  await expect(checkoutPage.finishButton).toBeEnabled();
+
+  // Step 15: Confirm order
+  await checkoutPage.finishButton.click();
+
+  // Step 16: Verify order confirmation
+  await expect(checkoutPage.orderConfirmation).toBeVisible();
+
+  await expect(checkoutPage.orderConfirmation).toContainText(
+    "Thanks for your order!"
+  );
+
+  console.log("\nBUY NOW PAY LATER ORDER CONFIRMED");
+
+});
+
+
+test("TC-INV-020: Inspect Gift Card payment requirements", async ({
+  page,
+  homePage,
+  productDetailPage,
+  registerPage,
+  loginPage,
+  checkoutPage,
+}) => {
+  const user = generateUser();
+  const finalPassword = `${user.password}4`;
+
+  // Step 1: Register a new user
+  await registerPage.openRegisterPage();
+
+  await registerPage.firstNameInput.fill(user.firstName);
+  await registerPage.lastNameInput.fill(user.lastName);
+  await registerPage.dobInput.fill(user.dateOfBirth);
+
+  await registerPage.countrySelect.selectOption(user.country);
+  await registerPage.postalCodeInput.fill(user.postalCode);
+  await registerPage.houseNumberInput.fill(user.houseNumber);
+
+  await expect(registerPage.streetInput).not.toHaveValue("", {
+    timeout: 30000,
+  });
+
+  await registerPage.phoneInput.fill(user.phone);
+  await registerPage.emailInput.fill(user.email);
+
+  // Complete password strength validation
+  await registerPage.passwordInput.fill(user.password);
+  await registerPage.passwordInput.press("Tab");
+  await registerPage.passwordInput.click();
+  await registerPage.passwordInput.press("End");
+  await registerPage.passwordInput.pressSequentially("4");
+
+  await expect(registerPage.passwordStrengthLabel).toHaveText("Excellent");
+
+  // Submit registration
+  await registerPage.registerButton.click();
+  await expect(page).toHaveURL(/auth\/login/);
+
+  // Step 2: Login
+  await loginPage.emailInput.fill(user.email);
+  await loginPage.passwordInput.fill(finalPassword);
+  await loginPage.loginButton.click();
+
+  await expect(page).not.toHaveURL(/auth\/login/);
+
+  // Step 3: Add product to cart
+  await homePage.openHomePage();
+  await homePage.productCards.first().click();
+  await productDetailPage.addToCartButton.click();
+
+  // Step 4: Proceed to checkout
+  await page.locator('[data-test="nav-cart"]').click();
+
+  await checkoutPage.proceedToCheckoutButton.click();
+
+  await page.getByRole("button", {
+    name: "Proceed to checkout",
+  }).click();
+
+  // Step 5: Complete billing address
+  await expect(checkoutPage.countrySelect).toBeVisible();
+
+  await checkoutPage.countrySelect.selectOption(user.country);
+  await checkoutPage.postalCodeInput.fill(user.postalCode);
+  await checkoutPage.houseNumberInput.fill(user.houseNumber);
+
+  await expect(checkoutPage.streetInput).not.toHaveValue("");
+  await expect(checkoutPage.cityInput).not.toHaveValue("");
+  await expect(checkoutPage.stateInput).not.toHaveValue("");
+
+  await checkoutPage.proceedBillingButton.click();
+
+  // Step 6: Select Gift Card
+  await expect(checkoutPage.paymentMethodSelect).toBeVisible();
+
+  await checkoutPage.paymentMethodSelect.selectOption("gift-card");
+
+  // Step 7: Inspect visible payment controls
+  const paymentControls = await page
+    .locator("input:visible, select:visible, textarea:visible")
+    .evaluateAll((elements) =>
+      elements.map((element) => ({
+        tag: element.tagName,
+        type: (element as HTMLInputElement).type,
+        name: (element as HTMLInputElement).name,
+        placeholder: (element as HTMLInputElement).placeholder,
+        value: (element as HTMLInputElement).value,
+        required: (element as HTMLInputElement).required,
+        testId: element.getAttribute("data-test"),
+      }))
+    );
+
+  console.log("\nGIFT CARD PAYMENT CONTROLS:");
+  console.log(paymentControls);
+
+    // Step 8: Locate Gift Card fields
+  const giftCardNumber = page.locator(
+    '[data-test="gift_card_number"]'
+  );
+
+  const validationCode = page.locator(
+    '[data-test="validation_code"]'
+  );
+
+  const checkPaymentButton = page.getByRole("button", {
+    name: "Check payment",
+  });
+
+  // Step 9: Verify fields are visible
+  await expect(giftCardNumber).toBeVisible();
+  await expect(validationCode).toBeVisible();
+
+  // Verify payment button initially disabled
+  await expect(checkPaymentButton).toBeDisabled();
+
+  // Step 10: Enter test gift card details
+  await giftCardNumber.fill("1234567890123456");
+  await validationCode.fill("1234");
+
+  // Step 11: Verify entered values
+  await expect(giftCardNumber).toHaveValue("1234567890123456");
+  await expect(validationCode).toHaveValue("1234");
+
+  console.log("\nGIFT CARD FIELD VALIDATION:");
+  console.log({
+    giftCardNumberLength: (
+      await giftCardNumber.inputValue()
+    ).length,
+    validationCodeLength: (
+      await validationCode.inputValue()
+    ).length,
+    paymentButtonEnabled: await checkPaymentButton.isEnabled(),
+  });
+
+    // Step 12: Check payment
+  await expect(checkPaymentButton).toBeEnabled();
+  await checkPaymentButton.click();
+
+  // Step 13: Verify successful payment
+  await expect(
+    page.getByText("Payment was successful")
+  ).toBeVisible();
+
+  // Step 14: Confirm payment
+  const confirmButton = page.getByRole("button", {
+    name: "Confirm",
+  });
+
+  await expect(confirmButton).toBeVisible();
+  await confirmButton.click();
+
+  // Step 15: Verify order confirmation
+  await expect(checkoutPage.orderConfirmation).toBeVisible();
+
+  await expect(checkoutPage.orderConfirmation).toContainText(
+    "Thanks for your order!"
+  );
+
+  console.log("\nGIFT CARD ORDER CONFIRMED");
+});
+
+
+
+test("TC-INV-021: Verify Gift Card field validations", async ({
+  page,
+  homePage,
+  productDetailPage,
+  registerPage,
+  loginPage,
+  checkoutPage,
+}) => {
+  const user = generateUser();
+  const finalPassword = `${user.password}4`;
+
+  // Step 1: Register a new user
+  await registerPage.openRegisterPage();
+
+  await registerPage.firstNameInput.fill(user.firstName);
+  await registerPage.lastNameInput.fill(user.lastName);
+  await registerPage.dobInput.fill(user.dateOfBirth);
+
+  await registerPage.countrySelect.selectOption(user.country);
+  await registerPage.postalCodeInput.fill(user.postalCode);
+  await registerPage.houseNumberInput.fill(user.houseNumber);
+
+  await expect(registerPage.streetInput).not.toHaveValue("", {
+    timeout: 30000,
+  });
+
+  await registerPage.phoneInput.fill(user.phone);
+  await registerPage.emailInput.fill(user.email);
+
+  await registerPage.passwordInput.fill(user.password);
+  await registerPage.passwordInput.press("Tab");
+  await registerPage.passwordInput.click();
+  await registerPage.passwordInput.press("End");
+  await registerPage.passwordInput.pressSequentially("4");
+
+  await expect(registerPage.passwordStrengthLabel).toHaveText("Excellent");
+
+  await registerPage.registerButton.click();
+
+  await expect(page).toHaveURL(/auth\/login/);
+
+  // Step 2: Login
+  await loginPage.emailInput.fill(user.email);
+  await loginPage.passwordInput.fill(finalPassword);
+  await loginPage.loginButton.click();
+
+  await expect(page).not.toHaveURL(/auth\/login/);
+
+  // Step 3: Add product to cart
+  await homePage.openHomePage();
+  await homePage.productCards.first().click();
+  await productDetailPage.addToCartButton.click();
+
+  // Step 4: Open checkout
+  await page.locator('[data-test="nav-cart"]').click();
+
+  await checkoutPage.proceedToCheckoutButton.click();
+
+  await page.getByRole("button", {
+    name: "Proceed to checkout",
+  }).click();
+
+  // Step 5: Complete billing address
+  await expect(checkoutPage.countrySelect).toBeVisible();
+
+  await checkoutPage.countrySelect.selectOption(user.country);
+  await checkoutPage.postalCodeInput.fill(user.postalCode);
+  await checkoutPage.houseNumberInput.fill(user.houseNumber);
+
+  await expect(checkoutPage.streetInput).not.toHaveValue("");
+  await expect(checkoutPage.cityInput).not.toHaveValue("");
+ console.log("\nBILLING FORM DETAILS:");
+
+console.log(
+  await page.locator("form").evaluateAll((forms) =>
+    forms.map((form) => ({
+      className: form.className,
+      controls: Array.from(
+        form.querySelectorAll("input, select")
+      ).map((element) => ({
+        testId: element.getAttribute("data-test"),
+        value: (element as HTMLInputElement).value,
+        className: element.className,
+        disabled: (element as HTMLInputElement).disabled,
+      })),
+    }))
+  )
+);
+
+console.log("\nBILLING BUTTON:");
+console.log({
+  enabled: await checkoutPage.proceedBillingButton.isEnabled(),
+});
+
+  await expect(checkoutPage.proceedBillingButton).toBeEnabled();
+
+  await checkoutPage.proceedBillingButton.click();
+
+  // Step 6: Wait for payment step
+  await expect(checkoutPage.paymentMethodSelect).toBeVisible({
+    timeout: 10000,
+  });
+
+  await checkoutPage.paymentMethodSelect.selectOption("gift-card");
+
+  // Step 7: Locate Gift Card fields
+  const giftCardNumber = page.locator(
+    '[data-test="gift_card_number"]'
+  );
+
+  const validationCode = page.locator(
+    '[data-test="validation_code"]'
+  );
+
+  const finishButton = page.locator('[data-test="finish"]');
+
+  const cardNumberError = page.getByText(
+    "Please enter a valid gift card number: exactly 16 letters and/or digits."
+  );
+
+  const validationCodeError = page.getByText(
+    "Please enter a valid validation code: exactly 4 letters and/or digits."
+  );
+
+  // Step 8: Verify initial validation
+await expect(giftCardNumber).toBeVisible();
+await expect(validationCode).toBeVisible();
+
+// Touch both fields to trigger validation
+await giftCardNumber.click();
+await giftCardNumber.press("Tab");
+
+await validationCode.click();
+await validationCode.press("Tab");
+
+// Verify validation errors
+await expect(cardNumberError).toBeVisible();
+await expect(validationCodeError).toBeVisible();
+
+await expect(finishButton).toBeDisabled();
+
+  // Step 9: Test 15-character Gift Card Number
+  await giftCardNumber.fill("123456789012345");
+  await validationCode.fill("1234");
+
+  await expect(cardNumberError).toBeVisible();
+  await expect(finishButton).toBeDisabled();
+
+  // Step 10: Test 16-character Gift Card Number
+  await giftCardNumber.fill("1234567890123456");
+
+  await expect(cardNumberError).toBeHidden();
+  await expect(finishButton).toBeEnabled();
+
+  // Step 11: Test 3-character Validation Code
+  await validationCode.fill("123");
+
+  await expect(validationCodeError).toBeVisible();
+  await expect(finishButton).toBeDisabled();
+
+  // Step 12: Test 4-character Validation Code
+  await validationCode.fill("1234");
+
+  await expect(validationCodeError).toBeHidden();
+  await expect(finishButton).toBeEnabled();
+
+  // Step 13: Test alphabetic Gift Card Number
+  await giftCardNumber.fill("ABCDEFGHIJKLMNOP");
+
+  await expect(cardNumberError).toBeHidden();
+
+  // Step 14: Test alphabetic Validation Code
+  await validationCode.fill("ABCD");
+
+  await expect(validationCodeError).toBeHidden();
+  await expect(finishButton).toBeEnabled();
+
+  // Step 15: Verify final field values
+  await expect(giftCardNumber).toHaveValue("ABCDEFGHIJKLMNOP");
+  await expect(validationCode).toHaveValue("ABCD");
+
+  console.log("\nGIFT CARD VALIDATION RESULTS:");
+  console.log({
+    cardNumber: await giftCardNumber.inputValue(),
+    cardNumberLength: (await giftCardNumber.inputValue()).length,
+    validationCode: await validationCode.inputValue(),
+    validationCodeLength: (await validationCode.inputValue()).length,
+    paymentButtonEnabled: await finishButton.isEnabled(),
+  });
+
+  console.log("\nTC-INV-021 GIFT CARD FIELD VALIDATION COMPLETED");
 });
