@@ -1,3 +1,4 @@
+
 import { type Page, type Locator } from "@playwright/test";
 import { BasePage } from "./BasePage";
 
@@ -14,30 +15,36 @@ export class LoginPage extends BasePage {
   constructor(page: Page) {
     super(page);
 
-    this.emailInput = page.locator('[data-test="email"]');
-    this.passwordInput = page.locator('[data-test="password"]');
-    this.loginButton = page.locator('[data-test="login-submit"]');
-    this.registerLink = page.locator('[data-test="register-link"]');
+    this.emailInput = this.page.getByTestId("email");
+    this.passwordInput = this.page.getByTestId("password");
+    this.loginButton = this.page.getByTestId("login-submit");
+    this.registerLink = this.page.getByTestId("register-link");
 
-    this.passwordVisibilityButton = page.locator(
+    this.passwordVisibilityButton = this.page.locator(
       'button:has(svg[data-icon="eye"]), button:has(svg[data-icon="eye-slash"])',
     );
-    this.forgotPasswordLink = page.locator(
-      '[data-test="forgot-password-link"]',
-    );
 
-    this.navMenuButton = page.locator('[data-test="nav-menu"]');
-
-    this.signOutLink = page.locator('[data-test="nav-sign-out"]');
+    this.forgotPasswordLink = this.page.getByTestId("forgot-password-link");
+    this.navMenuButton = this.page.getByTestId("nav-menu");
+    this.signOutLink = this.page.getByTestId("nav-sign-out");
   }
 
-  async openLoginPage() {
-    await this.open("/auth/login");
-  }
+ 
 
-  async login(email: string, password: string) {
+  async fillCredentials(email: string, password: string): Promise<void> {
     await this.emailInput.fill(email);
     await this.passwordInput.fill(password);
-    await this.loginButton.click();
+  }
+
+ async openLoginPage(): Promise<void> {
+  await this.open("/auth/login");
+}
+
+async login(email: string, password: string): Promise<void> {
+  await this.fillCredentials(email, password);
+  await this.loginButton.click();
+}
+  async togglePasswordVisibility(): Promise<void> {
+    await this.passwordVisibilityButton.click();
   }
 }

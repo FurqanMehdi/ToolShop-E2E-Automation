@@ -1,9 +1,9 @@
 
-import { type Page } from "@playwright/test";
+import { type Locator, type Page } from "@playwright/test";
 import { BasePage } from "./BasePage";
 
 export class InvoicePage extends BasePage {
-  readonly pageTitle = this.page.locator('[data-test="page-title"]');
+  readonly pageTitle = this.page.getByTestId("page-title");
 
   readonly invoiceTable = this.page.locator("table.table");
 
@@ -21,52 +21,77 @@ export class InvoicePage extends BasePage {
 
   // Invoice Details Page
 
-  readonly downloadInvoiceButton = this.page.locator(
-    '[data-test="download-invoice"]'
-  );
+  readonly downloadInvoiceButton = this.page.getByTestId("download-invoice");
 
-  // General Information
-  readonly detailInvoiceNumber = this.page.locator(
-    '[data-test="invoice-number"]'
-  );
+  readonly detailInvoiceNumber = this.page.getByTestId("invoice-number");
 
-  readonly detailInvoiceDate = this.page.locator(
-    '[data-test="invoice-date"]'
-  );
+  readonly detailInvoiceDate = this.page.getByTestId("invoice-date");
 
-  readonly detailInvoiceTotal = this.page.locator(
-    '[data-test="total"]'
-  );
+  readonly detailInvoiceTotal = this.page.getByTestId("total");
 
-  // Billing Address
-  readonly detailStreet = this.page.locator('[data-test="street"]');
+  readonly detailStreet = this.page.getByTestId("street");
 
-  readonly detailPostalCode = this.page.locator(
-    '[data-test="postal_code"]'
-  );
+  readonly detailPostalCode = this.page.getByTestId("postal_code");
 
-  readonly detailCity = this.page.locator('[data-test="city"]');
+  readonly detailCity = this.page.getByTestId("city");
 
-  readonly detailState = this.page.locator('[data-test="state"]');
+  readonly detailState = this.page.getByTestId("state");
 
-  readonly detailCountry = this.page.locator('[data-test="country"]');
+  readonly detailCountry = this.page.getByTestId("country");
 
-  // Payment Information
-  readonly detailPaymentMethod = this.page.locator(
-    '[data-test="payment-method"]'
-  );
+  readonly detailPaymentMethod = this.page.getByTestId("payment-method");
 
   // Products
+
   readonly detailProductTable = this.page.locator(
     'app-details table.table'
   );
 
   readonly detailProductRows = this.detailProductTable.locator('tbody tr');
 
-readonly invoiceDetailsButton = this.page.getByRole("link", {
-  name: "Details",
-});
+  readonly invoiceDetailsButton = this.page.getByRole("link", {
+    name: "Details",
+  });
+
   constructor(page: Page) {
-    super(page);
+  super(page);
+}
+
+// Reusable Invoice Methods
+
+async openInvoicesPage(): Promise<void> {
+  await this.open("/account/invoices");
+}
+
+async getInvoiceCount(): Promise<number> {
+  return this.invoiceRows.count();
+}
+
+  async getInvoiceNumbers(): Promise<string[]> {
+    const invoiceNumbers = await this.invoiceNumber.allTextContents();
+
+    return invoiceNumbers.map((number) => number.trim());
+  }
+
+  getInvoiceRowByNumber(invoiceNumber: string): Locator {
+    return this.invoiceRows.filter({
+      has: this.page.getByText(invoiceNumber, { exact: true }),
+    });
+  }
+
+  async getInvoiceBillingAddresses(): Promise<string[]> {
+    const addresses = await this.billingAddress.allTextContents();
+
+    return addresses.map((address) => address.trim());
+  }
+
+  async getInvoiceTotals(): Promise<string[]> {
+    const totals = await this.invoiceTotal.allTextContents();
+
+    return totals.map((total) => total.trim());
+  }
+
+  async getInvoiceProductCount(): Promise<number> {
+    return this.detailProductRows.count();
   }
 }

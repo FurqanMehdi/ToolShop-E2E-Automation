@@ -1,27 +1,24 @@
+
 import { expect, type Page, type Locator } from "@playwright/test";
 import { BasePage } from "./BasePage";
+import { ProductCard } from "../components/ProductCard";
+import { SearchBar } from "../components/SearchBar";
+import { Pagination } from "../components/Pagination";
 
 export class HomePage extends BasePage {
+  private readonly productCard: ProductCard;
+  private readonly searchBar: SearchBar;
+  private readonly pagination: Pagination;
+
   readonly heroHeading = this.page.getByText(
     "Practice Black Box Testing & Bug Hunting",
   );
-  readonly searchInput = this.page.getByLabel("Search");
-  readonly productNames = this.page.locator('[data-test="product-name"]');
-  readonly searchCaption = this.page.locator('[data-test="search-caption"]');
+
   readonly minPriceSlider = this.page.locator(".ngx-slider-pointer-min");
   readonly maxPriceSlider = this.page.locator(".ngx-slider-pointer-max");
-  readonly productPrices = this.page.locator('[data-test="product-price"]');
-  readonly nextPageButton = this.page.locator('[data-test="pagination-next"]');
-  readonly previousPageButton = this.page.locator(
-    '[data-test="pagination-prev"]',
-  );
-  readonly resetSearchButton = this.page.locator('[data-test="search-reset"]');
-  readonly sortDropdown = this.page.locator('[data-test="sort"]');
-  readonly co2RatingBadges = this.page.locator(
-    '[data-test="co2-rating-badge"]',
-  );
-  readonly getPageButton = (pageNumber: number) =>
-    this.page.locator(`button[aria-label="Page-${pageNumber}"]`);
+  readonly sortDropdown = this.page.getByTestId("sort");
+  readonly co2RatingBadges = this.page.getByTestId("co2-rating-badge");
+
   readonly handToolsCategory = this.page
     .locator("label")
     .filter({ hasText: "Hand Tools" })
@@ -31,32 +28,78 @@ export class HomePage extends BasePage {
     .locator("label")
     .filter({ hasText: "Power Tools" })
     .locator('input[type="checkbox"]');
-  readonly forgeFlexBrand = this.page.locator(
-    '[data-test="brand-01M6G3AWG4EMC4TB15XRMSVF8K"]',
+
+  readonly forgeFlexBrand = this.page.getByTestId(
+    "brand-01M6G3AWG4EMC4TB15XRMSVF8K",
   );
-  readonly mightyCraftBrand = this.page.locator(
-    '[data-test="brand-01M6G3AWG4EMC4TB15XRMSVF8M"]',
+
+  readonly mightyCraftBrand = this.page.getByTestId(
+    "brand-01M6G3AWG4EMC4TB15XRMSVF8M",
   );
-  readonly ecoFriendlyFilter = this.page.locator(
-    '[data-test="eco-friendly-filter"]',
-  );
-  readonly productCards = this.page.locator('a.card[data-test^="product-"]');
-  readonly productImages = this.page.locator("img.card-img-top");
-  readonly productCardNames = this.page.locator('[data-test="product-name"]');
-  readonly productCardPrices = this.page.locator('[data-test="product-price"]');
-  readonly inStockProductCards = this.page
-    .locator('a.card[data-test^="product-"]')
-    .filter({ hasNot: this.page.locator('[data-test="out-of-stock"]') });
-    readonly cartQuantity = this.page.locator('[data-test="cart-quantity"]');
 
-    
+  readonly ecoFriendlyFilter = this.page.getByTestId("eco-friendly-filter");
+  readonly cartQuantity = this.page.getByTestId("cart-quantity");
 
+  // SearchBar compatibility getters
+  get searchInput(): Locator {
+    return this.searchBar.searchInput;
+  }
 
+  get searchCaption(): Locator {
+    return this.searchBar.searchCaption;
+  }
 
+  get resetSearchButton(): Locator {
+    return this.searchBar.resetSearchButton;
+  }
 
+  // Pagination compatibility getters
+  get nextPageButton(): Locator {
+    return this.pagination.nextPageButton;
+  }
+
+  get previousPageButton(): Locator {
+    return this.pagination.previousPageButton;
+  }
+
+  getPageButton(pageNumber: number): Locator {
+    return this.pagination.getPageButton(pageNumber);
+  }
+
+  // ProductCard compatibility getters
+  get productCards(): Locator {
+    return this.productCard.productCards;
+  }
+
+  get productImages(): Locator {
+    return this.productCard.productImages;
+  }
+
+  get productNames(): Locator {
+    return this.productCard.productNames;
+  }
+
+  get productPrices(): Locator {
+    return this.productCard.productPrices;
+  }
+
+  get productCardNames(): Locator {
+    return this.productCard.productNames;
+  }
+
+  get productCardPrices(): Locator {
+    return this.productCard.productPrices;
+  }
+
+  get inStockProductCards(): Locator {
+    return this.productCard.inStockProductCards;
+  }
 
   constructor(page: Page) {
     super(page);
+    this.productCard = new ProductCard(page);
+    this.searchBar = new SearchBar(page);
+    this.pagination = new Pagination(page);
   }
 
   async openHomePage(): Promise<void> {
@@ -68,79 +111,104 @@ export class HomePage extends BasePage {
   }
 
   async searchProducts(productName: string): Promise<void> {
-    await this.searchInput.fill(productName);
-    await this.page.keyboard.press("Enter");
+    await this.searchBar.searchProducts(productName);
   }
 
-  async getProductPrices(): Promise<number[]> {
-    const prices = await this.productPrices.allTextContents();
-
-    return prices.map((priceText) => Number(priceText.replace("$", "").trim()));
+  async selectSortOption(sortOption: string): Promise<void> {
+    await this.sortDropdown.selectOption(sortOption);
   }
 
-  async setMaximumPrice(price: number): Promise<void> {
-    const currentPrice = Number(
-      await this.maxPriceSlider.getAttribute("aria-valuenow"),
-    );
-
-    const difference = price - currentPrice;
-
-    await this.maxPriceSlider.focus();
-
-    const key = difference > 0 ? "ArrowRight" : "ArrowLeft";
-
-    for (let i = 0; i < Math.abs(difference); i++) {
-      await this.maxPriceSlider.press(key);
-    }
+  async goToNextPage(): Promise<void> {
+    await this.pagination.goToNextPage();
   }
 
-  async setMinimumPrice(price: number): Promise<void> {
-    const currentPrice = Number(
-      await this.minPriceSlider.getAttribute("aria-valuenow"),
-    );
+  async goToPreviousPage(): Promise<void> {
+    await this.pagination.goToPreviousPage();
+  }
 
-    const difference = price - currentPrice;
+  async goToPage(pageNumber: number): Promise<void> {
+    await this.pagination.goToPage(pageNumber);
+  }
 
-    await this.minPriceSlider.focus();
+  async resetSearch(): Promise<void> {
+    await this.searchBar.resetSearch();
+  }
 
-    const key = difference > 0 ? "ArrowRight" : "ArrowLeft";
+  
+async getProductPrices(): Promise<number[]> {
+  return this.productCard.getProductPrices();
+}
 
-    for (let i = 0; i < Math.abs(difference); i++) {
-      await this.minPriceSlider.press(key);
-    }
+private async setPriceSliderValue(
+  slider: Locator,
+  price: number,
+): Promise<void> {
+  const currentPrice = Number(
+    await slider.getAttribute("aria-valuenow"),
+  );
 
-    await expect(this.minPriceSlider).toHaveAttribute(
-      "aria-valuenow",
-      String(price),
+  const difference = price - currentPrice;
+
+  await slider.focus();
+
+  const key = difference > 0 ? "ArrowRight" : "ArrowLeft";
+
+  for (let i = 0; i < Math.abs(difference); i++) {
+    await slider.press(key);
+  }
+
+  await expect(slider).toHaveAttribute(
+    "aria-valuenow",
+    String(price),
+  );
+}
+
+async setMaximumPrice(price: number): Promise<void> {
+  await this.setPriceSliderValue(this.maxPriceSlider, price);
+}
+
+async setMinimumPrice(price: number): Promise<void> {
+  await this.setPriceSliderValue(this.minPriceSlider, price);
+}
+
+async setPriceRange(min: number, max: number): Promise<void> {
+  if (min > max) {
+    throw new Error(
+      `Minimum price (${min}) cannot be greater than maximum price (${max}).`,
     );
   }
 
-  async setPriceRange(min: number, max: number): Promise<void> {
-    if (min > max) {
-      throw new Error(
-        `Minimum price (${min}) cannot be greater than maximum price (${max}).`,
-      );
-    }
+  await this.setMinimumPrice(min);
+  await this.setMaximumPrice(max);
 
-    await this.setMinimumPrice(min);
-    await this.setMaximumPrice(max);
+  await expect(this.minPriceSlider).toHaveAttribute(
+    "aria-valuenow",
+    String(min),
+  );
 
-    await expect(this.minPriceSlider).toHaveAttribute(
-      "aria-valuenow",
-      String(min),
-    );
+  await expect(this.maxPriceSlider).toHaveAttribute(
+    "aria-valuenow",
+    String(max),
+  );
+}
 
-    await expect(this.maxPriceSlider).toHaveAttribute(
-      "aria-valuenow",
-      String(max),
-    );
+async getProductCO2Ratings(): Promise<string[]> {
+  const ratings = await this.co2RatingBadges
+    .locator(".co2-letter.active")
+    .allTextContents();
+
+  return ratings.map((rating) => rating.trim());
+}
+
+  async openProduct(index: number = 0): Promise<void> {
+    await this.productCard.openProduct(index);
   }
 
-  async getProductCO2Ratings(): Promise<string[]> {
-    const ratings = await this.co2RatingBadges
-      .locator(".co2-letter.active")
-      .allTextContents();
+  async getProductCount(): Promise<number> {
+    return this.productCard.getProductCount();
+  }
 
-    return ratings.map((rating) => rating.trim());
+  async getProductNames(): Promise<string[]> {
+    return this.productCard.getProductNames();
   }
 }

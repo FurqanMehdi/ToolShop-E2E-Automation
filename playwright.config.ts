@@ -18,11 +18,12 @@ export default defineConfig({
   },
 
   use: {
-    baseURL: 'https://practicesoftwaretesting.com/',
-    trace: 'on-first-retry',
-    screenshot: 'only-on-failure',
-    video: 'retain-on-failure',
-  },
+  baseURL: 'https://practicesoftwaretesting.com/',
+  testIdAttribute: 'data-test',
+  trace: 'on-first-retry',
+  screenshot: 'only-on-failure',
+  video: 'retain-on-failure',
+},
 
   projects: [
     {

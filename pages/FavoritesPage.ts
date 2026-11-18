@@ -1,34 +1,53 @@
-import { type Page } from "@playwright/test";
+
+import { type Locator, type Page } from "@playwright/test";
 import { BasePage } from "./BasePage";
 
 export class FavoritesPage extends BasePage {
-  readonly pageTitle = this.page.locator('[data-test="page-title"]');
+  readonly pageTitle: Locator;
+  readonly favoriteProducts: Locator;
+  readonly productNames: Locator;
+  readonly deleteButtons: Locator;
+  readonly accountMenuButton: Locator;
+  readonly emptyFavoritesMessage: Locator;
+  readonly logoutButton: Locator;
+  readonly productImages: Locator;
 
-  readonly favoriteProducts = this.page.locator('[data-test^="favorite-"]');
+  constructor(page: Page) {
+    super(page);
 
-  readonly productNames = this.page.locator('[data-test="product-name"]');
+    this.pageTitle = this.page.getByTestId("page-title");
+    this.favoriteProducts = this.page.locator('[data-test^="favorite-"]');
+    this.productNames = this.page.getByTestId("product-name");
+    this.deleteButtons = this.page.getByTestId("delete");
 
-  readonly deleteButtons = this.page.locator('[data-test="delete"]');
-  readonly accountMenuButton = this.page.getByRole("button", {
-    name: "Furqan Mehdi",
-  });
-  readonly emptyFavoritesMessage = this.page.getByText(
-    "There are no favorites yet. In order to add favorites, please go to the product listing and mark some products as your favorite.",
-  );
-  readonly logoutButton = this.page.locator('[data-test="nav-sign-out"]');
-  readonly productImages = this.page.locator('[data-test^="favorite-"] img.card-img');
+    this.accountMenuButton = this.page.getByTestId("nav-menu");
 
-  async openFavoritesPage() {
-    await this.accountMenuButton.click();
-    await this.page.locator('[data-test="nav-my-favorites"]').click();
+    this.emptyFavoritesMessage = this.page.getByText(
+      "There are no favorites yet. In order to add favorites, please go to the product listing and mark some products as your favorite.",
+    );
+
+    this.logoutButton = this.page.getByTestId("nav-sign-out");
+
+    this.productImages = this.page.locator(
+      '[data-test^="favorite-"] img.card-img',
+    );
   }
 
-  async logout() {
+  async openFavoritesPage(): Promise<void> {
+    await this.accountMenuButton.click();
+    await this.page.getByTestId("nav-my-favorites").click();
+  }
+
+ async logout(): Promise<void> {
     await this.accountMenuButton.click();
     await this.logoutButton.click();
   }
 
-  async clickFirstFavoriteProductImage() {
+  async clickFirstFavoriteProductImage(): Promise<void> {
     await this.productImages.first().click();
+  }
+
+  async deleteFavorite(index: number = 0): Promise<void> {
+    await this.deleteButtons.nth(index).click();
   }
 }
