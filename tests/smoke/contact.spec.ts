@@ -1,4 +1,5 @@
-import { test, expect } from "../fixtures/test-fixtures";
+﻿import { test, expect } from "../fixtures/test-fixtures";
+import { validTestData, invalidTestData, boundaryTestData } from "../../test-data/validation-data";
 
 test.describe("Contact Module", () => {
   test("TC-CON-001: Navigate to Contact page", async ({
@@ -44,9 +45,9 @@ test.describe("Contact Module", () => {
   }) => {
     await contactPage.openContactPage();
 
-    await contactPage.lastNameInput.fill("Mehdi");
-    await contactPage.emailInput.fill("test@example.com");
-    await contactPage.subjectSelect.selectOption("customer-service");
+    await contactPage.lastNameInput.fill(validTestData.contactLastName);
+    await contactPage.emailInput.fill(validTestData.contactEmail);
+    await contactPage.subjectSelect.selectOption(validTestData.contactSubject);
     await contactPage.messageInput.fill("This is a contact form test.");
 
     await contactPage.submitButton.click();
@@ -60,9 +61,9 @@ test.describe("Contact Module", () => {
   }) => {
     await contactPage.openContactPage();
 
-    await contactPage.firstNameInput.fill("Furqan");
-    await contactPage.emailInput.fill("test@example.com");
-    await contactPage.subjectSelect.selectOption("customer-service");
+    await contactPage.firstNameInput.fill(validTestData.contactFirstName);
+    await contactPage.emailInput.fill(validTestData.contactEmail);
+    await contactPage.subjectSelect.selectOption(validTestData.contactSubject);
     await contactPage.messageInput.fill("This is a contact form test.");
 
     await contactPage.submitButton.click();
@@ -76,9 +77,9 @@ test.describe("Contact Module", () => {
   }) => {
     await contactPage.openContactPage();
 
-    await contactPage.firstNameInput.fill("Furqan");
-    await contactPage.lastNameInput.fill("Mehdi");
-    await contactPage.subjectSelect.selectOption("customer-service");
+    await contactPage.firstNameInput.fill(validTestData.contactFirstName);
+    await contactPage.lastNameInput.fill(validTestData.contactLastName);
+    await contactPage.subjectSelect.selectOption(validTestData.contactSubject);
     await contactPage.messageInput.fill("This is a contact form test.");
 
     await contactPage.submitButton.click();
@@ -92,10 +93,10 @@ test.describe("Contact Module", () => {
   }) => {
     await contactPage.openContactPage();
 
-    await contactPage.firstNameInput.fill("Furqan");
-    await contactPage.lastNameInput.fill("Mehdi");
-    await contactPage.emailInput.fill("furqan-invalid");
-    await contactPage.subjectSelect.selectOption("customer-service");
+    await contactPage.firstNameInput.fill(validTestData.contactFirstName);
+    await contactPage.lastNameInput.fill(validTestData.contactLastName);
+    await contactPage.emailInput.fill(invalidTestData.invalidEmail);
+    await contactPage.subjectSelect.selectOption(validTestData.contactSubject);
     await contactPage.messageInput.fill("This is a contact form test.");
 
     await contactPage.submitButton.click();
@@ -143,10 +144,10 @@ test.describe("Contact Module", () => {
   }) => {
     await contactPage.openContactPage();
 
-    await contactPage.firstNameInput.fill("Furqan");
-    await contactPage.lastNameInput.fill("Mehdi");
-    await contactPage.emailInput.fill("test@example.com");
-    await contactPage.subjectSelect.selectOption("customer-service");
+    await contactPage.firstNameInput.fill(validTestData.contactFirstName);
+    await contactPage.lastNameInput.fill(validTestData.contactLastName);
+    await contactPage.emailInput.fill(validTestData.contactEmail);
+    await contactPage.subjectSelect.selectOption(validTestData.contactSubject);
 
     await contactPage.submitButton.click();
 
@@ -168,13 +169,13 @@ test.describe("Contact Module", () => {
   }) => {
     await contactPage.openContactPage();
 
-    await contactPage.firstNameInput.fill("Furqan");
-    await contactPage.lastNameInput.fill("Mehdi");
-    await contactPage.emailInput.fill("furqan.test@example.com");
-    await contactPage.subjectSelect.selectOption("customer-service");
+    await contactPage.firstNameInput.fill(validTestData.contactFirstName);
+    await contactPage.lastNameInput.fill(validTestData.contactLastName);
+    await contactPage.emailInput.fill(validTestData.contactEmail);
+    await contactPage.subjectSelect.selectOption(validTestData.contactSubject);
 
     await contactPage.messageInput.fill(
-      "This is a valid contact form message containing more than fifty characters.",
+      validTestData.contactMessage,
     );
 
     await contactPage.submitButton.click();
@@ -190,12 +191,12 @@ test.describe("Contact Module", () => {
   }) => {
     await contactPage.openContactPage();
 
-    await contactPage.firstNameInput.fill("Furqan");
-    await contactPage.lastNameInput.fill("Mehdi");
-    await contactPage.emailInput.fill("furqan.test@example.com");
-    await contactPage.subjectSelect.selectOption("customer-service");
+    await contactPage.firstNameInput.fill(validTestData.contactFirstName);
+    await contactPage.lastNameInput.fill(validTestData.contactLastName);
+    await contactPage.emailInput.fill(validTestData.contactEmail);
+    await contactPage.subjectSelect.selectOption(validTestData.contactSubject);
 
-    await contactPage.messageInput.fill("A".repeat(49));
+    await contactPage.messageInput.fill(boundaryTestData.contactMessageBelowMinimum);
 
     await contactPage.submitButton.click();
 
@@ -224,3 +225,4 @@ test.describe("Contact Module", () => {
     );
   });
 });
+

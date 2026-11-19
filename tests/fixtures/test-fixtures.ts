@@ -77,9 +77,9 @@ export const test = base.extend<TestFixtures>({
   },
 
   invoicePage: async ({ page }, use) => {
-  const invoicePage = new InvoicePage(page);
-  await use(invoicePage);
-},
+    const invoicePage = new InvoicePage(page);
+    await use(invoicePage);
+  },
 });
 
 export { expect };

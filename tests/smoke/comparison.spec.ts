@@ -1,6 +1,7 @@
-
+﻿
 import { test, expect } from "../fixtures/test-fixtures";
 import { ProductDetailPage } from "../../pages/ProductDetailPage";
+import productData from "../../test-data/products.json";
 
 test("TC-COMP-001: User can compare two products", async ({
   page,
@@ -319,11 +320,11 @@ test("TC-COMP-007: Show Differences Only hides identical attributes", async ({
 }) => {
   // Step 1: Open home page and search Pliers
   await homePage.openHomePage();
-  await homePage.searchProducts("Pliers");
+  await homePage.searchProducts(productData.searchTerms.pliers);
 
   // Step 2: Select Combination Pliers
   const combinationPliers = homePage.productNames.filter({
-    hasText: "Combination Pliers",
+    hasText: productData.products.combinationPliers,
   });
 
   await expect(combinationPliers).toBeVisible();
@@ -334,7 +335,7 @@ test("TC-COMP-007: Show Differences Only hides identical attributes", async ({
 
   // Step 4: Return to home page and search again
   await homePage.openHomePage();
-  await homePage.searchProducts("Pliers");
+  await homePage.searchProducts(productData.searchTerms.pliers);
 
   // Step 5: Select the second product (Pliers)
 await expect(homePage.productCards).toHaveCount(4);
@@ -360,3 +361,4 @@ await productDetailPage.addToCompareButton.click();
   await expect(comparisonPage.comparedProductCO2Ratings).toHaveCount(0);
   await expect(comparisonPage.comparedProductEcoFriendly).toHaveCount(0);
 });
+

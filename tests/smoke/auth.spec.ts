@@ -1,5 +1,7 @@
-import { test, expect } from "../fixtures/test-fixtures";
+﻿import { test, expect } from "../fixtures/test-fixtures";
 import { generateUser } from "../../test-data/users";
+import { generateUniqueEmail } from "../../utils/test-data-generator";
+import { validTestData, invalidTestData } from "../../test-data/validation-data";
 
 test.describe("Authentication - Login", () => {
   test("TC-AUTH-001 - Login page displays all required fields", async ({
@@ -47,7 +49,7 @@ test.describe("Authentication - Login", () => {
   }) => {
     await loginPage.openLoginPage();
 
-    await loginPage.emailInput.fill("furqan123");
+    await loginPage.emailInput.fill(invalidTestData.login.malformedEmail);
     await loginPage.passwordInput.fill("Test@123");
 
     await loginPage.loginButton.click();
@@ -63,7 +65,7 @@ test.describe("Authentication - Login", () => {
   }) => {
     await loginPage.openLoginPage();
 
-    await loginPage.emailInput.fill("furqan@example.com");
+    await loginPage.emailInput.fill(invalidTestData.login.emptyPasswordEmail);
 
     await loginPage.loginButton.click();
 
@@ -78,7 +80,7 @@ test.describe("Authentication - Login", () => {
   }) => {
     await loginPage.openLoginPage();
 
-    await loginPage.login("wronguser@example.com", "WrongPassword@123");
+    await loginPage.login(invalidTestData.loginEmail, invalidTestData.loginPassword);
 
     await expect(page.getByText("Invalid email or password")).toBeVisible();
 
@@ -169,7 +171,7 @@ test.describe("Authentication - Login", () => {
   }) => {
     await registerPage.openRegisterPage();
 
-    await registerPage.firstNameInput.fill("Furqan");
+    await registerPage.firstNameInput.fill(validTestData.registration.firstName);
 
     await registerPage.registerButton.click();
 
@@ -184,7 +186,7 @@ test.describe("Authentication - Login", () => {
   }) => {
     await registerPage.openRegisterPage();
 
-    await registerPage.firstNameInput.fill("Furqan");
+    await registerPage.firstNameInput.fill(validTestData.registration.firstName);
 
     await registerPage.registerButton.click();
 
@@ -199,8 +201,8 @@ test.describe("Authentication - Login", () => {
   }) => {
     await registerPage.openRegisterPage();
 
-    await registerPage.firstNameInput.fill("Furqan");
-    await registerPage.lastNameInput.fill("Mehdi");
+    await registerPage.firstNameInput.fill(validTestData.registration.firstName);
+    await registerPage.lastNameInput.fill(validTestData.registration.lastName);
 
     await registerPage.registerButton.click();
 
@@ -216,9 +218,9 @@ test.describe("Authentication - Login", () => {
   }) => {
     await registerPage.openRegisterPage();
 
-    await registerPage.firstNameInput.fill("Furqan");
-    await registerPage.lastNameInput.fill("Mehdi");
-    await registerPage.dobInput.fill("1998-05-15");
+    await registerPage.firstNameInput.fill(validTestData.registration.firstName);
+    await registerPage.lastNameInput.fill(validTestData.registration.lastName);
+    await registerPage.dobInput.fill(validTestData.registration.dateOfBirth);
 
     await registerPage.registerButton.click();
 
@@ -235,10 +237,10 @@ test.describe("Authentication - Login", () => {
   }) => {
     await registerPage.openRegisterPage();
 
-    await registerPage.firstNameInput.fill("Furqan");
-    await registerPage.lastNameInput.fill("Mehdi");
-    await registerPage.dobInput.fill("1998-05-15");
-    await registerPage.countrySelect.selectOption("PK");
+    await registerPage.firstNameInput.fill(validTestData.registration.firstName);
+    await registerPage.lastNameInput.fill(validTestData.registration.lastName);
+    await registerPage.dobInput.fill(validTestData.registration.dateOfBirth);
+    await registerPage.countrySelect.selectOption(validTestData.registration.country);
 
     await registerPage.registerButton.click();
 
@@ -253,10 +255,10 @@ test.describe("Authentication - Login", () => {
   }) => {
     await registerPage.openRegisterPage();
 
-    await registerPage.firstNameInput.fill("Furqan");
-    await registerPage.lastNameInput.fill("Mehdi");
-    await registerPage.dobInput.fill("1998-05-15");
-    await registerPage.countrySelect.selectOption("PK");
+    await registerPage.firstNameInput.fill(validTestData.registration.firstName);
+    await registerPage.lastNameInput.fill(validTestData.registration.lastName);
+    await registerPage.dobInput.fill(validTestData.registration.dateOfBirth);
+    await registerPage.countrySelect.selectOption(validTestData.registration.country);
     await registerPage.postalCodeInput.fill("75500");
 
     await registerPage.registerButton.click();
@@ -271,12 +273,12 @@ test.describe("Authentication - Login", () => {
   }) => {
     await registerPage.openRegisterPage();
 
-    await registerPage.firstNameInput.fill("Furqan");
-    await registerPage.lastNameInput.fill("Mehdi");
-    await registerPage.dobInput.fill("1998-05-15");
-    await registerPage.countrySelect.selectOption("PK");
-    await registerPage.postalCodeInput.fill("72200");
-    await registerPage.houseNumberInput.fill("42");
+    await registerPage.firstNameInput.fill(validTestData.registration.firstName);
+    await registerPage.lastNameInput.fill(validTestData.registration.lastName);
+    await registerPage.dobInput.fill(validTestData.registration.dateOfBirth);
+    await registerPage.countrySelect.selectOption(validTestData.registration.country);
+    await registerPage.postalCodeInput.fill(validTestData.registration.postalCode);
+    await registerPage.houseNumberInput.fill(validTestData.registration.houseNumber);
 
     // Wait for address lookup to finish
     await expect(registerPage.streetInput).toHaveValue("Louvenia Corner", {
@@ -294,18 +296,18 @@ test.describe("Authentication - Login", () => {
   }) => {
     await registerPage.openRegisterPage();
 
-    await registerPage.firstNameInput.fill("Furqan");
-    await registerPage.lastNameInput.fill("Mehdi");
-    await registerPage.dobInput.fill("1998-05-15");
-    await registerPage.countrySelect.selectOption("PK");
-    await registerPage.postalCodeInput.fill("72200");
-    await registerPage.houseNumberInput.fill("42");
+    await registerPage.firstNameInput.fill(validTestData.registration.firstName);
+    await registerPage.lastNameInput.fill(validTestData.registration.lastName);
+    await registerPage.dobInput.fill(validTestData.registration.dateOfBirth);
+    await registerPage.countrySelect.selectOption(validTestData.registration.country);
+    await registerPage.postalCodeInput.fill(validTestData.registration.postalCode);
+    await registerPage.houseNumberInput.fill(validTestData.registration.houseNumber);
 
     await expect(registerPage.streetInput).not.toHaveValue("", {
       timeout: 30000,
     });
 
-    await registerPage.phoneInput.fill("03001234567");
+    await registerPage.phoneInput.fill(validTestData.registration.phone);
 
     await registerPage.registerButton.click();
 
@@ -318,19 +320,19 @@ test.describe("Authentication - Login", () => {
   }) => {
     await registerPage.openRegisterPage();
 
-    await registerPage.firstNameInput.fill("Furqan");
-    await registerPage.lastNameInput.fill("Mehdi");
-    await registerPage.dobInput.fill("1998-05-15");
-    await registerPage.countrySelect.selectOption("PK");
-    await registerPage.postalCodeInput.fill("72200");
-    await registerPage.houseNumberInput.fill("42");
+    await registerPage.firstNameInput.fill(validTestData.registration.firstName);
+    await registerPage.lastNameInput.fill(validTestData.registration.lastName);
+    await registerPage.dobInput.fill(validTestData.registration.dateOfBirth);
+    await registerPage.countrySelect.selectOption(validTestData.registration.country);
+    await registerPage.postalCodeInput.fill(validTestData.registration.postalCode);
+    await registerPage.houseNumberInput.fill(validTestData.registration.houseNumber);
 
     await expect(registerPage.streetInput).not.toHaveValue("", {
       timeout: 30000,
     });
 
-    await registerPage.phoneInput.fill("03001234567");
-    await registerPage.emailInput.fill("furqan.test@example.com");
+    await registerPage.phoneInput.fill(validTestData.registration.phone);
+    await registerPage.emailInput.fill(validTestData.registration.email);
 
     await registerPage.registerButton.click();
 
@@ -344,20 +346,20 @@ test.describe("Authentication - Login", () => {
   }) => {
     await registerPage.openRegisterPage();
 
-    await registerPage.firstNameInput.fill("Furqan");
-    await registerPage.lastNameInput.fill("Mehdi");
-    await registerPage.dobInput.fill("1998-05-15");
-    await registerPage.countrySelect.selectOption("PK");
-    await registerPage.postalCodeInput.fill("72200");
-    await registerPage.houseNumberInput.fill("42");
+    await registerPage.firstNameInput.fill(validTestData.registration.firstName);
+    await registerPage.lastNameInput.fill(validTestData.registration.lastName);
+    await registerPage.dobInput.fill(validTestData.registration.dateOfBirth);
+    await registerPage.countrySelect.selectOption(validTestData.registration.country);
+    await registerPage.postalCodeInput.fill(validTestData.registration.postalCode);
+    await registerPage.houseNumberInput.fill(validTestData.registration.houseNumber);
 
     await expect(registerPage.streetInput).not.toHaveValue("", {
       timeout: 30000,
     });
 
-    await registerPage.phoneInput.fill("03001234567");
-    await registerPage.emailInput.fill("furqan.test@example.com");
-    await registerPage.passwordInput.fill("Ab1@");
+    await registerPage.phoneInput.fill(validTestData.registration.phone);
+    await registerPage.emailInput.fill(validTestData.registration.email);
+    await registerPage.passwordInput.fill(invalidTestData.shortPassword);
 
     await registerPage.registerButton.click();
 
@@ -931,8 +933,7 @@ test.describe("Authentication - Login", () => {
     loginPage,
     page,
   }) => {
-    const uniqueId = `${Date.now()}${Math.floor(Math.random() * 1000)}`;
-    const unregisteredEmail = `unknown${uniqueId}@example.com`;
+     const unregisteredEmail = generateUniqueEmail("unknown");
 
     await loginPage.openLoginPage();
 
@@ -1257,8 +1258,7 @@ test.describe("Authentication - Login", () => {
     loginPage,
     page,
   }) => {
-    const uniqueId = `${Date.now()}${Math.floor(Math.random() * 1000)}`;
-    const unregisteredEmail = `unknown${uniqueId}@example.com`;
+      const unregisteredEmail = generateUniqueEmail("unknown");
 
     // Open Forgot Password page
     await loginPage.openLoginPage();

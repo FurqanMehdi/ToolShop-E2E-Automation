@@ -1,4 +1,6 @@
-import { test, expect } from "../fixtures/test-fixtures";
+﻿import { test, expect } from "../fixtures/test-fixtures";
+import checkoutData from "../../test-data/checkout-data.json";
+import { generateUniqueEmail } from "../../utils/test-data-generator";
 
 test.describe("Checkout Module", () => {
   test("TC-CHK-001: Verify Continue Shopping button navigation", async ({
@@ -173,7 +175,7 @@ test("TC-CHK-007: Verify Guest checkout with valid details", async ({
   await checkoutPage.guestTab.click();
 
   await checkoutPage.guestEmailInput.fill(
-    `furqan${Date.now()}@example.com`,
+    generateUniqueEmail(),
   );
   await checkoutPage.guestFirstNameInput.fill("Furqan");
   await checkoutPage.guestLastNameInput.fill("Mehdi");
@@ -202,7 +204,7 @@ test("TC-CHK-008: Verify Billing Address form fields visibility", async ({
   await checkoutPage.guestTab.click();
 
   await checkoutPage.guestEmailInput.fill(
-    `furqan${Date.now()}@example.com`,
+    generateUniqueEmail(),
   );
   await checkoutPage.guestFirstNameInput.fill("Furqan");
   await checkoutPage.guestLastNameInput.fill("Mehdi");
@@ -240,7 +242,7 @@ test("TC-CHK-009: Verify Country selection", async ({
   await checkoutPage.guestTab.click();
 
   await checkoutPage.guestEmailInput.fill(
-    `furqan${Date.now()}@example.com`,
+    generateUniqueEmail(),
   );
   await checkoutPage.guestFirstNameInput.fill("Furqan");
   await checkoutPage.guestLastNameInput.fill("Mehdi");
@@ -274,7 +276,7 @@ test("TC-CHK-010: Verify Postal Code and House Number input", async ({
   await checkoutPage.guestTab.click();
 
   await checkoutPage.guestEmailInput.fill(
-    `furqan${Date.now()}@example.com`,
+    generateUniqueEmail(),
   );
   await checkoutPage.guestFirstNameInput.fill("Furqan");
   await checkoutPage.guestLastNameInput.fill("Mehdi");
@@ -311,7 +313,7 @@ test("TC-CHK-011: Verify Automatic Address Lookup", async ({
   await checkoutPage.guestTab.click();
 
   await checkoutPage.guestEmailInput.fill(
-    `furqan${Date.now()}@example.com`,
+    generateUniqueEmail(),
   );
   await checkoutPage.guestFirstNameInput.fill("Furqan");
   await checkoutPage.guestLastNameInput.fill("Mehdi");
@@ -349,7 +351,7 @@ test("TC-CHK-012: Verify Billing Address required field validation", async ({
   await checkoutPage.guestTab.click();
 
   await checkoutPage.guestEmailInput.fill(
-    `furqan${Date.now()}@example.com`,
+    generateUniqueEmail(),
   );
   await checkoutPage.guestFirstNameInput.fill("Furqan");
   await checkoutPage.guestLastNameInput.fill("Mehdi");
@@ -381,7 +383,7 @@ test("TC-CHK-013: Verify Proceed button enabled after valid billing details", as
   await checkoutPage.guestTab.click();
 
   await checkoutPage.guestEmailInput.fill(
-    `furqan${Date.now()}@example.com`,
+    generateUniqueEmail(),
   );
   await checkoutPage.guestFirstNameInput.fill("Furqan");
   await checkoutPage.guestLastNameInput.fill("Mehdi");
@@ -417,7 +419,7 @@ test("TC-CHK-014: Verify Payment Methods Dropdown Options", async ({
   await checkoutPage.guestTab.click();
 
   await checkoutPage.guestEmailInput.fill(
-    `furqan${Date.now()}@example.com`,
+    generateUniqueEmail(),
   );
   await checkoutPage.guestFirstNameInput.fill("Furqan");
   await checkoutPage.guestLastNameInput.fill("Mehdi");
@@ -435,23 +437,23 @@ test("TC-CHK-014: Verify Payment Methods Dropdown Options", async ({
   await expect(checkoutPage.paymentMethodSelect).toBeVisible();
 
   await expect(
-    checkoutPage.paymentMethodSelect.locator('option[value="bank-transfer"]'),
+    checkoutPage.paymentMethodSelect.locator(`option[value="${checkoutData.paymentMethods.bankTransfer}"]`),
   ).toHaveCount(1);
 
   await expect(
-    checkoutPage.paymentMethodSelect.locator('option[value="cash-on-delivery"]'),
+    checkoutPage.paymentMethodSelect.locator(`option[value="${checkoutData.paymentMethods.cashOnDelivery}"]`),
   ).toHaveCount(1);
 
   await expect(
-    checkoutPage.paymentMethodSelect.locator('option[value="credit-card"]'),
+    checkoutPage.paymentMethodSelect.locator(`option[value="${checkoutData.paymentMethods.creditCard}"]`),
   ).toHaveCount(1);
 
   await expect(
-    checkoutPage.paymentMethodSelect.locator('option[value="buy-now-pay-later"]'),
+    checkoutPage.paymentMethodSelect.locator(`option[value="${checkoutData.paymentMethods.buyNowPayLater}"]`),
   ).toHaveCount(1);
 
   await expect(
-    checkoutPage.paymentMethodSelect.locator('option[value="gift-card"]'),
+    checkoutPage.paymentMethodSelect.locator(`option[value="${checkoutData.paymentMethods.giftCard}"]`),
   ).toHaveCount(1);
 });
 
@@ -475,7 +477,7 @@ test("TC-CHK-015: Verify Payment Method Required Validation", async ({
   await checkoutPage.guestTab.click();
 
   await checkoutPage.guestEmailInput.fill(
-    `furqan${Date.now()}@example.com`,
+    generateUniqueEmail(),
   );
   await checkoutPage.guestFirstNameInput.fill("Furqan");
   await checkoutPage.guestLastNameInput.fill("Mehdi");
@@ -515,7 +517,7 @@ test("TC-CHK-016: Verify Check Payment Button State", async ({
   await checkoutPage.guestTab.click();
 
   await checkoutPage.guestEmailInput.fill(
-    `furqan${Date.now()}@example.com`,
+    generateUniqueEmail(),
   );
   await checkoutPage.guestFirstNameInput.fill("Furqan");
   await checkoutPage.guestLastNameInput.fill("Mehdi");
@@ -555,7 +557,7 @@ test("TC-CHK-017: Verify Payment Method Selection", async ({
   await checkoutPage.guestTab.click();
 
   await checkoutPage.guestEmailInput.fill(
-    `furqan${Date.now()}@example.com`,
+    generateUniqueEmail(),
   );
   await checkoutPage.guestFirstNameInput.fill("Furqan");
   await checkoutPage.guestLastNameInput.fill("Mehdi");
@@ -570,10 +572,10 @@ test("TC-CHK-017: Verify Payment Method Selection", async ({
 
   await checkoutPage.proceedBillingButton.click();
 
-  await checkoutPage.paymentMethodSelect.selectOption("cash-on-delivery");
+  await checkoutPage.paymentMethodSelect.selectOption(checkoutData.paymentMethods.cashOnDelivery);
 
   await expect(checkoutPage.paymentMethodSelect).toHaveValue(
-    "cash-on-delivery",
+    checkoutData.paymentMethods.cashOnDelivery,
   );
 
   await expect(checkoutPage.finishButton).toBeEnabled();
@@ -599,7 +601,7 @@ test("TC-CHK-018: Verify Confirm Button Appears After Check Payment", async ({
   await checkoutPage.guestTab.click();
 
   await checkoutPage.guestEmailInput.fill(
-    `furqan${Date.now()}@example.com`,
+    generateUniqueEmail(),
   );
   await checkoutPage.guestFirstNameInput.fill("Furqan");
   await checkoutPage.guestLastNameInput.fill("Mehdi");
@@ -614,7 +616,7 @@ test("TC-CHK-018: Verify Confirm Button Appears After Check Payment", async ({
 
   await checkoutPage.proceedBillingButton.click();
 
-  await checkoutPage.paymentMethodSelect.selectOption("cash-on-delivery");
+  await checkoutPage.paymentMethodSelect.selectOption(checkoutData.paymentMethods.cashOnDelivery);
 
   await checkoutPage.finishButton.click();
 
@@ -642,7 +644,7 @@ test("TC-CHK-019: Verify Order Confirmation Message", async ({
   await checkoutPage.guestTab.click();
 
   await checkoutPage.guestEmailInput.fill(
-    `furqan${Date.now()}@example.com`,
+    generateUniqueEmail(),
   );
   await checkoutPage.guestFirstNameInput.fill("Furqan");
   await checkoutPage.guestLastNameInput.fill("Mehdi");
@@ -657,7 +659,7 @@ test("TC-CHK-019: Verify Order Confirmation Message", async ({
 
   await checkoutPage.proceedBillingButton.click();
 
-  await checkoutPage.paymentMethodSelect.selectOption("cash-on-delivery");
+  await checkoutPage.paymentMethodSelect.selectOption(checkoutData.paymentMethods.cashOnDelivery);
 
   await checkoutPage.finishButton.click();
 
@@ -693,7 +695,7 @@ test("TC-CHK-020: Verify Invoice Number After Successful Order", async ({
   await checkoutPage.guestTab.click();
 
   await checkoutPage.guestEmailInput.fill(
-    `furqan${Date.now()}@example.com`,
+    generateUniqueEmail(),
   );
   await checkoutPage.guestFirstNameInput.fill("Furqan");
   await checkoutPage.guestLastNameInput.fill("Mehdi");
@@ -708,7 +710,7 @@ test("TC-CHK-020: Verify Invoice Number After Successful Order", async ({
 
   await checkoutPage.proceedBillingButton.click();
 
-  await checkoutPage.paymentMethodSelect.selectOption("cash-on-delivery");
+  await checkoutPage.paymentMethodSelect.selectOption(checkoutData.paymentMethods.cashOnDelivery);
 
   await checkoutPage.finishButton.click();
  await checkoutPage.finishButton.click();
@@ -727,3 +729,4 @@ await expect(checkoutPage.orderConfirmation).toBeVisible({
 });
 
 });
+
