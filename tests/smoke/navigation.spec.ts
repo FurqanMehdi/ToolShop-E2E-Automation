@@ -1,7 +1,7 @@
 import { test, expect } from "../fixtures/test-fixtures";
 
 test.describe("Navigation Tests", () => {
-  test("TC-NAV-001 - Verify Home navigation link is visible", async ({
+  test("TC-NAV-001 - Verify Home navigation link is visible @regression", async ({
     navigationPage,
   }) => {
     await navigationPage.open("/");
@@ -9,7 +9,7 @@ test.describe("Navigation Tests", () => {
     await expect(navigationPage.homeLink).toBeVisible();
   });
 
-  test("TC-NAV-002 - Verify Home link navigates to homepage", async ({
+  test("TC-NAV-002 - Verify Home link navigates to homepage @smoke", async ({
     navigationPage,
     page,
   }) => {
@@ -20,7 +20,7 @@ test.describe("Navigation Tests", () => {
     await expect(page).toHaveURL("/");
   });
 
-  test("TC-NAV-003 - Verify logo navigates to homepage", async ({
+  test("TC-NAV-003 - Verify logo navigates to homepage @regression", async ({
     navigationPage,
     page,
   }) => {
@@ -31,7 +31,7 @@ test.describe("Navigation Tests", () => {
     await expect(page).toHaveURL("/");
   });
 
-  test("TC-NAV-004 - Verify Categories dropdown displays all options", async ({
+  test("TC-NAV-004 - Verify Categories dropdown displays all options @regression", async ({
     navigationPage,
   }) => {
     await navigationPage.open("/");
@@ -45,7 +45,7 @@ test.describe("Navigation Tests", () => {
     await expect(navigationPage.rentalsLink).toBeVisible();
   });
 
-  test("TC-NAV-005 - Verify Contact link navigates to Contact page", async ({
+  test("TC-NAV-005 - Verify Contact link navigates to Contact page @regression", async ({
     navigationPage,
     page,
   }) => {
@@ -56,7 +56,7 @@ test.describe("Navigation Tests", () => {
     await expect(page).toHaveURL("/contact");
   });
 
-  test("TC-NAV-006 - Verify Sign in link navigates to Login page", async ({
+  test("TC-NAV-006 - Verify Sign in link navigates to Login page @regression", async ({
     navigationPage,
     page,
   }) => {
@@ -67,7 +67,7 @@ test.describe("Navigation Tests", () => {
     await expect(page).toHaveURL("/auth/login");
   });
 
-  test("TC-NAV-007 - Verify Language dropdown displays all options", async ({
+  test("TC-NAV-007 - Verify Language dropdown displays all options @regression", async ({
     navigationPage,
   }) => {
     await navigationPage.open("/");
@@ -83,7 +83,7 @@ test.describe("Navigation Tests", () => {
     await expect(navigationPage.turkishLanguage).toBeVisible();
   });
 
-  test("TC-NAV-008 - Verify English language selection", async ({
+  test("TC-NAV-008 - Verify English language selection @regression", async ({
     navigationPage,
   }) => {
     await navigationPage.open("/");
@@ -97,7 +97,7 @@ test.describe("Navigation Tests", () => {
     await expect(navigationPage.englishLanguage).toBeHidden();
   });
 
-  test("TC-NAV-009 - Verify German language selection", async ({
+  test("TC-NAV-009 - Verify German language selection @regression", async ({
     navigationPage,
   }) => {
     await navigationPage.open("/");
@@ -111,7 +111,7 @@ test.describe("Navigation Tests", () => {
     await expect(navigationPage.germanLanguage).toBeHidden();
   });
 
-  test("TC-NAV-010 - Verify switching language from German to English", async ({
+  test("TC-NAV-010 - Verify switching language from German to English @regression", async ({
     navigationPage,
   }) => {
     await navigationPage.open("/");
@@ -129,7 +129,7 @@ test.describe("Navigation Tests", () => {
     await expect(navigationPage.englishLanguage).toBeHidden();
   });
 
-  test("TC-FOOT-001 - Verify footer disclaimer is visible", async ({
+  test("TC-FOOT-001 - Verify footer disclaimer is visible @regression", async ({
     navigationPage,
   }) => {
     await navigationPage.open("/");
@@ -137,7 +137,7 @@ test.describe("Navigation Tests", () => {
     await expect(navigationPage.footerDisclaimer).toBeVisible();
   });
 
-  test("TC-FOOT-002 - Verify Privacy Policy link navigation", async ({
+  test("TC-FOOT-002 - Verify Privacy Policy link navigation @regression", async ({
     navigationPage,
     page,
   }) => {
@@ -148,7 +148,7 @@ test.describe("Navigation Tests", () => {
     await expect(page).toHaveURL("/privacy");
   });
 
-  test("TC-FOOT-003 - Verify Unsplash photographer link", async ({
+  test("TC-FOOT-003 - Verify Unsplash photographer link @regression", async ({
     navigationPage,
   }) => {
     await navigationPage.open("/");
@@ -161,7 +161,7 @@ test.describe("Navigation Tests", () => {
     );
   });
 
-  test("TC-FOOT-004 - Verify Unsplash photo link", async ({
+  test("TC-FOOT-004 - Verify Unsplash photo link @regression", async ({
     navigationPage,
   }) => {
     await navigationPage.open("/");
@@ -174,7 +174,7 @@ test.describe("Navigation Tests", () => {
     );
   });
 
-  test("TC-FOOT-005 - Verify footer version information", async ({
+  test("TC-FOOT-005 - Verify footer version information @regression", async ({
     navigationPage,
   }) => {
     await navigationPage.open("/");
@@ -184,7 +184,7 @@ test.describe("Navigation Tests", () => {
     await expect(navigationPage.footerVersionInfo).toContainText("v2.5");
   });
 
-  test('TC-FOOT-006 - Verify footer build information', async ({ navigationPage }) => {
+  test('TC-FOOT-006 - Verify footer build information @regression', async ({ navigationPage }) => {
 
     await navigationPage.open('/');
 

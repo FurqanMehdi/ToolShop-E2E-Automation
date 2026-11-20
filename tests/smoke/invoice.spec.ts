@@ -1,7 +1,7 @@
 import { test, expect } from "../fixtures/test-fixtures";
 import { generateUser } from "../../test-data/users";
 
-test("TC-INV-001: Verify successful order appears in My Invoices", async ({
+test("TC-INV-001: Verify successful order appears in My Invoices @smoke", async ({
   page,
   homePage,
   productDetailPage,
@@ -133,7 +133,7 @@ test("TC-INV-001: Verify successful order appears in My Invoices", async ({
   });
 });
 
-test("TC-INV-002: Verify Invoice page title and table headers", async ({
+test("TC-INV-002: Verify Invoice page title and table headers @regression", async ({
   page,
   registerPage,
   loginPage,
@@ -194,7 +194,7 @@ test("TC-INV-002: Verify Invoice page title and table headers", async ({
   ]);
 });
 
-test("TC-INV-003: Verify empty invoice list for a new user", async ({
+test("TC-INV-003: Verify empty invoice list for a new user @regression", async ({
   page,
   registerPage,
   loginPage,
@@ -249,7 +249,7 @@ test("TC-INV-003: Verify empty invoice list for a new user", async ({
   await expect(invoicePage.invoiceRows).toHaveCount(0);
 });
 
-test("TC-INV-004: Verify invoice table column structure", async ({
+test("TC-INV-004: Verify invoice table column structure @regression", async ({
   page,
   registerPage,
   loginPage,
@@ -312,7 +312,7 @@ test("TC-INV-004: Verify invoice table column structure", async ({
   ]);
 });
 
-test("TC-INV-005: Verify invoice record displays correct data", async ({
+test("TC-INV-005: Verify invoice record displays correct data @regression", async ({
   page,
   homePage,
   productDetailPage,
@@ -459,7 +459,7 @@ test("TC-INV-005: Verify invoice record displays correct data", async ({
 
 
 
-test("TC-INV-006: Verify invoice details page displays correct information", async ({
+test("TC-INV-006: Verify invoice details page displays correct information @regression", async ({
   page,
   registerPage,
   loginPage,
@@ -515,7 +515,7 @@ test("TC-INV-006: Verify invoice details page displays correct information", asy
 
 
 
-test("TC-INV-007: Verify complete invoice details after successful order", async ({
+test("TC-INV-007: Verify complete invoice details after successful order @smoke", async ({
   page,
   homePage,
   productDetailPage,
@@ -698,7 +698,7 @@ test("TC-INV-007: Verify complete invoice details after successful order", async
 
 
 
-test("TC-INV-008: Verify invoice data matches edited checkout details", async ({
+test("TC-INV-008: Verify invoice data matches edited checkout details @regression", async ({
   page,
   homePage,
   productDetailPage,
@@ -975,7 +975,7 @@ console.log("====================================================\n");
 });
 
 
-test("TC-INV-009: Diagnose billing address source during invoice creation", async ({
+test("TC-INV-009: Diagnose billing address source during invoice creation @regression", async ({
   page,
   homePage,
   productDetailPage,
@@ -1241,7 +1241,7 @@ console.log("AVAILABLE PAYMENT METHODS:", paymentOptions);
 });
 
 
-test("TC-INV-010: Investigate postcode lookup after manual billing address edits", async ({
+test("TC-INV-010: Investigate postcode lookup after manual billing address edits @regression", async ({
   page,
   homePage,
   productDetailPage,
@@ -1421,7 +1421,7 @@ test("TC-INV-010: Investigate postcode lookup after manual billing address edits
 });
 
 
-test("TC-INV-011: Verify manually edited address in invoice API payload", async ({
+test("TC-INV-011: Verify manually edited address in invoice API payload @regression", async ({
   page,
   homePage,
   productDetailPage,
@@ -1662,7 +1662,7 @@ const apiAddress = {
 });
 
 
-test("TC-INV-012: Compare postcode lookup address with manually edited address validation", async ({
+test("TC-INV-012: Compare postcode lookup address with manually edited address validation @regression", async ({
   page,
   homePage,
   productDetailPage,
@@ -1890,7 +1890,7 @@ test("TC-INV-012: Compare postcode lookup address with manually edited address v
 });
 
 
-test("TC-INV-013: Identify city and state fields causing invoice address validation", async ({
+test("TC-INV-013: Identify city and state fields causing invoice address validation @regression", async ({
   page,
   homePage,
   productDetailPage,
@@ -2167,7 +2167,7 @@ test("TC-INV-013: Identify city and state fields causing invoice address validat
 
 
 
-test("TC-INV-014: Verify cart ID isolation between different users", async ({
+test("TC-INV-014: Verify cart ID isolation between different users @regression", async ({
   browser, registerPage
 }) => {
   const cartIds: string[] = [];
@@ -2277,7 +2277,7 @@ test("TC-INV-014: Verify cart ID isolation between different users", async ({
 });
 
 
-test("TC-INV-015: Verify cart quantity isolation between two authenticated users", async ({
+test("TC-INV-015: Verify cart quantity isolation between two authenticated users @regression", async ({
   browser,
 }) => {
   const baseUrl = "https://practicesoftwaretesting.com/";
@@ -2430,7 +2430,7 @@ test("TC-INV-015: Verify cart quantity isolation between two authenticated users
 });
 
 
-test("TC-INV-016: Verify invoice data isolation between two authenticated users", async ({
+test("TC-INV-016: Verify invoice data isolation between two authenticated users @regression", async ({
   browser,
 }) => {
   const baseUrl = "https://practicesoftwaretesting.com/";
@@ -2639,7 +2639,7 @@ test("TC-INV-016: Verify invoice data isolation between two authenticated users"
 
 
 
-test("TC-INV-017: Verify successful Bank Transfer payment", async ({
+test("TC-INV-017: Verify successful Bank Transfer payment @regression", async ({
   page,
   homePage,
   productDetailPage,
@@ -2809,7 +2809,7 @@ test("TC-INV-017: Verify successful Bank Transfer payment", async ({
 });
 
 
-test("TC-INV-018: Inspect Credit Card payment requirements", async ({
+test("TC-INV-018: Inspect Credit Card payment requirements @regression", async ({
   page,
   homePage,
   productDetailPage,
@@ -2950,7 +2950,7 @@ test("TC-INV-018: Inspect Credit Card payment requirements", async ({
 });
 
 
-test("TC-INV-019: Inspect Buy Now Pay Later payment requirements", async ({
+test("TC-INV-019: Inspect Buy Now Pay Later payment requirements @regression", async ({
   page,
   homePage,
   productDetailPage,
@@ -3096,7 +3096,7 @@ test("TC-INV-019: Inspect Buy Now Pay Later payment requirements", async ({
 });
 
 
-test("TC-INV-020: Inspect Gift Card payment requirements", async ({
+test("TC-INV-020: Inspect Gift Card payment requirements @regression", async ({
   page,
   homePage,
   productDetailPage,
@@ -3263,7 +3263,7 @@ test("TC-INV-020: Inspect Gift Card payment requirements", async ({
 
 
 
-test("TC-INV-021: Verify Gift Card field validations", async ({
+test("TC-INV-021: Verify Gift Card field validations @regression", async ({
   page,
   homePage,
   productDetailPage,
@@ -3458,7 +3458,7 @@ await expect(finishButton).toBeDisabled();
 
 
 
-test("TC-INV-022: Verify Gift Card payment method in Invoice Details", async ({
+test("TC-INV-022: Verify Gift Card payment method in Invoice Details @regression", async ({
   page,
   homePage,
   productDetailPage,
@@ -3663,7 +3663,7 @@ test("TC-INV-022: Verify Gift Card payment method in Invoice Details", async ({
 });
 
 
-test("TC-INV-023: Verify Bank Transfer payment method in Invoice Details", async ({
+test("TC-INV-023: Verify Bank Transfer payment method in Invoice Details @regression", async ({
   page,
   homePage,
   productDetailPage,
@@ -3864,7 +3864,7 @@ test("TC-INV-023: Verify Bank Transfer payment method in Invoice Details", async
 });
 
 
-test("TC-INV-024: Verify Credit Card payment method in Invoice Details", async ({
+test("TC-INV-024: Verify Credit Card payment method in Invoice Details @regression", async ({
   page,
   homePage,
   productDetailPage,
@@ -4078,7 +4078,7 @@ test("TC-INV-024: Verify Credit Card payment method in Invoice Details", async (
 });
 
 
-test("TC-INV-025: Verify Buy Now Pay Later payment method in Invoice Details", async ({
+test("TC-INV-025: Verify Buy Now Pay Later payment method in Invoice Details @regression", async ({
   page,
   homePage,
   productDetailPage,
@@ -4279,7 +4279,7 @@ test("TC-INV-025: Verify Buy Now Pay Later payment method in Invoice Details", a
 });
 
 
-test("TC-INV-026: Verify Cash on Delivery payment method in Invoice Details", async ({
+test("TC-INV-026: Verify Cash on Delivery payment method in Invoice Details @regression", async ({
   page,
   homePage,
   productDetailPage,
@@ -4464,7 +4464,7 @@ test("TC-INV-026: Verify Cash on Delivery payment method in Invoice Details", as
 
 
 
-test("TC-INV-027: Verify invoice list total matches invoice details total", async ({
+test("TC-INV-027: Verify invoice list total matches invoice details total @regression", async ({
   page,
   homePage,
   productDetailPage,
@@ -4671,7 +4671,7 @@ test("TC-INV-027: Verify invoice list total matches invoice details total", asyn
 });
 
 
-test("TC-INV-028: Verify invoice date matches between invoice list and details", async ({
+test("TC-INV-028: Verify invoice date matches between invoice list and details @regression", async ({
   page,
   homePage,
   productDetailPage,
@@ -4867,7 +4867,7 @@ test("TC-INV-028: Verify invoice date matches between invoice list and details",
 });
 
 
-test("TC-INV-029: Verify invoice billing address matches between list and details", async ({
+test("TC-INV-029: Verify invoice billing address matches between list and details @regression", async ({
   page,
   homePage,
   productDetailPage,

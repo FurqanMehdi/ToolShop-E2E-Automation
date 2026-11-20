@@ -1,10 +1,10 @@
-﻿import { test, expect } from "../fixtures/test-fixtures";
+import { test, expect } from "../fixtures/test-fixtures";
 import { generateUser } from "../../test-data/users";
 import { generateUniqueEmail } from "../../utils/test-data-generator";
 import { validTestData, invalidTestData } from "../../test-data/validation-data";
 
 test.describe("Authentication - Login", () => {
-  test("TC-AUTH-001 - Login page displays all required fields", async ({
+  test("TC-AUTH-001 - Login page displays all required fields @regression", async ({
     loginPage,
   }) => {
     await loginPage.openLoginPage();
@@ -15,7 +15,7 @@ test.describe("Authentication - Login", () => {
     await expect(loginPage.registerLink).toBeVisible();
   });
 
-  test("TC-AUTH-002 - Login form fields have correct attributes", async ({
+  test("TC-AUTH-002 - Login form fields have correct attributes @regression", async ({
     loginPage,
   }) => {
     await loginPage.openLoginPage();
@@ -29,7 +29,7 @@ test.describe("Authentication - Login", () => {
     await expect(loginPage.loginButton).toBeEnabled();
   });
 
-  test("TC-AUTH-003 - Login form prevents empty submission", async ({
+  test("TC-AUTH-003 - Login form prevents empty submission @regression", async ({
     loginPage,
     page,
   }) => {
@@ -43,7 +43,7 @@ test.describe("Authentication - Login", () => {
     await expect(page).toHaveURL(/\/auth\/login/);
   });
 
-  test("TC-AUTH-004 - Login form validates invalid email format", async ({
+  test("TC-AUTH-004 - Login form validates invalid email format @regression", async ({
     loginPage,
     page,
   }) => {
@@ -59,7 +59,7 @@ test.describe("Authentication - Login", () => {
     await expect(page).toHaveURL(/\/auth\/login/);
   });
 
-  test("TC-AUTH-005 - Login form validates empty password", async ({
+  test("TC-AUTH-005 - Login form validates empty password @regression", async ({
     loginPage,
     page,
   }) => {
@@ -74,7 +74,7 @@ test.describe("Authentication - Login", () => {
     await expect(page).toHaveURL(/\/auth\/login/);
   });
 
-  test("TC-AUTH-006 - Login rejects invalid credentials", async ({
+  test("TC-AUTH-006 - Login rejects invalid credentials @regression", async ({
     loginPage,
     page,
   }) => {
@@ -87,7 +87,7 @@ test.describe("Authentication - Login", () => {
     await expect(page).toHaveURL(/\/auth\/login/);
   });
 
-  test("TC-AUTH-007 - Navigate from login to registration page", async ({
+  test("TC-AUTH-007 - Navigate from login to registration page @regression", async ({
     loginPage,
     registerPage,
     page,
@@ -105,7 +105,7 @@ test.describe("Authentication - Login", () => {
     await expect(registerPage.registerButton).toBeVisible();
   });
 
-  test("TC-AUTH-008 - Registration page displays all required fields", async ({
+  test("TC-AUTH-008 - Registration page displays all required fields @regression", async ({
     registerPage,
   }) => {
     await registerPage.openRegisterPage();
@@ -125,7 +125,7 @@ test.describe("Authentication - Login", () => {
     await expect(registerPage.registerButton).toBeVisible();
   });
 
-  test("TC-AUTH-009 - Registration form fields have correct attributes", async ({
+  test("TC-AUTH-009 - Registration form fields have correct attributes @regression", async ({
     registerPage,
   }) => {
     await registerPage.openRegisterPage();
@@ -141,7 +141,7 @@ test.describe("Authentication - Login", () => {
     await expect(registerPage.registerButton).toBeEnabled();
   });
 
-  test("TC-AUTH-010 - Registration form validates all required fields", async ({
+  test("TC-AUTH-010 - Registration form validates all required fields @regression", async ({
     registerPage,
     page,
   }) => {
@@ -165,7 +165,7 @@ test.describe("Authentication - Login", () => {
     await expect(page).toHaveURL(/\/auth\/register/);
   });
 
-  test("TC-AUTH-011 - Registration does not show first name required error when field is filled", async ({
+  test("TC-AUTH-011 - Registration does not show first name required error when field is filled @regression", async ({
     registerPage,
     page,
   }) => {
@@ -180,7 +180,7 @@ test.describe("Authentication - Login", () => {
     await expect(page.getByText("Last name is required")).toBeVisible();
   });
 
-  test("TC-AUTH-012 - Registration validates last name when field is empty", async ({
+  test("TC-AUTH-012 - Registration validates last name when field is empty @regression", async ({
     registerPage,
     page,
   }) => {
@@ -195,7 +195,7 @@ test.describe("Authentication - Login", () => {
     await expect(page.getByText("First name is required")).not.toBeVisible();
   });
 
-  test("TC-AUTH-013 - Registration validates required date of birth", async ({
+  test("TC-AUTH-013 - Registration validates required date of birth @regression", async ({
     registerPage,
     page,
   }) => {
@@ -212,7 +212,7 @@ test.describe("Authentication - Login", () => {
     await expect(page.getByText("Last name is required")).not.toBeVisible();
   });
 
-  test("TC-AUTH-014 - Registration validates required country", async ({
+  test("TC-AUTH-014 - Registration validates required country @regression", async ({
     registerPage,
     page,
   }) => {
@@ -231,7 +231,7 @@ test.describe("Authentication - Login", () => {
     await expect(page.getByText("Date of Birth is required")).not.toBeVisible();
   });
 
-  test("TC-AUTH-015 - Registration validates required postal code", async ({
+  test("TC-AUTH-015 - Registration validates required postal code @regression", async ({
     registerPage,
     page,
   }) => {
@@ -249,7 +249,7 @@ test.describe("Authentication - Login", () => {
     await expect(page.getByText("Country is required")).not.toBeVisible();
   });
 
-  test("TC-AUTH-016 - Registration validates required house number", async ({
+  test("TC-AUTH-016 - Registration validates required house number @regression", async ({
     registerPage,
     page,
   }) => {
@@ -267,7 +267,7 @@ test.describe("Authentication - Login", () => {
     await expect(page.getByText("Postcode is required")).not.toBeVisible();
   });
 
-  test("TC-AUTH-017 - Registration validates required phone", async ({
+  test("TC-AUTH-017 - Registration validates required phone @regression", async ({
     registerPage,
     page,
   }) => {
@@ -290,7 +290,7 @@ test.describe("Authentication - Login", () => {
     await expect(page.getByText("Phone is required")).toBeVisible();
   });
 
-  test("TC-AUTH-018 - Registration validates required email", async ({
+  test("TC-AUTH-018 - Registration validates required email @regression", async ({
     registerPage,
     page,
   }) => {
@@ -314,7 +314,7 @@ test.describe("Authentication - Login", () => {
     await expect(page.getByText("Email is required")).toBeVisible();
   });
 
-  test("TC-AUTH-019 - Registration validates required password", async ({
+  test("TC-AUTH-019 - Registration validates required password @regression", async ({
     registerPage,
     page,
   }) => {
@@ -340,7 +340,7 @@ test.describe("Authentication - Login", () => {
     await expect(page.getByText("Email is required")).not.toBeVisible();
   });
 
-  test("TC-AUTH-020 - Registration validates password minimum length", async ({
+  test("TC-AUTH-020 - Registration validates password minimum length @regression", async ({
     registerPage,
     page,
   }) => {
@@ -368,7 +368,7 @@ test.describe("Authentication - Login", () => {
     ).toBeVisible();
   });
 
-  test("TC-AUTH-021 - Registration displays password requirements", async ({
+  test("TC-AUTH-021 - Registration displays password requirements @regression", async ({
     registerPage,
     page,
   }) => {
@@ -384,7 +384,7 @@ test.describe("Authentication - Login", () => {
     ).toBeVisible();
   });
 
-  test("TC-AUTH-022 - Password uppercase and lowercase requirement validation", async ({
+  test("TC-AUTH-022 - Password uppercase and lowercase requirement validation @regression", async ({
     registerPage,
     page,
   }) => {
@@ -397,7 +397,7 @@ test.describe("Authentication - Login", () => {
     ).toBeVisible();
   });
 
-  test("TC-AUTH-023 - Password number requirement is displayed", async ({
+  test("TC-AUTH-023 - Password number requirement is displayed @regression", async ({
     registerPage,
     page,
   }) => {
@@ -408,7 +408,7 @@ test.describe("Authentication - Login", () => {
     await expect(page.getByText("Include at least one number")).toBeVisible();
   });
 
-  test("TC-AUTH-024 - Password special symbol requirement is displayed", async ({
+  test("TC-AUTH-024 - Password special symbol requirement is displayed @regression", async ({
     registerPage,
     page,
   }) => {
@@ -421,7 +421,7 @@ test.describe("Authentication - Login", () => {
     ).toBeVisible();
   });
 
-  test("TC-AUTH-025 - Valid password satisfies all password requirements", async ({
+  test("TC-AUTH-025 - Valid password satisfies all password requirements @regression", async ({
     registerPage,
     page,
   }) => {
@@ -439,7 +439,7 @@ test.describe("Authentication - Login", () => {
     ).toBeVisible();
   });
 
-  test("TC-AUTH-026 - Password strength updates after password modification", async ({
+  test("TC-AUTH-026 - Password strength updates after password modification @regression", async ({
     page,
     registerPage,
   }) => {
@@ -471,7 +471,7 @@ test.describe("Authentication - Login", () => {
     );
   });
 
-  test("TC-AUTH-027 - Password strength displays Weak", async ({
+  test("TC-AUTH-027 - Password strength displays Weak @regression", async ({
     page,
     registerPage,
   }) => {
@@ -494,7 +494,7 @@ test.describe("Authentication - Login", () => {
     await expect(registerPage.passwordStrengthBar).toHaveClass(/weak/);
   });
 
-  test("TC-AUTH-028 - Password strength displays Moderate", async ({
+  test("TC-AUTH-028 - Password strength displays Moderate @regression", async ({
     page,
     registerPage,
   }) => {
@@ -513,7 +513,7 @@ test.describe("Authentication - Login", () => {
     await expect(registerPage.passwordStrengthBar).toHaveClass(/moderate/);
   });
 
-  test("TC-AUTH-029 - Password strength displays Strong", async ({
+  test("TC-AUTH-029 - Password strength displays Strong @regression", async ({
     page,
     registerPage,
   }) => {
@@ -532,7 +532,7 @@ test.describe("Authentication - Login", () => {
     await expect(registerPage.passwordStrengthBar).toHaveClass(/strong/);
   });
 
-  test("TC-AUTH-030 - Password strength displays Very Strong", async ({
+  test("TC-AUTH-030 - Password strength displays Very Strong @regression", async ({
     page,
     registerPage,
   }) => {
@@ -551,7 +551,7 @@ test.describe("Authentication - Login", () => {
     await expect(registerPage.passwordStrengthBar).toHaveClass(/very-strong/);
   });
 
-  test("TC-AUTH-031 - Password strength displays Excellent", async ({
+  test("TC-AUTH-031 - Password strength displays Excellent @regression", async ({
     page,
     registerPage,
   }) => {
@@ -579,7 +579,7 @@ test.describe("Authentication - Login", () => {
     await expect(registerPage.passwordStrengthBar).toHaveClass(/excellent/);
   });
 
-  test("TC-AUTH-032 - User can successfully register with valid details", async ({
+  test("TC-AUTH-032 - User can successfully register with valid details @smoke", async ({
     registerPage,
     page,
   }) => {
@@ -636,7 +636,7 @@ test.describe("Authentication - Login", () => {
       timeout: 10000,
     });
   });
-  test("TC-AUTH-033 - Login password visibility toggle", async ({
+  test("TC-AUTH-033 - Login password visibility toggle @regression", async ({
     loginPage,
   }) => {
     await loginPage.openLoginPage();
@@ -654,7 +654,7 @@ test.describe("Authentication - Login", () => {
     await expect(loginPage.passwordInput).toHaveAttribute("type", "password");
   });
 
-  test("TC-AUTH-034 - Registration password visibility toggle", async ({
+  test("TC-AUTH-034 - Registration password visibility toggle @regression", async ({
     registerPage,
   }) => {
     await registerPage.openRegisterPage();
@@ -681,7 +681,7 @@ test.describe("Authentication - Login", () => {
     );
   });
 
-  test("TC-AUTH-035 - Registration rejects an already registered email", async ({
+  test("TC-AUTH-035 - Registration rejects an already registered email @regression", async ({
   registerPage,
   page,
 }) => {
@@ -726,7 +726,7 @@ test.describe("Authentication - Login", () => {
   await expect(page).toHaveURL(/auth\/register/);
 });
 
-  test("TC-AUTH-036 - Registration rejects non-numeric phone number", async ({
+  test("TC-AUTH-036 - Registration rejects non-numeric phone number @regression", async ({
     registerPage,
     page,
   }) => {
@@ -771,7 +771,7 @@ test.describe("Authentication - Login", () => {
     await expect(page).toHaveURL(/auth\/register/);
   });
 
-  test("TC-AUTH-037 - Registration rejects invalid date of birth", async ({
+  test("TC-AUTH-037 - Registration rejects invalid date of birth @regression", async ({
     registerPage,
     page,
   }) => {
@@ -820,7 +820,7 @@ test.describe("Authentication - Login", () => {
     await expect(page).toHaveURL(/auth\/register/);
   });
 
-  test("TC-AUTH-038 - User can successfully login after registration", async ({
+  test("TC-AUTH-038 - User can successfully login after registration @smoke", async ({
     registerPage,
     loginPage,
     page,
@@ -878,7 +878,7 @@ test.describe("Authentication - Login", () => {
     });
   });
 
-  test("TC-AUTH-039 - User cannot login with an incorrect password", async ({
+  test("TC-AUTH-039 - User cannot login with an incorrect password @regression", async ({
     registerPage,
     loginPage,
     page,
@@ -929,7 +929,7 @@ test.describe("Authentication - Login", () => {
     await expect(page).toHaveURL(/auth\/login/);
   });
 
-  test("TC-AUTH-040 - User cannot login with an unregistered email", async ({
+  test("TC-AUTH-040 - User cannot login with an unregistered email @regression", async ({
     loginPage,
     page,
   }) => {
@@ -949,7 +949,7 @@ test.describe("Authentication - Login", () => {
     await expect(page).toHaveURL(/auth\/login/);
   });
 
-  test("TC-AUTH-041 - Login fails with empty email", async ({
+  test("TC-AUTH-041 - Login fails with empty email @regression", async ({
     loginPage,
     page,
   }) => {
@@ -968,7 +968,7 @@ test.describe("Authentication - Login", () => {
     await expect(page).toHaveURL(/auth\/login/);
   });
 
-  test("TC-AUTH-042 - Login fails with empty password", async ({
+  test("TC-AUTH-042 - Login fails with empty password @regression", async ({
     loginPage,
     page,
   }) => {
@@ -990,7 +990,7 @@ test.describe("Authentication - Login", () => {
     await expect(page).toHaveURL(/auth\/login/);
   });
 
-  test("TC-AUTH-043 - Login fails with both fields empty", async ({
+  test("TC-AUTH-043 - Login fails with both fields empty @regression", async ({
     loginPage,
     page,
   }) => {
@@ -1012,7 +1012,7 @@ test.describe("Authentication - Login", () => {
     await expect(page).toHaveURL(/auth\/login/);
   });
 
-  test("TC-AUTH-044 - Login fails with invalid email format", async ({
+  test("TC-AUTH-044 - Login fails with invalid email format @regression", async ({
     loginPage,
     page,
   }) => {
@@ -1032,7 +1032,7 @@ test.describe("Authentication - Login", () => {
     await expect(page).toHaveURL(/auth\/login/);
   });
 
-  test("TC-AUTH-045 - Login handles leading and trailing spaces in email", async ({
+  test("TC-AUTH-045 - Login handles leading and trailing spaces in email @regression", async ({
     registerPage,
     loginPage,
     page,
@@ -1084,7 +1084,7 @@ test.describe("Authentication - Login", () => {
     });
   });
 
-  test("TC-AUTH-046 - Login password is case-sensitive", async ({
+  test("TC-AUTH-046 - Login password is case-sensitive @regression", async ({
     registerPage,
     loginPage,
     page,
@@ -1134,7 +1134,7 @@ test.describe("Authentication - Login", () => {
     await expect(page).toHaveURL(/auth\/login/);
   });
 
-  test("TC-AUTH-047 - User can login using Enter key", async ({
+  test("TC-AUTH-047 - User can login using Enter key @regression", async ({
     registerPage,
     loginPage,
     page,
@@ -1182,7 +1182,7 @@ test.describe("Authentication - Login", () => {
     });
   });
 
-  test("TC-AUTH-048 - User can navigate to Forgot Password page", async ({
+  test("TC-AUTH-048 - User can navigate to Forgot Password page @regression", async ({
     loginPage,
     page,
   }) => {
@@ -1202,7 +1202,7 @@ test.describe("Authentication - Login", () => {
     ).toBeVisible();
   });
 
-  test("TC-AUTH-049 - Forgot password request with registered email", async ({
+  test("TC-AUTH-049 - Forgot password request with registered email @regression", async ({
     registerPage,
     loginPage,
     page,
@@ -1254,7 +1254,7 @@ test.describe("Authentication - Login", () => {
     await expect(page.getByText("page.forgot-password.confirm")).toBeVisible();
   });
 
-  test("TC-AUTH-050 - Forgot password validation with unregistered email", async ({
+  test("TC-AUTH-050 - Forgot password validation with unregistered email @regression", async ({
     loginPage,
     page,
   }) => {
@@ -1293,7 +1293,7 @@ test.describe("Authentication - Login", () => {
     ).toBeVisible({ timeout: 3000 });
   });
 
-  test("TC-AUTH-051 - Logout successfully", async ({
+  test("TC-AUTH-051 - Logout successfully @smoke", async ({
     registerPage,
     loginPage,
     page,

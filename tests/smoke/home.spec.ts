@@ -5,14 +5,14 @@ import { LoginPage } from "../../pages/LoginPage";
 import { registerAndLoginUser } from "../../utils/auth.helper";
 
 test.describe("Home Page Smoke Tests", () => {
-  test("TC-HOME-001: Home page loads successfully", async ({ page }) => {
+  test("TC-HOME-001: Home page loads successfully @smoke", async ({ page }) => {
     const homePage = new HomePage(page);
 
     await homePage.openHomePage();
     await homePage.expectHeroHeadingVisible();
   });
 
-  test("TC-HOME-002: Search input accepts product name", async ({ page }) => {
+  test("TC-HOME-002: Search input accepts product name @regression", async ({ page }) => {
     const homePage = new HomePage(page);
 
     await homePage.openHomePage();
@@ -23,7 +23,7 @@ test.describe("Home Page Smoke Tests", () => {
     await expect(homePage.searchInput).toHaveValue("hammer");
   });
 
-  test("TC-HOME-003: Search results display matching product", async ({ page }) => {
+  test("TC-HOME-003: Search results display matching product @smoke", async ({ page }) => {
     const homePage = new HomePage(page);
 
     await homePage.openHomePage();
@@ -37,7 +37,7 @@ test.describe("Home Page Smoke Tests", () => {
     await expect(homePage.productNames.filter({ hasText: "Combination Pliers" })).toHaveCount(0);
   });
 
-  test("TC-HOME-004: No products displayed for invalid search", async ({ page }) => {
+  test("TC-HOME-004: No products displayed for invalid search @regression", async ({ page }) => {
     const homePage = new HomePage(page);
 
     await homePage.openHomePage();
@@ -47,7 +47,7 @@ test.describe("Home Page Smoke Tests", () => {
     await expect(homePage.productNames).toHaveCount(0);
   });
 
-  test("TC-FILTER-001: Price range filter is visible", async ({ page }) => {
+  test("TC-FILTER-001: Price range filter is visible @regression", async ({ page }) => {
     const homePage = new HomePage(page);
 
     await homePage.openHomePage();
@@ -59,7 +59,9 @@ test.describe("Home Page Smoke Tests", () => {
     await expect(homePage.maxPriceSlider).toHaveAttribute("aria-valuenow", "100");
   });
 
-  test("TC-FILTER-002: Minimum price slider increases with ArrowRight", async ({ page }) => {
+  test("TC-FILTER-002: Minimum price slider increases with ArrowRight @regression", async ({
+    page,
+  }) => {
     const homePage = new HomePage(page);
 
     await homePage.openHomePage();
@@ -72,7 +74,9 @@ test.describe("Home Page Smoke Tests", () => {
     await expect(homePage.minPriceSlider).toHaveAttribute("aria-valuenow", "2");
   });
 
-  test("TC-FILTER-003: Maximum price slider increases with ArrowRight", async ({ page }) => {
+  test("TC-FILTER-003: Maximum price slider increases with ArrowRight @regression", async ({
+    page,
+  }) => {
     const homePage = new HomePage(page);
 
     await homePage.openHomePage();
@@ -85,7 +89,7 @@ test.describe("Home Page Smoke Tests", () => {
     await expect(homePage.maxPriceSlider).toHaveAttribute("aria-valuenow", "21");
   });
 
-  test("TC-FILTER-004: Product prices are visible", async ({ page }) => {
+  test("TC-FILTER-004: Product prices are visible @regression", async ({ page }) => {
     const homePage = new HomePage(page);
 
     await homePage.openHomePage();
@@ -100,7 +104,9 @@ test.describe("Home Page Smoke Tests", () => {
     console.log("All numeric prices:", numericPrices);
   });
 
-  test("TC-FILTER-005: Maximum price filter shows products within limit", async ({ page }) => {
+  test("TC-FILTER-005: Maximum price filter shows products within limit @regression", async ({
+    page,
+  }) => {
     const homePage = new HomePage(page);
 
     await homePage.openHomePage();
@@ -125,7 +131,9 @@ test.describe("Home Page Smoke Tests", () => {
     }
   });
 
-  test("TC-FILTER-006: Minimum price filter shows products within range", async ({ page }) => {
+  test("TC-FILTER-006: Minimum price filter shows products within range @regression", async ({
+    page,
+  }) => {
     const homePage = new HomePage(page);
 
     await homePage.openHomePage();
@@ -147,7 +155,9 @@ test.describe("Home Page Smoke Tests", () => {
     console.log("Filtered prices:", prices);
   });
 
-  test("TC-FILTER-007: Combined price range filters products correctly", async ({ page }) => {
+  test("TC-FILTER-007: Combined price range filters products correctly @regression", async ({
+    page,
+  }) => {
     const homePage = new HomePage(page);
 
     await homePage.openHomePage();
@@ -172,7 +182,7 @@ test.describe("Home Page Smoke Tests", () => {
     console.log("Filtered prices:", prices);
   });
 
-  test("TC-FILTER-008: Empty message appears when no products match price range", async ({
+  test("TC-FILTER-008: Empty message appears when no products match price range @regression", async ({
     page,
   }) => {
     const homePage = new HomePage(page);
@@ -188,7 +198,9 @@ test.describe("Home Page Smoke Tests", () => {
     await expect(page.getByText("There are no products found.")).toBeVisible();
   });
 
-  test("TC-FILTER-009: Price range resets to default after page refresh", async ({ page }) => {
+  test("TC-FILTER-009: Price range resets to default after page refresh @regression", async ({
+    page,
+  }) => {
     const homePage = new HomePage(page);
 
     await homePage.openHomePage();
@@ -204,7 +216,7 @@ test.describe("Home Page Smoke Tests", () => {
     await expect(homePage.maxPriceSlider).toHaveAttribute("aria-valuenow", "100");
   });
 
-  test("TC-FILTER-010: Minimum slider moves beyond maximum price", async ({ page }) => {
+  test("TC-FILTER-010: Minimum slider moves beyond maximum price @regression", async ({ page }) => {
     const homePage = new HomePage(page);
 
     await homePage.openHomePage();
@@ -243,7 +255,7 @@ test.describe("Home Page Smoke Tests", () => {
     await expect(page.getByText("There are no products found.")).toBeVisible();
   });
 
-  test("TC-FILTER-011: Minimum and maximum price are equal", async ({ page }) => {
+  test("TC-FILTER-011: Minimum and maximum price are equal @regression", async ({ page }) => {
     const homePage = new HomePage(page);
 
     await homePage.openHomePage();
@@ -252,7 +264,19 @@ test.describe("Home Page Smoke Tests", () => {
     await homePage.setPriceRange(20, 20);
 
     // Step 2: Wait for product filtering to update
-    await page.waitForTimeout(5000);
+    const emptyMessage = page.getByText("There are no products found.");
+
+    await expect
+      .poll(
+        async () => {
+          const productCount = await homePage.productNames.count();
+          const emptyVisible = await emptyMessage.isVisible();
+
+          return productCount > 0 || emptyVisible;
+        },
+        { timeout: 10000 },
+      )
+      .toBe(true);
 
     // Step 3: Verify slider values
     await expect(homePage.minPriceSlider).toHaveAttribute("aria-valuenow", "20");
@@ -260,8 +284,6 @@ test.describe("Home Page Smoke Tests", () => {
     await expect(homePage.maxPriceSlider).toHaveAttribute("aria-valuenow", "20");
 
     // Step 4: Check whether products or the empty message are displayed
-    const emptyMessage = page.getByText("There are no products found.");
-
     const emptyVisible = await emptyMessage.isVisible();
 
     if (emptyVisible) {
@@ -283,7 +305,7 @@ test.describe("Home Page Smoke Tests", () => {
     }
   });
 
-  test("TC-FILTER-012: Products match the selected price range", async ({ page }) => {
+  test("TC-FILTER-012: Products match the selected price range @regression", async ({ page }) => {
     const homePage = new HomePage(page);
 
     await homePage.openHomePage();
@@ -292,7 +314,19 @@ test.describe("Home Page Smoke Tests", () => {
     await homePage.setPriceRange(20, 25);
 
     // Step 2: Wait for the product list to update
-    await page.waitForTimeout(3000);
+    const emptyMessage = page.getByText("There are no products found.");
+
+    await expect
+      .poll(
+        async () => {
+          const productCount = await homePage.productNames.count();
+          const emptyVisible = await emptyMessage.isVisible();
+
+          return productCount > 0 || emptyVisible;
+        },
+        { timeout: 10000 },
+      )
+      .toBe(true);
 
     // Step 3: Verify the selected slider values
     await expect(homePage.minPriceSlider).toHaveAttribute("aria-valuenow", "20");
@@ -300,8 +334,6 @@ test.describe("Home Page Smoke Tests", () => {
     await expect(homePage.maxPriceSlider).toHaveAttribute("aria-valuenow", "25");
 
     // Step 4: Read displayed product prices
-    const emptyMessage = page.getByText("There are no products found.");
-
     if (await emptyMessage.isVisible()) {
       console.log("No products found for the selected price range.");
       await expect(homePage.productNames).toHaveCount(0);
@@ -320,7 +352,7 @@ test.describe("Home Page Smoke Tests", () => {
     }
   });
 
-  test("TC-FILTER-013: Minimum price cannot exceed maximum price", async ({ page }) => {
+  test("TC-FILTER-013: Minimum price cannot exceed maximum price @regression", async ({ page }) => {
     const homePage = new HomePage(page);
 
     await homePage.openHomePage();
@@ -332,7 +364,7 @@ test.describe("Home Page Smoke Tests", () => {
     );
   });
 
-  test("TC-FILTER-014: Products respect the minimum price", async ({ page }) => {
+  test("TC-FILTER-014: Products respect the minimum price @regression", async ({ page }) => {
     const homePage = new HomePage(page);
 
     await homePage.openHomePage();
@@ -341,14 +373,24 @@ test.describe("Home Page Smoke Tests", () => {
     await homePage.setMinimumPrice(20);
 
     // Step 2: Wait for filtering to update
-    await page.waitForTimeout(3000);
+    const emptyMessage = page.getByText("There are no products found.");
+
+    await expect
+      .poll(
+        async () => {
+          const productCount = await homePage.productNames.count();
+          const emptyVisible = await emptyMessage.isVisible();
+
+          return productCount > 0 || emptyVisible;
+        },
+        { timeout: 10000 },
+      )
+      .toBe(true);
 
     // Step 3: Verify the minimum slider value
     await expect(homePage.minPriceSlider).toHaveAttribute("aria-valuenow", "20");
 
     // Step 4: Check the displayed products
-    const emptyMessage = page.getByText("There are no products found.");
-
     if (await emptyMessage.isVisible()) {
       await expect(homePage.productNames).toHaveCount(0);
       console.log("No products found for the selected minimum price.");
@@ -366,7 +408,7 @@ test.describe("Home Page Smoke Tests", () => {
     }
   });
 
-  test("TC-FILTER-015: Products respect the maximum price", async ({ page }) => {
+  test("TC-FILTER-015: Products respect the maximum price @regression", async ({ page }) => {
     const homePage = new HomePage(page);
 
     await homePage.openHomePage();
@@ -374,12 +416,23 @@ test.describe("Home Page Smoke Tests", () => {
     // Set maximum price to 25
     await homePage.setMaximumPrice(25);
 
-    await page.waitForTimeout(3000);
+    // Wait for filtering to update
+    const emptyMessage = page.getByText("There are no products found.");
+
+    await expect
+      .poll(
+        async () => {
+          const productCount = await homePage.productNames.count();
+          const emptyVisible = await emptyMessage.isVisible();
+
+          return productCount > 0 || emptyVisible;
+        },
+        { timeout: 10000 },
+      )
+      .toBe(true);
 
     // Verify maximum slider value
     await expect(homePage.maxPriceSlider).toHaveAttribute("aria-valuenow", "25");
-
-    const emptyMessage = page.getByText("There are no products found.");
 
     if (await emptyMessage.isVisible()) {
       await expect(homePage.productNames).toHaveCount(0);
@@ -397,19 +450,30 @@ test.describe("Home Page Smoke Tests", () => {
     }
   });
 
-  test("TC-FILTER-016: Products respect both price boundaries", async ({ page }) => {
+  test("TC-FILTER-016: Products respect both price boundaries @regression", async ({ page }) => {
     const homePage = new HomePage(page);
 
     await homePage.openHomePage();
 
     await homePage.setPriceRange(20, 25);
-    await page.waitForTimeout(3000);
+
+    const emptyMessage = page.getByText("There are no products found.");
+
+    await expect
+      .poll(
+        async () => {
+          const productCount = await homePage.productNames.count();
+          const emptyVisible = await emptyMessage.isVisible();
+
+          return productCount > 0 || emptyVisible;
+        },
+        { timeout: 10000 },
+      )
+      .toBe(true);
 
     await expect(homePage.minPriceSlider).toHaveAttribute("aria-valuenow", "20");
 
     await expect(homePage.maxPriceSlider).toHaveAttribute("aria-valuenow", "25");
-
-    const emptyMessage = page.getByText("There are no products found.");
 
     if (await emptyMessage.isVisible()) {
       await expect(homePage.productNames).toHaveCount(0);
@@ -428,16 +492,26 @@ test.describe("Home Page Smoke Tests", () => {
     }
   });
 
-  test("TC-FILTER-017: Price filter works across pagination", async ({ page }) => {
+  test("TC-FILTER-017: Price filter works across pagination @regression", async ({ page }) => {
     const homePage = new HomePage(page);
 
     await homePage.openHomePage();
 
-    // Step 1: Apply the price range
     await homePage.setPriceRange(1, 30);
 
-    // Wait 3 seconds for the price filter to update
-    await page.waitForTimeout(3000);
+    const emptyMessage = page.getByText("There are no products found.");
+
+    await expect
+      .poll(
+        async () => {
+          const productCount = await homePage.productNames.count();
+          const emptyVisible = await emptyMessage.isVisible();
+
+          return productCount > 0 || emptyVisible;
+        },
+        { timeout: 10000 },
+      )
+      .toBe(true);
 
     // Step 2: Verify the selected price range
     await expect(homePage.minPriceSlider).toHaveAttribute("aria-valuenow", "1");
@@ -513,16 +587,28 @@ test.describe("Home Page Smoke Tests", () => {
     console.log("Successfully returned to Page 1.");
   });
 
-  test("TC-FILTER-018: Price filter remains applied across pagination", async ({ page }) => {
+  test("TC-FILTER-018: Price filter remains applied across pagination @regression", async ({
+    page,
+  }) => {
     const homePage = new HomePage(page);
 
     await homePage.openHomePage();
 
-    // Step 1: Apply price range
     await homePage.setPriceRange(1, 30);
 
-    // Wait 3 seconds for filtering to update
-    await page.waitForTimeout(3000);
+    const emptyMessage = page.getByText("There are no products found.");
+
+    await expect
+      .poll(
+        async () => {
+          const productCount = await homePage.productNames.count();
+          const emptyVisible = await emptyMessage.isVisible();
+
+          return productCount > 0 || emptyVisible;
+        },
+        { timeout: 10000 },
+      )
+      .toBe(true);
 
     // Step 2: Verify selected range on Page 1
     await expect(homePage.minPriceSlider).toHaveAttribute("aria-valuenow", "1");
@@ -585,16 +671,26 @@ test.describe("Home Page Smoke Tests", () => {
     console.log("Price filter remained applied across pagination.");
   });
 
-  test("TC-FILTER-019: Price filter resets to default range", async ({ page }) => {
+  test("TC-FILTER-019: Price filter resets to default range @regression", async ({ page }) => {
     const homePage = new HomePage(page);
 
     await homePage.openHomePage();
 
-    // Step 1: Apply a restricted price range
     await homePage.setPriceRange(1, 30);
 
-    // Wait for filtering to update
-    await page.waitForTimeout(3000);
+    const emptyMessage = page.getByText("There are no products found.");
+
+    await expect
+      .poll(
+        async () => {
+          const productCount = await homePage.productNames.count();
+          const emptyVisible = await emptyMessage.isVisible();
+
+          return productCount > 0 || emptyVisible;
+        },
+        { timeout: 10000 },
+      )
+      .toBe(true);
 
     // Verify the restricted range is applied
     await expect(homePage.minPriceSlider).toHaveAttribute("aria-valuenow", "1");
@@ -605,8 +701,18 @@ test.describe("Home Page Smoke Tests", () => {
     await expect(homePage.resetSearchButton).toBeVisible();
     await homePage.resetSearchButton.click();
 
-    // Wait for the reset operation to update the products
-    await page.waitForTimeout(3000);
+    await expect
+      .poll(
+        async () => {
+          const minValue = await homePage.minPriceSlider.getAttribute("aria-valuenow");
+          const maxValue = await homePage.maxPriceSlider.getAttribute("aria-valuenow");
+          const productCount = await homePage.productNames.count();
+
+          return minValue === "1" && maxValue === "100" && productCount > 0;
+        },
+        { timeout: 10000 },
+      )
+      .toBe(true);
 
     // Step 3: Verify the default price range
     await expect(homePage.minPriceSlider).toHaveAttribute("aria-valuenow", "1");
@@ -628,7 +734,7 @@ test.describe("Home Page Smoke Tests", () => {
     console.log("Price filter successfully reset to 1–100.");
   });
 
-  test("TC-FILTER-020: Search and price filter work together", async ({ page }) => {
+  test("TC-FILTER-020: Search and price filter work together @regression", async ({ page }) => {
     const homePage = new HomePage(page);
 
     await homePage.openHomePage();
@@ -636,35 +742,45 @@ test.describe("Home Page Smoke Tests", () => {
     // Step 1: Search for Hammer products
     await homePage.searchProducts("Hammer");
 
-    // Wait for search results to update
-    await page.waitForTimeout(3000);
+    await expect
+      .poll(
+        async () => {
+          const names = await homePage.productNames.allTextContents();
+
+          return (
+            names.length > 0 && names.every((name) => name.trim().toLowerCase().includes("hammer"))
+          );
+        },
+        { timeout: 10000 },
+      )
+      .toBe(true);
 
     // Step 2: Apply the price range
     await homePage.setPriceRange(1, 30);
 
-    // Wait for price filtering to update
-    await page.waitForTimeout(3000);
+    await expect
+      .poll(
+        async () => {
+          const prices = await homePage.getProductPrices();
 
-    // Step 3: Verify selected price range
+          return prices.length > 0 && prices.every((price) => price >= 1 && price <= 30);
+        },
+        { timeout: 10000 },
+      )
+      .toBe(true);
+
+    // Step 3: Click the reset button
+    await expect(homePage.resetSearchButton).toBeVisible();
+    await homePage.resetSearchButton.click();
+
+    // Step 4: Verify the search and price filters are reset
+    await expect(homePage.searchInput).toHaveValue("");
     await expect(homePage.minPriceSlider).toHaveAttribute("aria-valuenow", "1");
+    await expect(homePage.maxPriceSlider).toHaveAttribute("aria-valuenow", "100");
 
-    await expect(homePage.maxPriceSlider).toHaveAttribute("aria-valuenow", "30");
-
-    // Step 4: Capture search results and prices
+    // Step 5: Capture products after reset
     const productNames = await homePage.productNames.allTextContents();
     const productPrices = await homePage.getProductPrices();
-
-    console.log("Hammer search results:", productNames);
-    console.log("Prices after applying filter:", productPrices);
-
-    // Step 5: Verify products are displayed
-    expect(productNames.length).toBeGreaterThan(0);
-    expect(productNames.length).toBe(productPrices.length);
-
-    // Step 6: Verify each product matches the search term
-    for (const productName of productNames) {
-      expect(productName.trim().toLowerCase()).toContain("hammer");
-    }
 
     // Step 7: Verify every product is within the price range
     for (const price of productPrices) {
@@ -675,18 +791,41 @@ test.describe("Home Page Smoke Tests", () => {
     console.log("Search and price filters work together.");
   });
 
-  test("TC-FILTER-021: Reset button clears search and price filters", async ({ page }) => {
+  test("TC-FILTER-021: Reset button clears search and price filters @regression", async ({
+    page,
+  }) => {
     const homePage = new HomePage(page);
 
     await homePage.openHomePage();
 
     // Step 1: Search for Hammer products
     await homePage.searchProducts("Hammer");
-    await page.waitForTimeout(3000);
 
+    await expect
+      .poll(
+        async () => {
+          const names = await homePage.productNames.allTextContents();
+
+          return (
+            names.length > 0 && names.every((name) => name.trim().toLowerCase().includes("hammer"))
+          );
+        },
+        { timeout: 10000 },
+      )
+      .toBe(true);
     // Step 2: Apply the price range
     await homePage.setPriceRange(1, 30);
-    await page.waitForTimeout(3000);
+
+    await expect
+      .poll(
+        async () => {
+          const prices = await homePage.getProductPrices();
+
+          return prices.length > 0 && prices.every((price) => price >= 1 && price <= 30);
+        },
+        { timeout: 10000 },
+      )
+      .toBe(true);
 
     // Verify the restricted range
     await expect(homePage.minPriceSlider).toHaveAttribute("aria-valuenow", "1");
@@ -694,6 +833,13 @@ test.describe("Home Page Smoke Tests", () => {
     await expect(homePage.maxPriceSlider).toHaveAttribute("aria-valuenow", "30");
 
     // Step 3: Click the reset button
+    await expect(homePage.resetSearchButton).toBeVisible();
+    await homePage.resetSearchButton.click();
+
+    // Step 4: Verify the reset button clears the search and price filters
+    await expect(homePage.searchInput).toHaveValue("");
+    await expect(homePage.minPriceSlider).toHaveAttribute("aria-valuenow", "1");
+    await expect(homePage.maxPriceSlider).toHaveAttribute("aria-valuenow", "100");
 
     // Step 5: Verify the reset button clears the search input
     await expect(homePage.searchInput).toHaveValue("");
@@ -718,12 +864,23 @@ test.describe("Home Page Smoke Tests", () => {
     console.log("Search and price filters successfully reset.");
   });
 
-  test("TC-FILTER-022: Products display after clearing search", async ({ page, homePage }) => {
+  test("TC-FILTER-022: Products display after clearing search @regression", async ({
+    page,
+    homePage,
+  }) => {
     await homePage.openHomePage();
 
     // Step 1: Search for Hammer
     await homePage.searchProducts("Hammer");
-    await page.waitForTimeout(3000);
+    await expect(async () => {
+      const names = await homePage.productNames.allTextContents();
+
+      expect(names.length).toBeGreaterThan(0);
+
+      for (const name of names) {
+        expect(name.trim().toLowerCase()).toContain("hammer");
+      }
+    }).toPass({ timeout: 10000 });
 
     // Step 2: Verify search results
     await expect(homePage.productNames.first()).toBeVisible();
@@ -748,12 +905,23 @@ test.describe("Home Page Smoke Tests", () => {
     console.log("Products after clearing search:", productsAfterClear);
   });
 
-  test("TC-FILTER-023: Search results work across pagination", async ({ page, homePage }) => {
+  test("TC-FILTER-023: Search results work across pagination @regression", async ({
+    page,
+    homePage,
+  }) => {
     await homePage.openHomePage();
 
     // Step 1: Search for Hammer
     await homePage.searchProducts("Hammer");
-    await page.waitForTimeout(3000);
+    await expect(async () => {
+      const names = await homePage.productNames.allTextContents();
+
+      expect(names.length).toBeGreaterThan(0);
+
+      for (const name of names) {
+        expect(name.trim().toLowerCase()).toContain("hammer");
+      }
+    }).toPass({ timeout: 10000 });
     // Step 2: Verify Page 1 results
     await expect(homePage.productNames.first()).toBeVisible();
 
@@ -774,6 +942,21 @@ test.describe("Home Page Smoke Tests", () => {
     ) {
       // Step 4: Move to Page 2
       await homePage.nextPageButton.click();
+      await expect(page.locator("li.page-item.active button")).toHaveAttribute(
+        "aria-label",
+        "Page-2",
+      );
+
+      await expect(async () => {
+        const names = await homePage.productNames.allTextContents();
+
+        expect(names.length).toBeGreaterThan(0);
+        expect(names).not.toEqual(firstPageProducts);
+
+        for (const name of names) {
+          expect(name.trim().toLowerCase()).toContain("hammer");
+        }
+      }).toPass({ timeout: 10000 });
 
       // Step 5: Verify Page 2 results
       await expect(homePage.productNames.first()).toBeVisible();
@@ -792,12 +975,23 @@ test.describe("Home Page Smoke Tests", () => {
     }
   });
 
-  test("TC-FILTER-024: Search results update when keyword changes", async ({ page, homePage }) => {
+  test("TC-FILTER-024: Search results update when keyword changes @regression", async ({
+    page,
+    homePage,
+  }) => {
     await homePage.openHomePage();
 
     // Step 1: Search for Hammer
     await homePage.searchProducts("Hammer");
-    await page.waitForTimeout(3000);
+    await expect(async () => {
+      const names = await homePage.productNames.allTextContents();
+
+      expect(names.length).toBeGreaterThan(0);
+
+      for (const name of names) {
+        expect(name.trim().toLowerCase()).toContain("hammer");
+      }
+    }).toPass({ timeout: 10000 });
 
     await expect(homePage.productNames.first()).toBeVisible();
 
@@ -811,7 +1005,15 @@ test.describe("Home Page Smoke Tests", () => {
 
     // Step 2: Change search keyword to Screwdriver
     await homePage.searchProducts("Screwdriver");
-    await page.waitForTimeout(3000);
+    await expect(async () => {
+      const names = await homePage.productNames.allTextContents();
+
+      expect(names.length).toBeGreaterThan(0);
+
+      for (const name of names) {
+        expect(name.trim().toLowerCase()).toContain("screwdriver");
+      }
+    }).toPass({ timeout: 10000 });
     await expect(homePage.productNames.first()).toBeVisible();
 
     const screwdriverProducts = await homePage.productNames.allTextContents();
@@ -831,14 +1033,29 @@ test.describe("Home Page Smoke Tests", () => {
     }
   });
 
-  test("TC-SORT-001: Sort products by Name A-Z", async ({ page, homePage }) => {
+  test("TC-SORT-001: Sort products by Name A-Z @regression", async ({ page, homePage }) => {
     await homePage.openHomePage();
 
     // Step 1: Select Name (A - Z)
     await homePage.sortDropdown.selectOption("name,asc");
 
-    // Step 2: Wait for products to update
-    await expect(homePage.productNames.first()).toBeVisible();
+    // Step 2: Wait until products are sorted alphabetically
+    await expect
+      .poll(
+        async () => {
+          const names = await homePage.productNames.allTextContents();
+          const normalizedNames = names.map((name) => name.trim().toLowerCase());
+
+          return (
+            normalizedNames.length > 0 &&
+            normalizedNames.every(
+              (name, index) => index === 0 || normalizedNames[index - 1].localeCompare(name) <= 0,
+            )
+          );
+        },
+        { timeout: 10000 },
+      )
+      .toBe(true);
 
     // Step 3: Get product names
     const productNames = await homePage.productNames.allTextContents();
@@ -856,14 +1073,28 @@ test.describe("Home Page Smoke Tests", () => {
     expect(normalizedNames).toEqual(sortedNames);
   });
 
-  test("TC-SORT-002: Sort products by Name Z-A", async ({ page, homePage }) => {
+  test("TC-SORT-002: Sort products by Name Z-A @regression", async ({ page, homePage }) => {
     await homePage.openHomePage();
 
     // Step 1: Select Name (Z - A)
     await homePage.sortDropdown.selectOption("name,desc");
-    await page.waitForTimeout(3000); // Wait for sorting to take effect
-    // Step 2: Wait for products to appear
-    await expect(homePage.productNames.first()).toBeVisible();
+    // Step 2: Wait for sorting to take effect
+    await expect
+      .poll(
+        async () => {
+          const names = await homePage.productNames.allTextContents();
+          const normalizedNames = names.map((name) => name.trim().toLowerCase());
+
+          return (
+            normalizedNames.length > 0 &&
+            normalizedNames.every(
+              (name, index) => index === 0 || normalizedNames[index - 1].localeCompare(name) >= 0,
+            )
+          );
+        },
+        { timeout: 10000 },
+      )
+      .toBe(true);
 
     // Step 3: Get product names
     const productNames = await homePage.productNames.allTextContents();
@@ -881,13 +1112,25 @@ test.describe("Home Page Smoke Tests", () => {
     expect(normalizedNames).toEqual(sortedNames);
   });
 
-  test("TC-SORT-003: Sort products by Price Low-High", async ({ page, homePage }) => {
+  test("TC-SORT-003: Sort products by Price Low-High @regression", async ({ page, homePage }) => {
     await homePage.openHomePage();
 
     await homePage.sortDropdown.selectOption("price,asc");
 
-    // Temporary wait for the product list to update
-    await page.waitForTimeout(3000);
+    // Wait until products are sorted by price (Low to High)
+    await expect
+      .poll(
+        async () => {
+          const prices = await homePage.getProductPrices();
+
+          return (
+            prices.length > 0 &&
+            prices.every((price, index) => index === 0 || prices[index - 1] <= price)
+          );
+        },
+        { timeout: 10000 },
+      )
+      .toBe(true);
 
     const productPrices = await homePage.getProductPrices();
 
@@ -900,16 +1143,27 @@ test.describe("Home Page Smoke Tests", () => {
     console.log("Products sorted by price: Low to High", productPrices);
   });
 
-  test("TC-SORT-004: Sort products by Price High-Low", async ({ page, homePage }) => {
+  test("TC-SORT-004: Sort products by Price High-Low @regression", async ({ page, homePage }) => {
     await homePage.openHomePage();
 
     await homePage.sortDropdown.selectOption("price,desc");
 
-    // Temporary wait for the product list to update
-    await page.waitForTimeout(3000);
+    // Wait until products are sorted by price (High to Low)
+    await expect
+      .poll(
+        async () => {
+          const prices = await homePage.getProductPrices();
+
+          return (
+            prices.length > 0 &&
+            prices.every((price, index) => index === 0 || prices[index - 1] >= price)
+          );
+        },
+        { timeout: 10000 },
+      )
+      .toBe(true);
 
     const productPrices = await homePage.getProductPrices();
-
     expect(productPrices.length).toBeGreaterThan(0);
 
     const sortedPrices = [...productPrices].sort((a, b) => b - a);
@@ -919,13 +1173,9 @@ test.describe("Home Page Smoke Tests", () => {
     console.log("Products sorted by price: High to Low", productPrices);
   });
 
-  test("TC-SORT-005: Sort products by CO2 Rating A-E", async ({ page, homePage }) => {
+  test("TC-SORT-005: Sort products by CO2 Rating A-E @regression", async ({ page, homePage }) => {
     await homePage.openHomePage();
-
     await homePage.sortDropdown.selectOption("co2_rating,asc");
-
-    // Temporary wait for sorting to update
-    await page.waitForTimeout(3000);
 
     const ratingOrder: Record<string, number> = {
       A: 1,
@@ -935,13 +1185,28 @@ test.describe("Home Page Smoke Tests", () => {
       E: 5,
     };
 
-    let pageNumber = 1;
+    const activePage = page.locator("li.page-item.active button");
 
-    while (true) {
+    for (let pageNumber = 1; pageNumber <= 5; pageNumber++) {
+      await expect
+        .poll(
+          async () => {
+            const ratings = await homePage.getProductCO2Ratings();
+
+            return (
+              ratings.length > 0 &&
+              ratings.every(
+                (rating, index) =>
+                  index === 0 || ratingOrder[ratings[index - 1]] <= ratingOrder[rating],
+              )
+            );
+          },
+          { timeout: 10000 },
+        )
+        .toBe(true);
+
       const ratings = await homePage.getProductCO2Ratings();
       const productNames = await homePage.productNames.allTextContents();
-
-      expect(ratings.length).toBeGreaterThan(0);
 
       console.log(
         `Page ${pageNumber} products with CO2 ratings:`,
@@ -951,7 +1216,6 @@ test.describe("Home Page Smoke Tests", () => {
         })),
       );
 
-      // Verify CO2 ratings are in A-E order on this page
       const expectedRatings = [...ratings].sort((a, b) => ratingOrder[a] - ratingOrder[b]);
 
       expect(ratings).toEqual(expectedRatings);
@@ -959,29 +1223,38 @@ test.describe("Home Page Smoke Tests", () => {
       console.log(`Page ${pageNumber} CO2 Ratings A-E:`, ratings);
 
       const nextButton = homePage.nextPageButton;
+      const nextPageClass = await nextButton.locator("xpath=ancestor::li").getAttribute("class");
 
-      // Check whether the Next button's parent <li> is disabled
-      const nextPageDisabled = await nextButton.locator("xpath=ancestor::li").getAttribute("class");
+      const isLastPage =
+        !(await nextButton.isVisible()) || nextPageClass?.split(/\s+/).includes("disabled");
 
-      if (!(await nextButton.isVisible()) || nextPageDisabled?.split(/\s+/).includes("disabled")) {
+      if (isLastPage) {
+        expect(pageNumber).toBe(5);
         console.log("Last page reached. Pagination completed.");
         break;
       }
 
-      await nextButton.click();
-      await page.waitForTimeout(2000);
+      expect(pageNumber).toBeLessThan(5);
 
-      pageNumber++;
+      const previousProducts = (await homePage.productNames.allTextContents())
+        .map((name) => name.trim())
+        .join("|");
+
+      await nextButton.click();
+
+      await expect(activePage).toHaveAttribute("aria-label", `Page-${pageNumber + 1}`);
+
+      await expect
+        .poll(async () =>
+          (await homePage.productNames.allTextContents()).map((name) => name.trim()).join("|"),
+        )
+        .not.toBe(previousProducts);
     }
   });
 
-  test("TC-SORT-006: Sort products by CO2 Rating E-A", async ({ page, homePage }) => {
+  test("TC-SORT-006: Sort products by CO2 Rating E-A @regression", async ({ page, homePage }) => {
     await homePage.openHomePage();
-
     await homePage.sortDropdown.selectOption("co2_rating,desc");
-
-    // Temporary wait for sorting to update
-    await page.waitForTimeout(3000);
 
     const ratingOrder: Record<string, number> = {
       E: 1,
@@ -991,13 +1264,28 @@ test.describe("Home Page Smoke Tests", () => {
       A: 5,
     };
 
-    let pageNumber = 1;
+    const activePage = page.locator("li.page-item.active button");
 
-    while (true) {
+    for (let pageNumber = 1; pageNumber <= 5; pageNumber++) {
+      await expect
+        .poll(
+          async () => {
+            const ratings = await homePage.getProductCO2Ratings();
+
+            return (
+              ratings.length > 0 &&
+              ratings.every(
+                (rating, index) =>
+                  index === 0 || ratingOrder[ratings[index - 1]] <= ratingOrder[rating],
+              )
+            );
+          },
+          { timeout: 10000 },
+        )
+        .toBe(true);
+
       const ratings = await homePage.getProductCO2Ratings();
       const productNames = await homePage.productNames.allTextContents();
-
-      expect(ratings.length).toBeGreaterThan(0);
 
       console.log(
         `Page ${pageNumber} products with CO2 ratings E-A:`,
@@ -1007,37 +1295,50 @@ test.describe("Home Page Smoke Tests", () => {
         })),
       );
 
-      // Verify ratings are in E-A order on this page
       const expectedRatings = [...ratings].sort((a, b) => ratingOrder[a] - ratingOrder[b]);
 
       expect(ratings).toEqual(expectedRatings);
 
       console.log(`Page ${pageNumber} CO2 Ratings E-A:`, ratings);
 
-      // Check whether the parent pagination item is disabled
       const nextButton = homePage.nextPageButton;
       const nextPageClass = await nextButton.locator("xpath=ancestor::li").getAttribute("class");
 
-      if (!(await nextButton.isVisible()) || nextPageClass?.split(/\s+/).includes("disabled")) {
+      const isLastPage =
+        !(await nextButton.isVisible()) || nextPageClass?.split(/\s+/).includes("disabled");
+
+      if (isLastPage) {
+        expect(pageNumber).toBe(5);
         console.log("Last page reached. Pagination completed.");
         break;
       }
 
-      await nextButton.click();
-      await page.waitForTimeout(2000);
+      expect(pageNumber).toBeLessThan(5);
 
-      pageNumber++;
+      const previousProducts = (await homePage.productNames.allTextContents())
+        .map((name) => name.trim())
+        .join("|");
+
+      await nextButton.click();
+
+      await expect(activePage).toHaveAttribute("aria-label", `Page-${pageNumber + 1}`);
+
+      await expect
+        .poll(
+          async () =>
+            (await homePage.productNames.allTextContents()).map((name) => name.trim()).join("|"),
+          { timeout: 10000 },
+        )
+        .not.toBe(previousProducts);
     }
   });
 
-  test("TC-SORT-007: Verify CO2 Rating E-A sorting across all pages", async ({
+  test("TC-SORT-007: Verify CO2 Rating E-A sorting across all pages @regression", async ({
     page,
     homePage,
   }) => {
     await homePage.openHomePage();
-
     await homePage.sortDropdown.selectOption("co2_rating,desc");
-    await page.waitForTimeout(3000);
 
     const ratingOrder: Record<string, number> = {
       E: 1,
@@ -1047,10 +1348,26 @@ test.describe("Home Page Smoke Tests", () => {
       A: 5,
     };
 
+    const activePage = page.locator("li.page-item.active button");
     const allRatings: string[] = [];
-    let pageNumber = 1;
 
-    while (true) {
+    for (let pageNumber = 1; pageNumber <= 5; pageNumber++) {
+      await expect
+        .poll(
+          async () => {
+            const ratings = await homePage.getProductCO2Ratings();
+
+            return (
+              ratings.length > 0 &&
+              ratings.every(
+                (rating, index) =>
+                  index === 0 || ratingOrder[ratings[index - 1]] <= ratingOrder[rating],
+              )
+            );
+          },
+          { timeout: 10000 },
+        )
+        .toBe(true);
       const ratings = await homePage.getProductCO2Ratings();
 
       expect(ratings.length).toBeGreaterThan(0);
@@ -1062,14 +1379,31 @@ test.describe("Home Page Smoke Tests", () => {
       const nextButton = homePage.nextPageButton;
       const nextPageClass = await nextButton.locator("xpath=ancestor::li").getAttribute("class");
 
-      if (!(await nextButton.isVisible()) || nextPageClass?.split(/\s+/).includes("disabled")) {
+      const isLastPage =
+        !(await nextButton.isVisible()) || nextPageClass?.split(/\s+/).includes("disabled");
+
+      if (isLastPage) {
+        expect(pageNumber).toBe(5);
         break;
       }
 
-      await nextButton.click();
-      await page.waitForTimeout(2000);
+      expect(pageNumber).toBeLessThan(5);
 
-      pageNumber++;
+      const previousProducts = (await homePage.productNames.allTextContents())
+        .map((name) => name.trim())
+        .join("|");
+
+      await nextButton.click();
+
+      await expect(activePage).toHaveAttribute("aria-label", `Page-${pageNumber + 1}`);
+
+      await expect
+        .poll(
+          async () =>
+            (await homePage.productNames.allTextContents()).map((name) => name.trim()).join("|"),
+          { timeout: 10000 },
+        )
+        .not.toBe(previousProducts);
     }
 
     const expectedRatings = [...allRatings].sort((a, b) => ratingOrder[a] - ratingOrder[b]);
@@ -1079,7 +1413,10 @@ test.describe("Home Page Smoke Tests", () => {
     expect(allRatings).toEqual(expectedRatings);
   });
 
-  test("TC-SORT-008: Verify default sort option on home page", async ({ page, homePage }) => {
+  test("TC-SORT-008: Verify default sort option on home page @regression", async ({
+    page,
+    homePage,
+  }) => {
     await homePage.openHomePage();
 
     const selectedSortValue = await homePage.sortDropdown.inputValue();
@@ -1089,7 +1426,10 @@ test.describe("Home Page Smoke Tests", () => {
     expect(selectedSortValue).toBe("");
   });
 
-  test("TC-SORT-009: Verify products display with default sorting", async ({ page, homePage }) => {
+  test("TC-SORT-009: Verify products display with default sorting @regression", async ({
+    page,
+    homePage,
+  }) => {
     await homePage.openHomePage();
 
     await expect(homePage.productNames.first()).toBeVisible({
@@ -1107,7 +1447,10 @@ test.describe("Home Page Smoke Tests", () => {
     expect(productNames.length).toBeGreaterThan(0);
   });
 
-  test("TC-SORT-010: Verify default sorting after page reload", async ({ page, homePage }) => {
+  test("TC-SORT-010: Verify default sorting after page reload @regression", async ({
+    page,
+    homePage,
+  }) => {
     await homePage.openHomePage();
 
     await expect(homePage.productNames.first()).toBeVisible({
@@ -1131,7 +1474,7 @@ test.describe("Home Page Smoke Tests", () => {
     expect(productNames.length).toBeGreaterThan(0);
   });
 
-  test("TC-SORT-011: Selected sorting resets to default after reload", async ({
+  test("TC-SORT-011: Selected sorting resets to default after reload @regression", async ({
     page,
     homePage,
   }) => {
@@ -1165,7 +1508,7 @@ test.describe("Home Page Smoke Tests", () => {
     expect(productNames.length).toBeGreaterThan(0);
   });
 
-  test("TC-SORT-012: Verify sorting when navigating to the next page", async ({
+  test("TC-SORT-012: Verify sorting when navigating to the next page @regression", async ({
     page,
     homePage,
   }) => {
@@ -1223,7 +1566,10 @@ test.describe("Home Page Smoke Tests", () => {
     expect(secondPageProducts.length).toBeGreaterThan(0);
   });
 
-  test("TC-SORT-013: Verify alphabetical order on second page", async ({ page, homePage }) => {
+  test("TC-SORT-013: Verify alphabetical order on second page @regression", async ({
+    page,
+    homePage,
+  }) => {
     await homePage.openHomePage();
 
     await expect(homePage.productNames.first()).toBeVisible({
@@ -1257,7 +1603,7 @@ test.describe("Home Page Smoke Tests", () => {
     expect(secondPageProducts).toEqual(expectedOrder);
   });
 
-  test("TC-SORT-014: Verify sorting selection persists on second page", async ({
+  test("TC-SORT-014: Verify sorting selection persists on second page @regression", async ({
     page,
     homePage,
   }) => {
@@ -1290,7 +1636,7 @@ test.describe("Home Page Smoke Tests", () => {
     console.log("Selected sort on second page:", await homePage.sortDropdown.inputValue());
   });
 
-  test("TC-SORT-015: Verify Price Low-High sorting persists on second page", async ({
+  test("TC-SORT-015: Verify Price Low-High sorting persists on second page @regression", async ({
     page,
     homePage,
   }) => {
@@ -1323,7 +1669,7 @@ test.describe("Home Page Smoke Tests", () => {
     console.log("Selected sort on second page:", await homePage.sortDropdown.inputValue());
   });
 
-  test("TC-SORT-016: Verify product prices are ascending on second page", async ({
+  test("TC-SORT-016: Verify product prices are ascending on second page @regression", async ({
     page,
     homePage,
   }) => {
@@ -1364,7 +1710,7 @@ test.describe("Home Page Smoke Tests", () => {
     expect(secondPagePrices).toEqual(expectedOrder);
   });
 
-  test("TC-SORT-017: Verify product prices are descending on second page", async ({
+  test("TC-SORT-017: Verify product prices are descending on second page @regression", async ({
     page,
     homePage,
   }) => {
@@ -1405,7 +1751,7 @@ test.describe("Home Page Smoke Tests", () => {
     expect(secondPagePrices).toEqual(expectedOrder);
   });
 
-  test("TC-SORT-018: Verify pagination resets to first page when sorting changes on second page", async ({
+  test("TC-SORT-018: Verify pagination resets to first page when sorting changes on second page @regression", async ({
     page,
     homePage,
   }) => {
@@ -1444,7 +1790,10 @@ test.describe("Home Page Smoke Tests", () => {
     expect(prices).toEqual(expectedOrder);
   });
 
-  test("TC-PAG-001: Verify navigation between Page 1 and Page 2", async ({ page, homePage }) => {
+  test("TC-PAG-001: Verify navigation between Page 1 and Page 2 @regression", async ({
+    page,
+    homePage,
+  }) => {
     await homePage.openHomePage();
 
     // Step 1: Verify Page 1 is loaded
@@ -1506,7 +1855,7 @@ test.describe("Home Page Smoke Tests", () => {
       .toBe(firstPageProducts.join("|"));
   });
 
-  test("TC-PAG-002: Verify Previous button does not navigate beyond Page 1", async ({
+  test("TC-PAG-002: Verify Previous button does not navigate beyond Page 1 @regression", async ({
     page,
     homePage,
   }) => {
@@ -1527,7 +1876,10 @@ test.describe("Home Page Smoke Tests", () => {
     expect(productsAfter).toEqual(productsBefore);
   });
 
-  test("TC-PAG-003: Verify Next button is disabled on last page", async ({ page, homePage }) => {
+  test("TC-PAG-003: Verify Next button is disabled on last page @regression", async ({
+    page,
+    homePage,
+  }) => {
     await homePage.openHomePage();
 
     await expect(homePage.productNames.first()).toBeVisible({
@@ -1551,7 +1903,7 @@ test.describe("Home Page Smoke Tests", () => {
     await expect(homePage.previousPageButton.locator("..")).not.toHaveClass(/disabled/);
   });
 
-  test("TC-PAG-004: Verify pagination buttons are enabled on intermediate pages", async ({
+  test("TC-PAG-004: Verify pagination buttons are enabled on intermediate pages @regression", async ({
     page,
     homePage,
   }) => {
@@ -1575,7 +1927,10 @@ test.describe("Home Page Smoke Tests", () => {
     }
   });
 
-  test("TC-PAG-005: Verify product list updates across all pages", async ({ page, homePage }) => {
+  test("TC-PAG-005: Verify product list updates across all pages @regression", async ({
+    page,
+    homePage,
+  }) => {
     await homePage.openHomePage();
 
     await expect(homePage.productNames.first()).toBeVisible({
@@ -1605,7 +1960,10 @@ test.describe("Home Page Smoke Tests", () => {
     }
   });
 
-  test("TC-PAG-006: Verify direct page-number navigation", async ({ page, homePage }) => {
+  test("TC-PAG-006: Verify direct page-number navigation @regression", async ({
+    page,
+    homePage,
+  }) => {
     await homePage.openHomePage();
 
     await expect(homePage.productNames.first()).toBeVisible({
@@ -1637,7 +1995,7 @@ test.describe("Home Page Smoke Tests", () => {
     );
   });
 
-  test("TC-PAG-007: Verify pagination is hidden when search results are less than 9", async ({
+  test("TC-PAG-007: Verify pagination is hidden when search results are less than 9 @regression", async ({
     page,
     homePage,
   }) => {
@@ -1666,7 +2024,7 @@ test.describe("Home Page Smoke Tests", () => {
     await expect(homePage.previousPageButton).toBeHidden();
   });
 
-  test("TC-PAG-008: Verify pagination works for Hand Tools category", async ({
+  test("TC-PAG-008: Verify pagination works for Hand Tools category @regression", async ({
     page,
     homePage,
   }) => {
@@ -1712,7 +2070,7 @@ test.describe("Home Page Smoke Tests", () => {
     await expect(homePage.nextPageButton.locator("..")).toHaveClass(/disabled/);
   });
 
-  test("TC-PAG-009: Verify pagination resets to Page 1 when category is unchecked", async ({
+  test("TC-PAG-009: Verify pagination resets to Page 1 when category is unchecked @regression", async ({
     page,
     homePage,
   }) => {
@@ -1747,7 +2105,7 @@ test.describe("Home Page Smoke Tests", () => {
     );
   });
 
-  test("TC-PAG-010: Verify pagination resets when switching categories", async ({
+  test("TC-PAG-010: Verify pagination resets when switching categories @regression", async ({
     page,
     homePage,
   }) => {
@@ -1787,7 +2145,7 @@ test.describe("Home Page Smoke Tests", () => {
     await expect(homePage.productNames.first()).toBeVisible();
   });
 
-  test("TC-PAG-011: Previous button navigates from Page 3 to Page 1", async ({
+  test("TC-PAG-011: Previous button navigates from Page 3 to Page 1 @regression", async ({
     page,
     homePage,
   }) => {
@@ -1865,7 +2223,7 @@ test.describe("Home Page Smoke Tests", () => {
     await expect(homePage.previousPageButton.locator("..")).toHaveClass(/disabled/);
   });
 
-  test("TC-PAG-012: Pagination resets to Page 1 after browser refresh", async ({
+  test("TC-PAG-012: Pagination resets to Page 1 after browser refresh @regression", async ({
     page,
     homePage,
   }) => {
@@ -1916,7 +2274,10 @@ test.describe("Home Page Smoke Tests", () => {
     await expect(homePage.previousPageButton.locator("..")).toHaveClass(/disabled/);
   });
 
-  test("TC-PAG-013: URL remains unchanged during pagination", async ({ page, homePage }) => {
+  test("TC-PAG-013: URL remains unchanged during pagination @regression", async ({
+    page,
+    homePage,
+  }) => {
     // Step 1: Open Home Page
     await homePage.openHomePage();
 
@@ -1964,7 +2325,10 @@ test.describe("Home Page Smoke Tests", () => {
     expect(page.url()).toBe(initialURL);
   });
 
-  test("TC-PAG-014: Browser Back and Forward navigation", async ({ page, homePage }) => {
+  test("TC-PAG-014: Browser Back and Forward navigation @regression", async ({
+    page,
+    homePage,
+  }) => {
     // Step 1: Create previous browser history entry
     await page.goto("data:text/html,<h1>Previous Page</h1>");
 
@@ -2008,7 +2372,7 @@ test.describe("Home Page Smoke Tests", () => {
     await expect(homePage.heroHeading).toBeVisible();
   });
 
-  test("TC-PAG-015: Reset Search restores previous pagination state", async ({
+  test("TC-PAG-015: Reset Search restores previous pagination state @regression", async ({
     page,
     homePage,
   }) => {
@@ -2051,7 +2415,7 @@ test.describe("Home Page Smoke Tests", () => {
       .toEqual(page3Products);
   });
 
-  test("TC-PAG-016: Updating search keyword preserves previous pagination state", async ({
+  test("TC-PAG-016: Updating search keyword preserves previous pagination state @regression", async ({
     page,
     homePage,
   }) => {
@@ -2099,7 +2463,7 @@ test.describe("Home Page Smoke Tests", () => {
       .toEqual(page3Products);
   });
 
-  test("TC-PAG-017: Search with no matching products and restore pagination", async ({
+  test("TC-PAG-017: Search with no matching products and restore pagination @regression", async ({
     page,
     homePage,
   }) => {
@@ -2144,7 +2508,10 @@ test.describe("Home Page Smoke Tests", () => {
       .toEqual(page3Products);
   });
 
-  test("TC-PAG-018: Search trims leading and trailing spaces", async ({ page, homePage }) => {
+  test("TC-PAG-018: Search trims leading and trailing spaces @regression", async ({
+    page,
+    homePage,
+  }) => {
     // Step 1: Open Home Page
     await homePage.openHomePage();
 
@@ -2186,7 +2553,7 @@ test.describe("Home Page Smoke Tests", () => {
       .toEqual(page3Products);
   });
 
-  test("TC-PAG-019: Search is case-insensitive", async ({ page, homePage }) => {
+  test("TC-PAG-019: Search is case-insensitive @regression", async ({ page, homePage }) => {
     // Step 1: Open Home Page
     await homePage.openHomePage();
 
@@ -2237,7 +2604,7 @@ test.describe("Home Page Smoke Tests", () => {
       .toEqual(page3Products);
   });
 
-  test("TC-PAG-020: Search with special characters", async ({ page, homePage }) => {
+  test("TC-PAG-020: Search with special characters @regression", async ({ page, homePage }) => {
     // Step 1: Open Home Page
     await homePage.openHomePage();
 
@@ -2281,7 +2648,7 @@ test.describe("Home Page Smoke Tests", () => {
       .toEqual(page3Products);
   });
 
-  test("TC-PAG-021: Search with numeric values", async ({ page, homePage }) => {
+  test("TC-PAG-021: Search with numeric values @regression", async ({ page, homePage }) => {
     await homePage.openHomePage();
 
     await homePage.getPageButton(3).click();
@@ -2313,7 +2680,7 @@ test.describe("Home Page Smoke Tests", () => {
       .toEqual(page3Products);
   });
 
-  test("TC-PAG-022: Search with empty input", async ({ page, homePage }) => {
+  test("TC-PAG-022: Search with empty input @regression", async ({ page, homePage }) => {
     await homePage.openHomePage();
 
     await homePage.getPageButton(3).click();
@@ -2346,7 +2713,7 @@ test.describe("Home Page Smoke Tests", () => {
       .toEqual(page3Products);
   });
 
-  test("TC-PAG-023: Search using partial product name", async ({ page, homePage }) => {
+  test("TC-PAG-023: Search using partial product name @regression", async ({ page, homePage }) => {
     await homePage.openHomePage();
 
     await homePage.getPageButton(3).click();
@@ -2378,7 +2745,7 @@ test.describe("Home Page Smoke Tests", () => {
       .toEqual(page3Products);
   });
 
-  test("TC-PAG-024: Clear search using keyboard input", async ({ page, homePage }) => {
+  test("TC-PAG-024: Clear search using keyboard input @regression", async ({ page, homePage }) => {
     await homePage.openHomePage();
 
     await homePage.getPageButton(3).click();
@@ -2419,7 +2786,10 @@ test.describe("Home Page Smoke Tests", () => {
       .toEqual(page3Products);
   });
 
-  test("TC-CAT-001: Filter products by a single category", async ({ page, homePage }) => {
+  test("TC-CAT-001: Filter products by a single category @regression", async ({
+    page,
+    homePage,
+  }) => {
     await homePage.openHomePage();
 
     await homePage.handToolsCategory.check();
@@ -2436,7 +2806,7 @@ test.describe("Home Page Smoke Tests", () => {
     expect(productNames.length).toBeGreaterThan(0);
   });
 
-  test("TC-CAT-002: Filter products by Power Tools", async ({ page, homePage }) => {
+  test("TC-CAT-002: Filter products by Power Tools @regression", async ({ page, homePage }) => {
     await homePage.openHomePage();
 
     await homePage.powerToolsCategory.check();
@@ -2452,7 +2822,7 @@ test.describe("Home Page Smoke Tests", () => {
     expect(productNames.length).toBeGreaterThan(0);
   });
 
-  test("TC-CAT-003: Switch between categories", async ({ page, homePage }) => {
+  test("TC-CAT-003: Switch between categories @regression", async ({ page, homePage }) => {
     await homePage.openHomePage();
 
     // Select Hand Tools
@@ -2475,7 +2845,10 @@ test.describe("Home Page Smoke Tests", () => {
 
     await expect(homePage.nextPageButton).toBeHidden();
   });
-  test("TC-CAT-004: Select multiple categories simultaneously", async ({ page, homePage }) => {
+  test("TC-CAT-004: Select multiple categories simultaneously @regression", async ({
+    page,
+    homePage,
+  }) => {
     await homePage.openHomePage();
 
     await homePage.handToolsCategory.check();
@@ -2489,7 +2862,7 @@ test.describe("Home Page Smoke Tests", () => {
     await expect(homePage.nextPageButton).toBeVisible();
   });
 
-  test("TC-CAT-005: Remove one category while multiple categories are selected", async ({
+  test("TC-CAT-005: Remove one category while multiple categories are selected @regression", async ({
     page,
     homePage,
   }) => {
@@ -2513,7 +2886,7 @@ test.describe("Home Page Smoke Tests", () => {
     await expect(homePage.nextPageButton).toBeHidden();
   });
 
-  test("TC-CAT-006: Clear all category filters", async ({ page, homePage }) => {
+  test("TC-CAT-006: Clear all category filters @regression", async ({ page, homePage }) => {
     await homePage.openHomePage();
 
     // Wait for initial products to load
@@ -2538,7 +2911,7 @@ test.describe("Home Page Smoke Tests", () => {
     );
   });
 
-  test("TC-CAT-007: Category filter resets pagination", async ({ page, homePage }) => {
+  test("TC-CAT-007: Category filter resets pagination @regression", async ({ page, homePage }) => {
     await homePage.openHomePage();
 
     await homePage.handToolsCategory.check();
@@ -2566,7 +2939,10 @@ test.describe("Home Page Smoke Tests", () => {
     await expect(homePage.productNames.first()).toBeVisible();
   });
 
-  test("TC-CAT-008: Category filter resets after page refresh", async ({ page, homePage }) => {
+  test("TC-CAT-008: Category filter resets after page refresh @regression", async ({
+    page,
+    homePage,
+  }) => {
     await homePage.openHomePage();
 
     await homePage.handToolsCategory.check();
@@ -2582,7 +2958,10 @@ test.describe("Home Page Smoke Tests", () => {
     await expect(homePage.nextPageButton).toBeVisible();
   });
 
-  test("TC-BRAND-001: Filter products by a single brand", async ({ page, homePage }) => {
+  test("TC-BRAND-001: Filter products by a single brand @regression", async ({
+    page,
+    homePage,
+  }) => {
     await homePage.openHomePage();
 
     await homePage.forgeFlexBrand.check();
@@ -2598,7 +2977,10 @@ test.describe("Home Page Smoke Tests", () => {
     expect(productCount).toBeGreaterThan(0);
   });
 
-  test("TC-BRAND-002: Filter products by MightyCraft Hardware", async ({ page, homePage }) => {
+  test("TC-BRAND-002: Filter products by MightyCraft Hardware @regression", async ({
+    page,
+    homePage,
+  }) => {
     await homePage.openHomePage();
 
     await homePage.mightyCraftBrand.check();
@@ -2612,7 +2994,7 @@ test.describe("Home Page Smoke Tests", () => {
     await expect(homePage.nextPageButton).toBeHidden();
   });
 
-  test("TC-BRAND-003: Filter products by both brands simultaneously", async ({
+  test("TC-BRAND-003: Filter products by both brands simultaneously @regression", async ({
     page,
     homePage,
   }) => {
@@ -2629,7 +3011,7 @@ test.describe("Home Page Smoke Tests", () => {
     await expect(homePage.nextPageButton).toBeVisible();
   });
 
-  test("TC-BRAND-004: Remove one brand while both brands are selected", async ({
+  test("TC-BRAND-004: Remove one brand while both brands are selected @regression", async ({
     page,
     homePage,
   }) => {
@@ -2652,7 +3034,7 @@ test.describe("Home Page Smoke Tests", () => {
     await expect(homePage.nextPageButton).toBeHidden();
   });
 
-  test("TC-BRAND-005: Clear all selected brand filters", async ({ page, homePage }) => {
+  test("TC-BRAND-005: Clear all selected brand filters @regression", async ({ page, homePage }) => {
     await homePage.openHomePage();
 
     await homePage.forgeFlexBrand.check();
@@ -2671,7 +3053,10 @@ test.describe("Home Page Smoke Tests", () => {
     await expect(homePage.productNames.first()).toBeVisible();
   });
 
-  test("TC-BRAND-006: Brand filter resets pagination to Page 1", async ({ page, homePage }) => {
+  test("TC-BRAND-006: Brand filter resets pagination to Page 1 @regression", async ({
+    page,
+    homePage,
+  }) => {
     await homePage.openHomePage();
 
     // Navigate to Page 2
@@ -2690,7 +3075,7 @@ test.describe("Home Page Smoke Tests", () => {
     await expect(homePage.productNames.first()).toBeVisible();
   });
 
-  test("TC-SUS-001: Filter eco-friendly products", async ({ page, homePage }) => {
+  test("TC-SUS-001: Filter eco-friendly products @regression", async ({ page, homePage }) => {
     await homePage.openHomePage();
 
     await homePage.ecoFriendlyFilter.check();
@@ -2703,7 +3088,7 @@ test.describe("Home Page Smoke Tests", () => {
     expect(productCount).toBeGreaterThan(0);
   });
 
-  test("TC-SUS-002: Clear eco-friendly filter", async ({ page, homePage }) => {
+  test("TC-SUS-002: Clear eco-friendly filter @regression", async ({ page, homePage }) => {
     await homePage.openHomePage();
 
     await homePage.ecoFriendlyFilter.check();
@@ -2716,7 +3101,7 @@ test.describe("Home Page Smoke Tests", () => {
     await expect(homePage.nextPageButton).toBeVisible();
   });
 
-  test("TC-SUS-003: Apply eco-friendly filter with Hand Tools category", async ({
+  test("TC-SUS-003: Apply eco-friendly filter with Hand Tools category @regression", async ({
     page,
     homePage,
   }) => {
@@ -2734,7 +3119,7 @@ test.describe("Home Page Smoke Tests", () => {
     expect(productCount).toBeGreaterThan(0);
   });
 
-  test("TC-SUS-004: Remove category while eco-friendly filter is active", async ({
+  test("TC-SUS-004: Remove category while eco-friendly filter is active @regression", async ({
     page,
     homePage,
   }) => {
@@ -2755,7 +3140,10 @@ test.describe("Home Page Smoke Tests", () => {
     await expect(homePage.nextPageButton).toBeVisible();
   });
 
-  test("TC-SUS-005: Eco-friendly filter resets after page refresh", async ({ page, homePage }) => {
+  test("TC-SUS-005: Eco-friendly filter resets after page refresh @regression", async ({
+    page,
+    homePage,
+  }) => {
     await homePage.openHomePage();
 
     await homePage.ecoFriendlyFilter.check();
@@ -2768,7 +3156,7 @@ test.describe("Home Page Smoke Tests", () => {
     await expect(homePage.nextPageButton).toBeVisible();
   });
 
-  test("TC-PROD-001: Verify product cards display", async ({ page, homePage }) => {
+  test("TC-PROD-001: Verify product cards display @regression", async ({ page, homePage }) => {
     await homePage.openHomePage();
 
     await expect(homePage.productCards.first()).toBeVisible();
@@ -2782,7 +3170,7 @@ test.describe("Home Page Smoke Tests", () => {
     expect(productCardCount).toBeGreaterThan(0);
   });
 
-  test("TC-PROD-002: Navigate to product details page", async ({
+  test("TC-PROD-002: Navigate to product details page @regression", async ({
     page,
     homePage,
     productDetailPage,
@@ -2805,7 +3193,7 @@ test.describe("Home Page Smoke Tests", () => {
     await expect(productDetailPage.productDescription).toBeVisible();
   });
 
-  test("TC-PROD-003: Verify product details information", async ({
+  test("TC-PROD-003: Verify product details information @regression", async ({
     page,
     homePage,
     productDetailPage,
@@ -2824,7 +3212,10 @@ test.describe("Home Page Smoke Tests", () => {
     await expect(productDetailPage.productSpecifications).toBeVisible();
   });
 
-  test("TC-PROD-004: Verify default product quantity", async ({ homePage, productDetailPage }) => {
+  test("TC-PROD-004: Verify default product quantity @regression", async ({
+    homePage,
+    productDetailPage,
+  }) => {
     await homePage.openHomePage();
 
     await homePage.productCards.first().click();
@@ -2832,7 +3223,10 @@ test.describe("Home Page Smoke Tests", () => {
     await expect(productDetailPage.quantityInput).toHaveValue("1");
   });
 
-  test("TC-PROD-005: Increase product quantity", async ({ homePage, productDetailPage }) => {
+  test("TC-PROD-005: Increase product quantity @regression", async ({
+    homePage,
+    productDetailPage,
+  }) => {
     await homePage.openHomePage();
 
     await homePage.productCards.first().click();
@@ -2842,7 +3236,10 @@ test.describe("Home Page Smoke Tests", () => {
     await expect(productDetailPage.quantityInput).toHaveValue("2");
   });
 
-  test("TC-PROD-006: Decrease product quantity", async ({ homePage, productDetailPage }) => {
+  test("TC-PROD-006: Decrease product quantity @regression", async ({
+    homePage,
+    productDetailPage,
+  }) => {
     await homePage.openHomePage();
 
     await homePage.productCards.first().click();
@@ -2855,7 +3252,7 @@ test.describe("Home Page Smoke Tests", () => {
     await expect(productDetailPage.quantityInput).toHaveValue("1");
   });
 
-  test("TC-PROD-007: Quantity cannot go below minimum value", async ({
+  test("TC-PROD-007: Quantity cannot go below minimum value @regression", async ({
     homePage,
     productDetailPage,
   }) => {
@@ -2868,7 +3265,7 @@ test.describe("Home Page Smoke Tests", () => {
     await expect(productDetailPage.quantityInput).toHaveValue("1");
   });
 
-  test("TC-PROD-008: Quantity cannot exceed maximum value", async ({
+  test("TC-PROD-008: Quantity cannot exceed maximum value @regression", async ({
     homePage,
     productDetailPage,
   }) => {
@@ -2883,7 +3280,7 @@ test.describe("Home Page Smoke Tests", () => {
     await expect(productDetailPage.quantityInput).toHaveValue("99");
   });
 
-  test("TC-PROD-009: Verify quantity input accepts valid values", async ({
+  test("TC-PROD-009: Verify quantity input accepts valid values @regression", async ({
     homePage,
     productDetailPage,
   }) => {
@@ -2896,7 +3293,10 @@ test.describe("Home Page Smoke Tests", () => {
     await expect(productDetailPage.quantityInput).toHaveValue("5");
   });
 
-  test("TC-PROD-010: Add product to cart successfully", async ({ homePage, productDetailPage }) => {
+  test("TC-PROD-010: Add product to cart successfully @smoke", async ({
+    homePage,
+    productDetailPage,
+  }) => {
     await homePage.openHomePage();
 
     await homePage.productCards.first().click();
@@ -2908,7 +3308,10 @@ test.describe("Home Page Smoke Tests", () => {
     );
   });
 
-  test("TC-PROD-011: Add multiple quantities to cart", async ({ homePage, productDetailPage }) => {
+  test("TC-PROD-011: Add multiple quantities to cart @regression", async ({
+    homePage,
+    productDetailPage,
+  }) => {
     await homePage.openHomePage();
 
     await homePage.productCards.first().click();
@@ -2922,7 +3325,7 @@ test.describe("Home Page Smoke Tests", () => {
     );
   });
 
-  test("TC-PROD-012: Verify product quantity in cart", async ({
+  test("TC-PROD-012: Verify product quantity in cart @smoke", async ({
     page,
     homePage,
     productDetailPage,
@@ -2943,7 +3346,7 @@ test.describe("Home Page Smoke Tests", () => {
     await expect(cartPage.productQuantity).toHaveValue("3");
   });
 
-  test("TC-PROD-013: Verify line price and cart total update when quantity changes", async ({
+  test("TC-PROD-013: Verify line price and cart total update when quantity changes @regression", async ({
     page,
     homePage,
     productDetailPage,
@@ -2987,7 +3390,7 @@ test.describe("Home Page Smoke Tests", () => {
     await expect(cartPage.cartTotal).toHaveText(expectedPriceText);
   });
 
-  test("TC-PROD-014: Verify cart prices update when quantity changes", async ({
+  test("TC-PROD-014: Verify cart prices update when quantity changes @regression", async ({
     page,
     homePage,
     productDetailPage,
@@ -3036,7 +3439,7 @@ test.describe("Home Page Smoke Tests", () => {
     await expect(cartPage.cartTotal).toHaveText(expectedPriceText);
   });
 
-  test("TC-PROD-015: Cart quantity cannot go below minimum value", async ({
+  test("TC-PROD-015: Cart quantity cannot go below minimum value @regression", async ({
     page,
     homePage,
     productDetailPage,
@@ -3057,7 +3460,7 @@ test.describe("Home Page Smoke Tests", () => {
     await expect(cartPage.productQuantity).toHaveValue("1");
   });
 
-  test("TC-PROD-016: Cart quantity cannot exceed maximum value", async ({
+  test("TC-PROD-016: Cart quantity cannot exceed maximum value @regression", async ({
     page,
     homePage,
     productDetailPage,
@@ -3078,7 +3481,7 @@ test.describe("Home Page Smoke Tests", () => {
     await expect(cartPage.productQuantity).toHaveValue("99");
   });
 
-  test("TC-PROD-017: Remove product from cart successfully", async ({
+  test("TC-PROD-017: Remove product from cart successfully @regression", async ({
     page,
     homePage,
     productDetailPage,
@@ -3101,7 +3504,7 @@ test.describe("Home Page Smoke Tests", () => {
     await expect(cartPage.emptyCartMessage).toBeVisible();
   });
 
-  test("TC-PROD-018: Re-add removed product to cart", async ({
+  test("TC-PROD-018: Re-add removed product to cart @regression", async ({
     page,
     homePage,
     productDetailPage,
@@ -3132,7 +3535,7 @@ test.describe("Home Page Smoke Tests", () => {
     await expect(cartPage.productTitle).toHaveText(productName!.trim());
   });
 
-  test("TC-PROD-019: Verify cart persists after page refresh", async ({
+  test("TC-PROD-019: Verify cart persists after page refresh @regression", async ({
     page,
     homePage,
     productDetailPage,
@@ -3156,7 +3559,7 @@ test.describe("Home Page Smoke Tests", () => {
     await expect(cartPage.productQuantity).toHaveValue("3");
   });
 
-  test("TC-PROD-020: Verify cart persists after navigating between pages", async ({
+  test("TC-PROD-020: Verify cart persists after navigating between pages @regression", async ({
     page,
     homePage,
     productDetailPage,
@@ -3182,7 +3585,7 @@ test.describe("Home Page Smoke Tests", () => {
     await expect(cartPage.productQuantity).toHaveValue("3");
   });
 
-  test("TC-PROD-021: Verify cart remains accessible after removing one product", async ({
+  test("TC-PROD-021: Verify cart remains accessible after removing one product @regression", async ({
     page,
     homePage,
     productDetailPage,
@@ -3252,125 +3655,118 @@ test.describe("Home Page Smoke Tests", () => {
     await expect(cartPage.productTitle).toHaveText(addedProducts[1]);
   });
 
-  
-test("TC-PROD-022: Verify cart total updates after removing a product", async ({
-  page,
-  homePage,
-  productDetailPage,
-  cartPage,
-}) => {
-  // Step 1: Open Home Page
-  await homePage.openHomePage();
+  test("TC-PROD-022: Verify cart total updates after removing a product @regression", async ({
+    page,
+    homePage,
+    productDetailPage,
+    cartPage,
+  }) => {
+    // Step 1: Open Home Page
+    await homePage.openHomePage();
 
-  await expect(homePage.productCards.first()).toBeVisible();
+    await expect(homePage.productCards.first()).toBeVisible();
 
-  // Step 2: Collect product URLs
-  const productUrls = await homePage.productCards.evaluateAll((cards) =>
-    cards.map((card) => (card as HTMLAnchorElement).href),
-  );
-
-  const addedProducts: {
-    name: string;
-    price: number;
-    quantity: number;
-  }[] = [];
-
-  // Generic function to calculate expected cart total
-  const calculateExpectedTotal = (
-    products: { price: number; quantity: number }[],
-  ) => {
-    const total = products.reduce(
-      (sum, product) => sum + product.price * product.quantity,
-      0,
+    // Step 2: Collect product URLs
+    const productUrls = await homePage.productCards.evaluateAll((cards) =>
+      cards.map((card) => (card as HTMLAnchorElement).href),
     );
 
-    return Number(total.toFixed(2));
-  };
+    const addedProducts: {
+      name: string;
+      price: number;
+      quantity: number;
+    }[] = [];
 
-  // Step 3: Find and add two available products
-  for (const productUrl of productUrls) {
-    if (addedProducts.length === 2) break;
+    // Generic function to calculate expected cart total
+    const calculateExpectedTotal = (products: { price: number; quantity: number }[]) => {
+      const total = products.reduce((sum, product) => sum + product.price * product.quantity, 0);
 
-    await page.goto(productUrl);
+      return Number(total.toFixed(2));
+    };
 
-    await expect(productDetailPage.productName).toBeVisible();
+    // Step 3: Find and add two available products
+    for (const productUrl of productUrls) {
+      if (addedProducts.length === 2) break;
 
-    // Skip out-of-stock products
-    if (await productDetailPage.outOfStockMessage.isVisible()) {
-      continue;
+      await page.goto(productUrl);
+
+      await expect(productDetailPage.productName).toBeVisible();
+
+      // Skip out-of-stock products
+      if (await productDetailPage.outOfStockMessage.isVisible()) {
+        continue;
+      }
+
+      const name = (await productDetailPage.productName.textContent())?.trim();
+      const priceText = await productDetailPage.productPrice.textContent();
+      const price = Number(priceText?.replace(/[^0-9.]/g, ""));
+
+      // Skip invalid or duplicate products
+      if (
+        !name ||
+        !Number.isFinite(price) ||
+        price <= 0 ||
+        addedProducts.some((p) => p.name === name)
+      ) {
+        continue;
+      }
+
+      // Add product to cart
+      await expect(productDetailPage.addToCartButton).toBeEnabled();
+      await productDetailPage.addToCartButton.click();
+
+      // Verify cart quantity
+      await expect(homePage.cartQuantity).toHaveText(String(addedProducts.length + 1));
+
+      addedProducts.push({
+        name,
+        price,
+        quantity: 1,
+      });
     }
 
-    const name = (await productDetailPage.productName.textContent())?.trim();
-    const priceText = await productDetailPage.productPrice.textContent();
-    const price = Number(priceText?.replace(/[^0-9.]/g, ""));
+    // Step 4: Ensure two products were added
+    expect(addedProducts).toHaveLength(2);
 
-    // Skip invalid or duplicate products
-    if (!name || !Number.isFinite(price) || price <= 0 ||
-        addedProducts.some((p) => p.name === name)) {
-      continue;
-    }
+    // Calculate expected initial total dynamically
+    const expectedTotal = calculateExpectedTotal(addedProducts);
 
-    // Add product to cart
-    await expect(productDetailPage.addToCartButton).toBeEnabled();
-    await productDetailPage.addToCartButton.click();
+    // Step 5: Open Cart
+    await page.locator('[data-test="nav-cart"]').click();
 
-    // Verify cart quantity
-    await expect(homePage.cartQuantity).toHaveText(
-      String(addedProducts.length + 1),
-    );
+    await expect(cartPage.productTitle).toHaveCount(2);
 
-    addedProducts.push({
-      name,
-      price,
-      quantity: 1,
-    });
-  }
+    // Verify initial cart total
+    await expect
+      .poll(async () => {
+        const totalText = await cartPage.cartTotal.textContent();
+        return Number(totalText?.replace(/[^0-9.]/g, ""));
+      })
+      .toBe(expectedTotal);
 
-  // Step 4: Ensure two products were added
-  expect(addedProducts).toHaveLength(2);
+    // Step 6: Remove first product
+    await cartPage.removeProductButton.first().click();
 
-  // Calculate expected initial total dynamically
-  const expectedTotal = calculateExpectedTotal(addedProducts);
+    // Calculate expected remaining total dynamically
+    const expectedRemainingTotal = calculateExpectedTotal(addedProducts.slice(1));
 
-  // Step 5: Open Cart
-  await page.locator('[data-test="nav-cart"]').click();
+    // Step 7: Verify one product remains
+    await expect(cartPage.productTitle).toHaveCount(1);
 
-  await expect(cartPage.productTitle).toHaveCount(2);
+    // Verify updated cart total
+    await expect
+      .poll(async () => {
+        const totalText = await cartPage.cartTotal.textContent();
+        return Number(totalText?.replace(/[^0-9.]/g, ""));
+      })
+      .toBe(expectedRemainingTotal);
 
-  // Verify initial cart total
-  await expect
-    .poll(async () => {
-      const totalText = await cartPage.cartTotal.textContent();
-      return Number(totalText?.replace(/[^0-9.]/g, ""));
-    })
-    .toBe(expectedTotal);
+    // Step 8: Verify remaining product
+    await expect(cartPage.productTitle).toHaveText([addedProducts[1].name]);
+    await expect(homePage.cartQuantity).toHaveText("1");
+  });
 
-  // Step 6: Remove first product
-  await cartPage.removeProductButton.first().click();
-
-  // Calculate expected remaining total dynamically
-  const expectedRemainingTotal = calculateExpectedTotal(
-    addedProducts.slice(1),
-  );
-
-  // Step 7: Verify one product remains
-  await expect(cartPage.productTitle).toHaveCount(1);
-
-  // Verify updated cart total
-  await expect
-    .poll(async () => {
-      const totalText = await cartPage.cartTotal.textContent();
-      return Number(totalText?.replace(/[^0-9.]/g, ""));
-    })
-    .toBe(expectedRemainingTotal);
-
-  // Step 8: Verify remaining product
-  await expect(cartPage.productTitle).toHaveText([addedProducts[1].name]);
-  await expect(homePage.cartQuantity).toHaveText("1");
-});
-
-
-  test("TC-PROD-023: Verify cart total updates when product quantity is increased", async ({
+  test("TC-PROD-023: Verify cart total updates when product quantity is increased @regression", async ({
     page,
     homePage,
     productDetailPage,
@@ -3433,9 +3829,7 @@ test("TC-PROD-022: Verify cart total updates after removing a product", async ({
 
     // Step 7: Calculate expected total
     // Step 7: Calculate expected total dynamically
-const expectedTotal = Number(
-  (addedProduct!.price * 2).toFixed(2),
-);
+    const expectedTotal = Number((addedProduct!.price * 2).toFixed(2));
 
     // Step 8: Verify updated cart total
     await expect
@@ -3452,7 +3846,7 @@ const expectedTotal = Number(
     await expect(homePage.cartQuantity).toHaveText("2");
   });
 
-  test("TC-PROD-024: Verify cart total updates when product quantity is decreased", async ({
+  test("TC-PROD-024: Verify cart total updates when product quantity is decreased @regression", async ({
     page,
     homePage,
     productDetailPage,
@@ -3534,7 +3928,7 @@ const expectedTotal = Number(
     await expect(cartPage.productTitle).toHaveText(addedProduct!.name);
   });
 
-  test("TC-PROD-025: Verify cart total updates when product quantity is changed multiple times", async ({
+  test("TC-PROD-025: Verify cart total updates when product quantity is changed multiple times @regression", async ({
     page,
     homePage,
     productDetailPage,
@@ -3612,7 +4006,7 @@ const expectedTotal = Number(
     await expect(cartPage.productTitle).toHaveText(addedProduct!.name);
   });
 
-  test("TC-PROD-026: Verify cart quantity cannot exceed maximum allowed value", async ({
+  test("TC-PROD-026: Verify cart quantity cannot exceed maximum allowed value @regression", async ({
     page,
     homePage,
     productDetailPage,
@@ -3675,7 +4069,7 @@ const expectedTotal = Number(
     await expect(homePage.cartQuantity).toHaveText("99");
   });
 
-  test("TC-PROD-027: Verify cart quantity cannot be less than minimum allowed value", async ({
+  test("TC-PROD-027: Verify cart quantity cannot be less than minimum allowed value @regression", async ({
     page,
     homePage,
     productDetailPage,
@@ -3733,7 +4127,7 @@ const expectedTotal = Number(
     await expect(cartPage.productTitle).toHaveCount(1);
   });
 
-  test("TC-PROD-028: Verify cart updates correctly when all products are removed one by one", async ({
+  test("TC-PROD-028: Verify cart updates correctly when all products are removed one by one @regression", async ({
     page,
     homePage,
     productDetailPage,
@@ -3803,7 +4197,7 @@ const expectedTotal = Number(
     await expect(homePage.cartQuantity).toBeHidden();
   });
 
-  test("TC-PROD-029: Verify cart contents persist after navigating away and returning to the cart", async ({
+  test("TC-PROD-029: Verify cart contents persist after navigating away and returning to the cart @regression", async ({
     page,
     homePage,
     productDetailPage,
@@ -3877,7 +4271,7 @@ const expectedTotal = Number(
     await expect(homePage.cartQuantity).toHaveText("2");
   });
 
-  test("TC-PROD-030: Verify cart contents persist after browser page reload", async ({
+  test("TC-PROD-030: Verify cart contents persist after browser page reload @regression", async ({
     page,
     homePage,
     productDetailPage,
@@ -3930,10 +4324,8 @@ const expectedTotal = Number(
 
     // Capture cart quantities and total before reload
     const quantitiesBefore = await Promise.all(
-  (await cartPage.productQuantityInput.all()).map((input) =>
-    input.inputValue(),
-  ),
-);
+      (await cartPage.productQuantityInput.all()).map((input) => input.inputValue()),
+    );
     const totalBefore = await cartPage.cartTotal.textContent();
 
     // Step 5: Reload Cart Page
@@ -3945,14 +4337,10 @@ const expectedTotal = Number(
 
     // Verify quantities remain unchanged
     await expect
-  .poll(async () =>
-    Promise.all(
-      (await cartPage.productQuantityInput.all()).map((input) =>
-        input.inputValue(),
-      ),
-    ),
-  )
-  .toEqual(quantitiesBefore);
+      .poll(async () =>
+        Promise.all((await cartPage.productQuantityInput.all()).map((input) => input.inputValue())),
+      )
+      .toEqual(quantitiesBefore);
 
     // Verify cart total remains unchanged
     await expect(cartPage.cartTotal).toHaveText(totalBefore!.trim());
@@ -3961,7 +4349,7 @@ const expectedTotal = Number(
     await expect(homePage.cartQuantity).toHaveText("2");
   });
 
-  test("TC-PROD-031: Verify guest cart resets in a fresh browser context", async ({
+  test("TC-PROD-031: Verify guest cart resets in a fresh browser context @regression", async ({
     page,
     browser,
     homePage,
@@ -4019,7 +4407,7 @@ const expectedTotal = Number(
     }
   });
 
-  test("TC-PROD-032: Verify cart remains empty after refreshing checkout page", async ({
+  test("TC-PROD-032: Verify cart remains empty after refreshing checkout page @regression", async ({
     browser,
   }) => {
     // Step 1: Create a fresh browser context
@@ -4057,7 +4445,7 @@ const expectedTotal = Number(
     }
   });
 
-  test("TC-PROD-033: Verify guest cart remains empty after navigating away and returning", async ({
+  test("TC-PROD-033: Verify guest cart remains empty after navigating away and returning @regression", async ({
     browser,
   }) => {
     // Step 1: Create a fresh browser context
@@ -4098,7 +4486,7 @@ const expectedTotal = Number(
     }
   });
 
-  test("TC-PROD-034: Verify guest cart remains empty after browser back and forward navigation", async ({
+  test("TC-PROD-034: Verify guest cart remains empty after browser back and forward navigation @regression", async ({
     browser,
   }) => {
     // Step 1: Create a fresh browser context
@@ -4150,7 +4538,7 @@ const expectedTotal = Number(
     }
   });
 
-  test("TC-PROD-035: Verify guest cart remains empty after opening checkout in a new tab", async ({
+  test("TC-PROD-035: Verify guest cart remains empty after opening checkout in a new tab @regression", async ({
     browser,
   }) => {
     // Step 1: Create a fresh browser context
@@ -4200,7 +4588,7 @@ const expectedTotal = Number(
     }
   });
 
-  test("TC-PROD-036: Verify guest cart remains empty after browser context reload", async ({
+  test("TC-PROD-036: Verify guest cart remains empty after browser context reload @regression", async ({
     browser,
   }) => {
     // Step 1: Create a fresh browser context
@@ -4238,7 +4626,7 @@ const expectedTotal = Number(
     }
   });
 
-  test("TC-PROD-037: Verify guest cart remains empty in separate browser contexts", async ({
+  test("TC-PROD-037: Verify guest cart remains empty in separate browser contexts @regression", async ({
     browser,
   }) => {
     // Step 1: Create two independent browser contexts
@@ -4279,7 +4667,7 @@ const expectedTotal = Number(
     }
   });
 
-  test("TC-PROD-038: Verify cart data is isolated between browser contexts", async ({
+  test("TC-PROD-038: Verify cart data is isolated between browser contexts @regression", async ({
     browser,
   }) => {
     const contextOne = await browser.newContext();
@@ -4341,7 +4729,7 @@ const expectedTotal = Number(
     }
   });
 
-  test("TC-PROD-039: Verify cart isolation when multiple products are added in one browser context", async ({
+  test("TC-PROD-039: Verify cart isolation when multiple products are added in one browser context @regression", async ({
     browser,
   }) => {
     const contextOne = await browser.newContext();
@@ -4423,7 +4811,7 @@ const expectedTotal = Number(
     }
   });
 
-  test("TC-PROD-040: Verify cart data isolation after refreshing both browser contexts", async ({
+  test("TC-PROD-040: Verify cart data isolation after refreshing both browser contexts @regression", async ({
     browser,
   }) => {
     const contextOne = await browser.newContext();
@@ -4486,7 +4874,7 @@ const expectedTotal = Number(
     }
   });
 
-  test("TC-PROD-041: Verify cart data isolation after navigating between pages", async ({
+  test("TC-PROD-041: Verify cart data isolation after navigating between pages @regression", async ({
     browser,
   }) => {
     const contextOne = await browser.newContext();
@@ -4558,7 +4946,7 @@ const expectedTotal = Number(
     }
   });
 
-  test("TC-PROD-042: Verify cart data isolation after browser back and forward navigation", async ({
+  test("TC-PROD-042: Verify cart data isolation after browser back and forward navigation @regression", async ({
     browser,
   }) => {
     const contextOne = await browser.newContext();
@@ -4651,7 +5039,7 @@ const expectedTotal = Number(
     }
   });
 
-  test("TC-PROD-043: Verify new browser context has empty cart while another context has an active cart", async ({
+  test("TC-PROD-043: Verify new browser context has empty cart while another context has an active cart @regression", async ({
     browser,
   }) => {
     const contextOne = await browser.newContext();
@@ -4733,7 +5121,7 @@ const expectedTotal = Number(
     }
   });
 
-  test("TC-PROD-044: Verify cart isolation when a new context is created after adding a product", async ({
+  test("TC-PROD-044: Verify cart isolation when a new context is created after adding a product @regression", async ({
     browser,
   }) => {
     const baseUrl = "https://practicesoftwaretesting.com";
@@ -4817,7 +5205,7 @@ const expectedTotal = Number(
     }
   });
 
-  test("TC-PROD-045: Verify two contexts maintain independent carts with different products", async ({
+  test("TC-PROD-045: Verify two contexts maintain independent carts with different products @regression", async ({
     browser,
   }) => {
     const baseUrl = "https://practicesoftwaretesting.com";
@@ -4964,7 +5352,7 @@ const expectedTotal = Number(
     }
   });
 
-  test("TC-PROD-046: Verify removing a product in one context does not affect another context cart", async ({
+  test("TC-PROD-046: Verify removing a product in one context does not affect another context cart @regression", async ({
     browser,
   }) => {
     const baseUrl = "https://practicesoftwaretesting.com";
@@ -5080,7 +5468,7 @@ const expectedTotal = Number(
     }
   });
 
-  test("TC-PROD-047: Verify clearing one context cart does not affect another context cart", async ({
+  test("TC-PROD-047: Verify clearing one context cart does not affect another context cart @regression", async ({
     browser,
   }) => {
     const baseUrl = "https://practicesoftwaretesting.com";
@@ -5224,7 +5612,7 @@ const expectedTotal = Number(
     }
   });
 
-  test("TC-PROD-048: Verify cart isolation when one context is cleared and another context is refreshed", async ({
+  test("TC-PROD-048: Verify cart isolation when one context is cleared and another context is refreshed @regression", async ({
     browser,
   }) => {
     const baseUrl = "https://practicesoftwaretesting.com";
@@ -5380,7 +5768,7 @@ const expectedTotal = Number(
     }
   });
 
-  test("TC-PROD-049: Verify cart quantities remain independent across browser contexts", async ({
+  test("TC-PROD-049: Verify cart quantities remain independent across browser contexts @regression", async ({
     browser,
   }) => {
     const baseUrl = "https://practicesoftwaretesting.com";
@@ -5553,7 +5941,7 @@ const expectedTotal = Number(
     }
   });
 
-  test("TC-PROD-050: Verify adding and removing products in one context does not affect another context cart", async ({
+  test("TC-PROD-050: Verify adding and removing products in one context does not affect another context cart @regression", async ({
     browser,
   }) => {
     const baseUrl = "https://practicesoftwaretesting.com";
@@ -5741,7 +6129,7 @@ const expectedTotal = Number(
     }
   });
 
-  test("TC-PROD-051: Guest user cannot add product to favorites", async ({
+  test("TC-PROD-051: Guest user cannot add product to favorites @regression", async ({
     page,
     homePage,
     productDetailPage,
@@ -5764,7 +6152,7 @@ const expectedTotal = Number(
     );
   });
 
-  test("TC-PROD-052: Signed-in user can add product to favorites", async ({
+  test("TC-PROD-052: Signed-in user can add product to favorites @regression", async ({
     page,
     homePage,
     productDetailPage,
@@ -5788,7 +6176,7 @@ const expectedTotal = Number(
     await expect(page.getByRole("alert")).toContainText("Product added to your favorites list.");
   });
 
-  test("TC-PROD-053: Adding an already favorited product shows warning", async ({
+  test("TC-PROD-053: Adding an already favorited product shows warning @regression", async ({
     page,
     homePage,
     productDetailPage,
@@ -5823,7 +6211,7 @@ const expectedTotal = Number(
     ).toBeVisible();
   });
 
-  test("TC-PROD-054: User can remove a product from favorites and removal persists after refresh", async ({
+  test("TC-PROD-054: User can remove a product from favorites and removal persists after refresh @regression", async ({
     page,
     homePage,
     productDetailPage,
@@ -5867,7 +6255,7 @@ const expectedTotal = Number(
     await expect(favoritesPage.favoriteProducts).toHaveCount(0);
   });
 
-  test("TC-PROD-055: Removing one favorite product does not affect other favorites", async ({
+  test("TC-PROD-055: Removing one favorite product does not affect other favorites @regression", async ({
     page,
     homePage,
     productDetailPage,
@@ -5924,7 +6312,7 @@ const expectedTotal = Number(
     await expect(favoritesPage.productNames).toContainText(secondProductName);
   });
 
-  test("TC-PROD-056: Verify empty favorites message when all favorite products are removed", async ({
+  test("TC-PROD-056: Verify empty favorites message when all favorite products are removed @regression", async ({
     page,
     homePage,
     productDetailPage,
@@ -5956,7 +6344,7 @@ const expectedTotal = Number(
     await expect(favoritesPage.emptyFavoritesMessage).toBeVisible();
   });
 
-  test("TC-PROD-057: Favorites persist correctly after logout and login", async ({
+  test("TC-PROD-057: Favorites persist correctly after logout and login @regression", async ({
     page,
     homePage,
     productDetailPage,
@@ -6020,7 +6408,7 @@ const expectedTotal = Number(
     await expect(favoritesPage.productNames).not.toContainText(firstProductName);
   });
 
-  test("TC-PROD-058: Guest user is redirected to Home page when accessing Favorites", async ({
+  test("TC-PROD-058: Guest user is redirected to Home page when accessing Favorites @regression", async ({
     page,
     favoritesPage,
   }) => {
@@ -6037,7 +6425,7 @@ const expectedTotal = Number(
     await expect(page.getByRole("alert")).toHaveCount(0);
   });
 
-  test("TC-PROD-059: Browser Back and Forward navigation works correctly from Favorites page", async ({
+  test("TC-PROD-059: Browser Back and Forward navigation works correctly from Favorites page @regression", async ({
     page,
     homePage,
     productDetailPage,
@@ -6074,7 +6462,7 @@ const expectedTotal = Number(
     await expect(favoritesPage.pageTitle).toHaveText("Favorites");
   });
 
-  test("TC-PROD-060: Clicking a favorite product image navigates to Product Detail page", async ({
+  test("TC-PROD-060: Clicking a favorite product image navigates to Product Detail page @regression", async ({
     page,
     homePage,
     productDetailPage,
@@ -6110,7 +6498,7 @@ const expectedTotal = Number(
     await expect(page).toHaveURL(productUrl);
   });
 
-  test("TC-PROD-061: Clicking a favorite product name navigates to Product Detail page", async ({
+  test("TC-PROD-061: Clicking a favorite product name navigates to Product Detail page @regression", async ({
     page,
     homePage,
     productDetailPage,

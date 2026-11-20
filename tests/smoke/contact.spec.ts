@@ -1,8 +1,8 @@
-﻿import { test, expect } from "../fixtures/test-fixtures";
+import { test, expect } from "../fixtures/test-fixtures";
 import { validTestData, invalidTestData, boundaryTestData } from "../../test-data/validation-data";
 
 test.describe("Contact Module", () => {
-  test("TC-CON-001: Navigate to Contact page", async ({
+  test("TC-CON-001: Navigate to Contact page @regression", async ({
     contactPage,
     page,
   }) => {
@@ -12,7 +12,7 @@ test.describe("Contact Module", () => {
     await expect(page.getByRole("heading", { name: "Contact" })).toBeVisible();
   });
 
-  test("TC-CON-002: Verify Contact form elements", async ({ contactPage }) => {
+  test("TC-CON-002: Verify Contact form elements @regression", async ({ contactPage }) => {
     await contactPage.openContactPage();
 
     await expect(contactPage.firstNameInput).toBeVisible();
@@ -24,7 +24,7 @@ test.describe("Contact Module", () => {
     await expect(contactPage.submitButton).toBeVisible();
   });
 
-  test("TC-CON-003: Submit form with all fields empty", async ({
+  test("TC-CON-003: Submit form with all fields empty @regression", async ({
     contactPage,
     page,
   }) => {
@@ -39,7 +39,7 @@ test.describe("Contact Module", () => {
     await expect(page.getByText("Message is required")).toBeVisible();
   });
 
-  test("TC-CON-004: Verify First Name required validation", async ({
+  test("TC-CON-004: Verify First Name required validation @regression", async ({
     contactPage,
     page,
   }) => {
@@ -55,7 +55,7 @@ test.describe("Contact Module", () => {
     await expect(page.getByText("First name is required")).toBeVisible();
   });
 
-  test("TC-CON-005: Verify Last Name required validation", async ({
+  test("TC-CON-005: Verify Last Name required validation @regression", async ({
     contactPage,
     page,
   }) => {
@@ -71,7 +71,7 @@ test.describe("Contact Module", () => {
     await expect(page.getByText("Last name is required")).toBeVisible();
   });
 
-  test("TC-CON-006: Verify Email required validation", async ({
+  test("TC-CON-006: Verify Email required validation @regression", async ({
     contactPage,
     page,
   }) => {
@@ -87,7 +87,7 @@ test.describe("Contact Module", () => {
     await expect(page.getByText("Email is required")).toBeVisible();
   });
 
-  test("TC-CON-007: Verify invalid email format validation", async ({
+  test("TC-CON-007: Verify invalid email format validation @regression", async ({
     contactPage,
     page,
   }) => {
@@ -107,7 +107,7 @@ test.describe("Contact Module", () => {
     );
   });
 
-  test("TC-CON-008: Verify Subject dropdown options", async ({
+  test("TC-CON-008: Verify Subject dropdown options @regression", async ({
     contactPage,
   }) => {
     await contactPage.openContactPage();
@@ -138,7 +138,7 @@ test.describe("Contact Module", () => {
     );
   });
 
-  test("TC-CON-009: Verify Message required validation", async ({
+  test("TC-CON-009: Verify Message required validation @regression", async ({
     contactPage,
     page,
   }) => {
@@ -154,7 +154,7 @@ test.describe("Contact Module", () => {
     await expect(page.getByText("Message is required")).toBeVisible();
   });
 
-  test("TC-CON-010: Verify attachment accepts TXT files only", async ({
+  test("TC-CON-010: Verify attachment accepts TXT files only @regression", async ({
     contactPage,
   }) => {
     await contactPage.openContactPage();
@@ -163,7 +163,7 @@ test.describe("Contact Module", () => {
     await expect(contactPage.attachmentInput).toHaveAttribute("accept", ".txt");
   });
 
-  test("TC-CON-011: Submit contact form with valid information", async ({
+  test("TC-CON-011: Submit contact form with valid information @smoke", async ({
     contactPage,
     page,
   }) => {
@@ -185,7 +185,7 @@ test.describe("Contact Module", () => {
     ).toBeVisible();
   });
 
-  test("TC-CON-012: Verify message minimum length validation", async ({
+  test("TC-CON-012: Verify message minimum length validation @regression", async ({
     contactPage,
     page,
   }) => {
@@ -205,7 +205,7 @@ test.describe("Contact Module", () => {
     ).toBeVisible();
   });
 
-  test("TC-CON-013 - Verify user can upload a TXT attachment", async ({
+  test("TC-CON-013 - Verify user can upload a TXT attachment @regression", async ({
     contactPage,
   }) => {
     await contactPage.openContactPage();

@@ -1,9 +1,9 @@
-﻿
+
 import { test, expect } from "../fixtures/test-fixtures";
 import { ProductDetailPage } from "../../pages/ProductDetailPage";
 import productData from "../../test-data/products.json";
 
-test("TC-COMP-001: User can compare two products", async ({
+test("TC-COMP-001: User can compare two products @regression", async ({
   page,
   homePage,
   productDetailPage,
@@ -57,7 +57,7 @@ await expect(comparisonPage.comparedProductSpecifications).toHaveCount(10);
 await expect(comparisonPage.comparedProductDescriptions).toHaveCount(2);
 });
 
-test("TC-COMP-002: User can remove one product from comparison", async ({
+test("TC-COMP-002: User can remove one product from comparison @regression", async ({
   page,
   homePage,
   productDetailPage,
@@ -102,7 +102,7 @@ test("TC-COMP-002: User can remove one product from comparison", async ({
   
 });
 
-test("TC-COMP-003: User can clear all compared products", async ({
+test("TC-COMP-003: User can clear all compared products @regression", async ({
   page,
   homePage,
   productDetailPage,
@@ -136,7 +136,7 @@ test("TC-COMP-003: User can clear all compared products", async ({
   await expect(comparisonPage.comparedProductNames).toHaveCount(0);
 });
 
-test("TC-COMP-004: User can add products after clearing comparison", async ({
+test("TC-COMP-004: User can add products after clearing comparison @regression", async ({
   page,
   homePage,
   productDetailPage,
@@ -184,7 +184,7 @@ await comparisonPage.compareNowButton.click();
 await expect(comparisonPage.comparedProductNames).toHaveCount(2);
 });
 
-test("TC-COMP-005: User can add a new product after removing one product", async ({
+test("TC-COMP-005: User can add a new product after removing one product @regression", async ({
   page,
   homePage,
   productDetailPage,
@@ -237,7 +237,7 @@ test("TC-COMP-005: User can add a new product after removing one product", async
   await expect(comparisonPage.comparedProductNames).toHaveCount(2);
 });
 
-test("TC-COMP-006: Product details match comparison page", async ({
+test("TC-COMP-006: Product details match comparison page @regression", async ({
   page,
   homePage,
   productDetailPage,
@@ -312,7 +312,7 @@ await expect(comparisonPage.comparedProductPrices.nth(1))
 });
 
 
-test("TC-COMP-007: Show Differences Only hides identical attributes", async ({
+test("TC-COMP-007: Show Differences Only hides identical attributes @regression", async ({
   page,
   homePage,
   productDetailPage,

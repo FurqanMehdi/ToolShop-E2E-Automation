@@ -1,9 +1,9 @@
-﻿import { test, expect } from "../fixtures/test-fixtures";
+import { test, expect } from "../fixtures/test-fixtures";
 import checkoutData from "../../test-data/checkout-data.json";
 import { generateUniqueEmail } from "../../utils/test-data-generator";
 
 test.describe("Checkout Module", () => {
-  test("TC-CHK-001: Verify Continue Shopping button navigation", async ({
+  test("TC-CHK-001: Verify Continue Shopping button navigation @regression", async ({
     page,
     homePage,
     productDetailPage,
@@ -25,7 +25,7 @@ test.describe("Checkout Module", () => {
   });
 
 
-test("TC-CHK-002: Verify Proceed to Checkout button navigation", async ({
+test("TC-CHK-002: Verify Proceed to Checkout button navigation @regression", async ({
   page,
   homePage,
   productDetailPage,
@@ -48,7 +48,7 @@ test("TC-CHK-002: Verify Proceed to Checkout button navigation", async ({
 });
 
 
-test("TC-CHK-003: Verify Sign in and Guest checkout options", async ({
+test("TC-CHK-003: Verify Sign in and Guest checkout options @regression", async ({
   page,
   homePage,
   productDetailPage,
@@ -72,7 +72,7 @@ test("TC-CHK-003: Verify Sign in and Guest checkout options", async ({
   await expect(checkoutPage.loginButton).toBeVisible();
 });
 
-test("TC-CHK-004: Verify Guest checkout form fields visibility", async ({
+test("TC-CHK-004: Verify Guest checkout form fields visibility @regression", async ({
   page,
   homePage,
   productDetailPage,
@@ -97,7 +97,7 @@ test("TC-CHK-004: Verify Guest checkout form fields visibility", async ({
 });
 
 
-test("TC-CHK-005: Verify Guest checkout required field validation", async ({
+test("TC-CHK-005: Verify Guest checkout required field validation @regression", async ({
   page,
   homePage,
   productDetailPage,
@@ -127,7 +127,7 @@ await expect(checkoutPage.guestLastNameInput).toHaveAttribute("aria-required", "
 });
 
 
-test("TC-CHK-006: Verify Guest checkout invalid email validation", async ({
+test("TC-CHK-006: Verify Guest checkout invalid email validation @regression", async ({
   page,
   homePage,
   productDetailPage,
@@ -156,7 +156,7 @@ test("TC-CHK-006: Verify Guest checkout invalid email validation", async ({
 });
 
 
-test("TC-CHK-007: Verify Guest checkout with valid details", async ({
+test("TC-CHK-007: Verify Guest checkout with valid details @smoke", async ({
   page,
   homePage,
   productDetailPage,
@@ -185,7 +185,7 @@ test("TC-CHK-007: Verify Guest checkout with valid details", async ({
   await expect(checkoutPage.proceedAsGuestButton).toBeVisible();
 });
 
-test("TC-CHK-008: Verify Billing Address form fields visibility", async ({
+test("TC-CHK-008: Verify Billing Address form fields visibility @regression", async ({
   page,
   homePage,
   productDetailPage,
@@ -223,7 +223,7 @@ test("TC-CHK-008: Verify Billing Address form fields visibility", async ({
 });
 
 
-test("TC-CHK-009: Verify Country selection", async ({
+test("TC-CHK-009: Verify Country selection @regression", async ({
   page,
   homePage,
   productDetailPage,
@@ -257,7 +257,7 @@ test("TC-CHK-009: Verify Country selection", async ({
 });
 
 
-test("TC-CHK-010: Verify Postal Code and House Number input", async ({
+test("TC-CHK-010: Verify Postal Code and House Number input @regression", async ({
   page,
   homePage,
   productDetailPage,
@@ -294,7 +294,7 @@ test("TC-CHK-010: Verify Postal Code and House Number input", async ({
 });
 
 
-test("TC-CHK-011: Verify Automatic Address Lookup", async ({
+test("TC-CHK-011: Verify Automatic Address Lookup @regression", async ({
   page,
   homePage,
   productDetailPage,
@@ -332,7 +332,7 @@ test("TC-CHK-011: Verify Automatic Address Lookup", async ({
 });
 
 
-test("TC-CHK-012: Verify Billing Address required field validation", async ({
+test("TC-CHK-012: Verify Billing Address required field validation @regression", async ({
   page,
   homePage,
   productDetailPage,
@@ -364,7 +364,7 @@ test("TC-CHK-012: Verify Billing Address required field validation", async ({
 });
 
 
-test("TC-CHK-013: Verify Proceed button enabled after valid billing details", async ({
+test("TC-CHK-013: Verify Proceed button enabled after valid billing details @regression", async ({
   page,
   homePage,
   productDetailPage,
@@ -400,7 +400,7 @@ test("TC-CHK-013: Verify Proceed button enabled after valid billing details", as
 });
 
 
-test("TC-CHK-014: Verify Payment Methods Dropdown Options", async ({
+test("TC-CHK-014: Verify Payment Methods Dropdown Options @regression", async ({
   page,
   homePage,
   productDetailPage,
@@ -458,7 +458,7 @@ test("TC-CHK-014: Verify Payment Methods Dropdown Options", async ({
 });
 
 
-test("TC-CHK-015: Verify Payment Method Required Validation", async ({
+test("TC-CHK-015: Verify Payment Method Required Validation @regression", async ({
   page,
   homePage,
   productDetailPage,
@@ -498,7 +498,7 @@ test("TC-CHK-015: Verify Payment Method Required Validation", async ({
 });
 
 
-test("TC-CHK-016: Verify Check Payment Button State", async ({
+test("TC-CHK-016: Verify Check Payment Button State @regression", async ({
   page,
   homePage,
   productDetailPage,
@@ -538,7 +538,7 @@ test("TC-CHK-016: Verify Check Payment Button State", async ({
 });
 
 
-test("TC-CHK-017: Verify Payment Method Selection", async ({
+test("TC-CHK-017: Verify Payment Method Selection @regression", async ({
   page,
   homePage,
   productDetailPage,
@@ -582,7 +582,7 @@ test("TC-CHK-017: Verify Payment Method Selection", async ({
 });
 
 
-test("TC-CHK-018: Verify Confirm Button Appears After Check Payment", async ({
+test("TC-CHK-018: Verify Confirm Button Appears After Check Payment @regression", async ({
   page,
   homePage,
   productDetailPage,
@@ -625,7 +625,7 @@ test("TC-CHK-018: Verify Confirm Button Appears After Check Payment", async ({
 });
 
 
-test("TC-CHK-019: Verify Order Confirmation Message", async ({
+test("TC-CHK-019: Verify Order Confirmation Message @smoke", async ({
   page,
   homePage,
   productDetailPage,
@@ -676,7 +676,7 @@ await expect(page).toHaveURL(/confirmation|checkout/);
 });
 
 
-test("TC-CHK-020: Verify Invoice Number After Successful Order", async ({
+test("TC-CHK-020: Verify Invoice Number After Successful Order @regression", async ({
   page,
   homePage,
   productDetailPage,
