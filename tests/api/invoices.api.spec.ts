@@ -1317,238 +1317,1783 @@ test.describe("Invoice API", () => {
     }
   });
 
-
-test("API-164: Verify invoice pagination data consistency", async ({ request }) => {
-  const loginResponse = await request.post(
-    `${apiConfig.baseURL}/users/login`,
-    {
+  test("API-164: Verify invoice pagination data consistency", async ({ request }) => {
+    const loginResponse = await request.post(`${apiConfig.baseURL}/users/login`, {
       data: {
         email: "customer@practicesoftwaretesting.com",
         password: "welcome01",
       },
-    },
-  );
+    });
 
-  expect(loginResponse.status()).toBe(200);
+    expect(loginResponse.status()).toBe(200);
 
-  const loginBody = await loginResponse.json();
+    const loginBody = await loginResponse.json();
 
-  const headers = {
-    Authorization: `Bearer ${loginBody.access_token}`,
-  };
+    const headers = {
+      Authorization: `Bearer ${loginBody.access_token}`,
+    };
 
-  const [page1Response, page2Response] = await Promise.all([
-    request.get(`${apiConfig.baseURL}/invoices?page=1`, { headers }),
-    request.get(`${apiConfig.baseURL}/invoices?page=2`, { headers }),
-  ]);
+    const [page1Response, page2Response] = await Promise.all([
+      request.get(`${apiConfig.baseURL}/invoices?page=1`, { headers }),
+      request.get(`${apiConfig.baseURL}/invoices?page=2`, { headers }),
+    ]);
 
-  expect(page1Response.status()).toBe(200);
-  expect(page2Response.status()).toBe(200);
+    expect(page1Response.status()).toBe(200);
+    expect(page2Response.status()).toBe(200);
 
-  const page1 = await page1Response.json();
-  const page2 = await page2Response.json();
+    const page1 = await page1Response.json();
+    const page2 = await page2Response.json();
 
-  expect(page1.data.length).toBeLessThanOrEqual(page1.per_page);
-  expect(page2.data.length).toBeLessThanOrEqual(page2.per_page);
+    expect(page1.data.length).toBeLessThanOrEqual(page1.per_page);
+    expect(page2.data.length).toBeLessThanOrEqual(page2.per_page);
 
-  expect(page1.total).toBe(page2.total);
-  expect(page1.last_page).toBe(page2.last_page);
+    expect(page1.total).toBe(page2.total);
+    expect(page1.last_page).toBe(page2.last_page);
 
-  expect(page1.data.length).toBeGreaterThan(0);
-  expect(page2.data.length).toBeGreaterThan(0);
-});
+    expect(page1.data.length).toBeGreaterThan(0);
+    expect(page2.data.length).toBeGreaterThan(0);
+  });
 
-
-test("API-165: Verify invoice line items reference their parent invoice", async ({ request }) => {
-  const loginResponse = await request.post(
-    `${apiConfig.baseURL}/users/login`,
-    {
+  test("API-165: Verify invoice line items reference their parent invoice", async ({ request }) => {
+    const loginResponse = await request.post(`${apiConfig.baseURL}/users/login`, {
       data: {
         email: "customer@practicesoftwaretesting.com",
         password: "welcome01",
       },
-    },
-  );
+    });
 
-  expect(loginResponse.status()).toBe(200);
+    expect(loginResponse.status()).toBe(200);
 
-  const loginBody = await loginResponse.json();
+    const loginBody = await loginResponse.json();
 
-  const response = await request.get(
-    `${apiConfig.baseURL}/invoices`,
-    {
+    const response = await request.get(`${apiConfig.baseURL}/invoices`, {
       headers: {
         Authorization: `Bearer ${loginBody.access_token}`,
       },
-    },
-  );
+    });
 
-  expect(response.status()).toBe(200);
+    expect(response.status()).toBe(200);
 
-  const body = await response.json();
+    const body = await response.json();
 
-  const invoicesWithLines = body.data.filter(
-    (invoice: { invoicelines?: unknown[] }) =>
-      Array.isArray(invoice.invoicelines) &&
-      invoice.invoicelines.length > 0,
-  );
+    const invoicesWithLines = body.data.filter(
+      (invoice: { invoicelines?: unknown[] }) =>
+        Array.isArray(invoice.invoicelines) && invoice.invoicelines.length > 0,
+    );
 
-  expect(invoicesWithLines.length).toBeGreaterThan(0);
+    expect(invoicesWithLines.length).toBeGreaterThan(0);
 
-  for (const invoice of invoicesWithLines) {
-    for (const line of invoice.invoicelines) {
-      expect(line.invoice_id).toBe(invoice.id);
+    for (const invoice of invoicesWithLines) {
+      for (const line of invoice.invoicelines) {
+        expect(line.invoice_id).toBe(invoice.id);
+      }
     }
-  }
-});
+  });
 
-
-test("API-166: Verify invoice line item product details", async ({ request }) => {
-  const loginResponse = await request.post(
-    `${apiConfig.baseURL}/users/login`,
-    {
+  test("API-166: Verify invoice line item product details", async ({ request }) => {
+    const loginResponse = await request.post(`${apiConfig.baseURL}/users/login`, {
       data: {
         email: "customer@practicesoftwaretesting.com",
         password: "welcome01",
       },
-    },
-  );
+    });
 
-  expect(loginResponse.status()).toBe(200);
+    expect(loginResponse.status()).toBe(200);
 
-  const loginBody = await loginResponse.json();
+    const loginBody = await loginResponse.json();
 
-  const response = await request.get(
-    `${apiConfig.baseURL}/invoices`,
-    {
+    const response = await request.get(`${apiConfig.baseURL}/invoices`, {
       headers: {
         Authorization: `Bearer ${loginBody.access_token}`,
       },
-    },
-  );
+    });
 
-  expect(response.status()).toBe(200);
+    expect(response.status()).toBe(200);
 
-  const body = await response.json();
+    const body = await response.json();
 
-  const invoicesWithLines = body.data.filter(
-    (invoice: { invoicelines?: unknown[] }) =>
-      Array.isArray(invoice.invoicelines) &&
-      invoice.invoicelines.length > 0,
-  );
+    const invoicesWithLines = body.data.filter(
+      (invoice: { invoicelines?: unknown[] }) =>
+        Array.isArray(invoice.invoicelines) && invoice.invoicelines.length > 0,
+    );
 
-  expect(invoicesWithLines.length).toBeGreaterThan(0);
+    expect(invoicesWithLines.length).toBeGreaterThan(0);
 
-  for (const invoice of invoicesWithLines) {
-    for (const line of invoice.invoicelines) {
-      expect(line.product).toBeTruthy();
-      expect(typeof line.product.id).toBe("string");
-      expect(line.product.id).toBe(line.product_id);
-      expect(typeof line.product.name).toBe("string");
-      expect(line.product.name.length).toBeGreaterThan(0);
+    for (const invoice of invoicesWithLines) {
+      for (const line of invoice.invoicelines) {
+        expect(line.product).toBeTruthy();
+        expect(typeof line.product.id).toBe("string");
+        expect(line.product.id).toBe(line.product_id);
+        expect(typeof line.product.name).toBe("string");
+        expect(line.product.name.length).toBeGreaterThan(0);
+      }
     }
-  }
-});
+  });
 
-
-test("API-167: Reject invoice status update with invalid token", async ({ request }) => {
-  const response = await request.put(
-    `${apiConfig.baseURL}/invoices/00000000000000000000000000/status`,
-    {
-      headers: {
-        Authorization: "Bearer invalid-token",
+  test("API-167: Reject invoice status update with invalid token", async ({ request }) => {
+    const response = await request.put(
+      `${apiConfig.baseURL}/invoices/00000000000000000000000000/status`,
+      {
+        headers: {
+          Authorization: "Bearer invalid-token",
+        },
+        data: {
+          status: "COMPLETED",
+          status_message: "Testing invalid authentication",
+        },
       },
-      data: {
-        status: "COMPLETED",
-        status_message: "Testing invalid authentication",
-      },
-    },
-  );
+    );
 
-  expect(response.status()).toBe(401);
-});
+    expect(response.status()).toBe(401);
+  });
 
-
-test("API-168: Reject invoice update with invalid token", async ({ request }) => {
-  const response = await request.put(
-    `${apiConfig.baseURL}/invoices/00000000000000000000000000`,
-    {
+  test("API-168: Reject invoice update with invalid token", async ({ request }) => {
+    const response = await request.put(`${apiConfig.baseURL}/invoices/00000000000000000000000000`, {
       headers: {
         Authorization: "Bearer invalid-token",
       },
       data: {},
-    },
-  );
+    });
 
-  expect(response.status()).toBe(401);
-});
+    expect(response.status()).toBe(401);
+  });
 
-
-test("API-169: Reject invoice PATCH with invalid token", async ({ request }) => {
-  const response = await request.patch(
-    `${apiConfig.baseURL}/invoices/00000000000000000000000000`,
-    {
-      headers: {
-        Authorization: "Bearer invalid-token",
+  test("API-169: Reject invoice PATCH with invalid token", async ({ request }) => {
+    const response = await request.patch(
+      `${apiConfig.baseURL}/invoices/00000000000000000000000000`,
+      {
+        headers: {
+          Authorization: "Bearer invalid-token",
+        },
+        data: {
+          billing_city: "Test City",
+        },
       },
-      data: {
-        billing_city: "Test City",
-      },
-    },
-  );
+    );
 
-  expect(response.status()).toBe(401);
-});
+    expect(response.status()).toBe(401);
+  });
 
-
-test("API-170: Verify invoice search pagination consistency", async ({ request }) => {
-  const loginResponse = await request.post(
-    `${apiConfig.baseURL}/users/login`,
-    {
+  test("API-170: Verify invoice search pagination consistency", async ({ request }) => {
+    const loginResponse = await request.post(`${apiConfig.baseURL}/users/login`, {
       data: {
         email: "customer@practicesoftwaretesting.com",
         password: "welcome01",
       },
-    },
-  );
+    });
 
-  expect(loginResponse.status()).toBe(200);
+    expect(loginResponse.status()).toBe(200);
 
-  const loginBody = await loginResponse.json();
+    const loginBody = await loginResponse.json();
 
-  const headers = {
-    Authorization: `Bearer ${loginBody.access_token}`,
-  };
+    const headers = {
+      Authorization: `Bearer ${loginBody.access_token}`,
+    };
 
-  const searchResponse = await request.get(
-    `${apiConfig.baseURL}/invoices/search?q=INV&page=1`,
-    { headers },
-  );
+    const searchResponse = await request.get(`${apiConfig.baseURL}/invoices/search?q=INV&page=1`, {
+      headers,
+    });
 
-  expect(searchResponse.status()).toBe(200);
+    expect(searchResponse.status()).toBe(200);
 
-  const searchBody = await searchResponse.json();
+    const searchBody = await searchResponse.json();
 
-  expect(searchBody.current_page).toBe(1);
-  expect(typeof searchBody.last_page).toBe("number");
-  expect(typeof searchBody.per_page).toBe("number");
-  expect(typeof searchBody.total).toBe("number");
-  expect(Array.isArray(searchBody.data)).toBe(true);
+    expect(searchBody.current_page).toBe(1);
+    expect(typeof searchBody.last_page).toBe("number");
+    expect(typeof searchBody.per_page).toBe("number");
+    expect(typeof searchBody.total).toBe("number");
+    expect(Array.isArray(searchBody.data)).toBe(true);
 
-  if (searchBody.last_page > 1) {
-    const page2Response = await request.get(
-      `${apiConfig.baseURL}/invoices/search?q=INV&page=2`,
-      { headers },
+    if (searchBody.last_page > 1) {
+      const page2Response = await request.get(`${apiConfig.baseURL}/invoices/search?q=INV&page=2`, {
+        headers,
+      });
+
+      expect(page2Response.status()).toBe(200);
+
+      const page2Body = await page2Response.json();
+
+      expect(page2Body.current_page).toBe(2);
+      expect(page2Body.total).toBe(searchBody.total);
+      expect(page2Body.last_page).toBe(searchBody.last_page);
+    }
+  });
+
+  test("API-171: Verify invoice search result relevance", async ({ request }) => {
+    const loginResponse = await request.post(`${apiConfig.baseURL}/users/login`, {
+      data: {
+        email: "customer@practicesoftwaretesting.com",
+        password: "welcome01",
+      },
+    });
+
+    expect(loginResponse.status()).toBe(200);
+
+    const loginBody = await loginResponse.json();
+
+    const response = await request.get(`${apiConfig.baseURL}/invoices/search?q=INV`, {
+      headers: {
+        Authorization: `Bearer ${loginBody.access_token}`,
+      },
+    });
+
+    expect(response.status()).toBe(200);
+
+    const body = await response.json();
+
+    expect(Array.isArray(body.data)).toBe(true);
+
+    for (const invoice of body.data) {
+      expect(typeof invoice.invoice_number).toBe("string");
+      expect(invoice.invoice_number.toUpperCase()).toContain("INV");
+    }
+  });
+
+  test("API-172: Verify invoice PDF download response headers", async ({ request }) => {
+    const loginResponse = await request.post(`${apiConfig.baseURL}/users/login`, {
+      data: {
+        email: "customer@practicesoftwaretesting.com",
+        password: "welcome01",
+      },
+    });
+
+    expect(loginResponse.status()).toBe(200);
+
+    const loginBody = await loginResponse.json();
+
+    const invoicesResponse = await request.get(`${apiConfig.baseURL}/invoices`, {
+      headers: {
+        Authorization: `Bearer ${loginBody.access_token}`,
+      },
+    });
+
+    expect(invoicesResponse.status()).toBe(200);
+
+    const invoicesBody = await invoicesResponse.json();
+    const invoiceNumber = invoicesBody.data[0].invoice_number;
+
+    const response = await request.get(
+      `${apiConfig.baseURL}/invoices/${invoiceNumber}/download-pdf`,
+      {
+        headers: {
+          Authorization: `Bearer ${loginBody.access_token}`,
+        },
+      },
     );
 
-    expect(page2Response.status()).toBe(200);
+    expect(response.status()).toBe(200);
 
-    const page2Body = await page2Response.json();
+    const contentType = response.headers()["content-type"];
 
-    expect(page2Body.current_page).toBe(2);
-    expect(page2Body.total).toBe(searchBody.total);
-    expect(page2Body.last_page).toBe(searchBody.last_page);
-  }
-});
+    expect(typeof contentType).toBe("string");
+    expect(contentType.length).toBeGreaterThan(0);
 
+    expect(response.headers()["content-length"]).toBeUndefined();
+
+    const responseBody = await response.body();
+    expect(responseBody.length).toBeGreaterThan(0);
+  });
+
+  test("API-173: Verify invoice PDF status response fields", async ({ request }) => {
+    const loginResponse = await request.post(`${apiConfig.baseURL}/users/login`, {
+      data: {
+        email: "customer@practicesoftwaretesting.com",
+        password: "welcome01",
+      },
+    });
+
+    expect(loginResponse.status()).toBe(200);
+
+    const loginBody = await loginResponse.json();
+
+    const invoicesResponse = await request.get(`${apiConfig.baseURL}/invoices`, {
+      headers: {
+        Authorization: `Bearer ${loginBody.access_token}`,
+      },
+    });
+
+    expect(invoicesResponse.status()).toBe(200);
+
+    const invoicesBody = await invoicesResponse.json();
+    const invoiceNumber = invoicesBody.data[0].invoice_number;
+
+    const response = await request.get(
+      `${apiConfig.baseURL}/invoices/${invoiceNumber}/download-pdf-status`,
+      {
+        headers: {
+          Authorization: `Bearer ${loginBody.access_token}`,
+        },
+      },
+    );
+
+    expect(response.status()).toBe(200);
+
+    const body = await response.json();
+
+    expect(typeof body).toBe("object");
+    expect(body).not.toBeNull();
+    expect(typeof body.status).toBe("string");
+    expect(body.status.length).toBeGreaterThan(0);
+  });
+
+  test("API-174: Verify PDF status for invalid invoice number", async ({ request }) => {
+    const loginResponse = await request.post(`${apiConfig.baseURL}/users/login`, {
+      data: {
+        email: "customer@practicesoftwaretesting.com",
+        password: "welcome01",
+      },
+    });
+
+    expect(loginResponse.status()).toBe(200);
+
+    const loginBody = await loginResponse.json();
+
+    const response = await request.get(
+      `${apiConfig.baseURL}/invoices/INVALID-INVOICE-999999/download-pdf-status`,
+      {
+        headers: {
+          Authorization: `Bearer ${loginBody.access_token}`,
+        },
+      },
+    );
+
+    expect(response.status()).toBe(400);
+
+    const body = await response.json();
+
+    expect(body.status).toBe("NOT_INITIATED");
+  });
+
+  test("API-175: Verify PDF download for invalid invoice number", async ({ request }) => {
+    const loginResponse = await request.post(`${apiConfig.baseURL}/users/login`, {
+      data: {
+        email: "customer@practicesoftwaretesting.com",
+        password: "welcome01",
+      },
+    });
+
+    expect(loginResponse.status()).toBe(200);
+
+    const loginBody = await loginResponse.json();
+
+    const response = await request.get(
+      `${apiConfig.baseURL}/invoices/INVALID-INVOICE-999999/download-pdf`,
+      {
+        headers: {
+          Authorization: `Bearer ${loginBody.access_token}`,
+        },
+      },
+    );
+
+    expect(response.status()).toBe(404);
+  });
+
+  test("API-176: Verify invoice search with partial invoice number", async ({ request }) => {
+    const loginResponse = await request.post(`${apiConfig.baseURL}/users/login`, {
+      data: {
+        email: "customer@practicesoftwaretesting.com",
+        password: "welcome01",
+      },
+    });
+
+    expect(loginResponse.status()).toBe(200);
+
+    const loginBody = await loginResponse.json();
+
+    const invoicesResponse = await request.get(`${apiConfig.baseURL}/invoices`, {
+      headers: {
+        Authorization: `Bearer ${loginBody.access_token}`,
+      },
+    });
+
+    expect(invoicesResponse.status()).toBe(200);
+
+    const invoicesBody = await invoicesResponse.json();
+    const invoiceNumber = invoicesBody.data[0].invoice_number;
+    const searchTerm = invoiceNumber.slice(0, 5);
+
+    const response = await request.get(`${apiConfig.baseURL}/invoices/search`, {
+      params: { q: searchTerm },
+      headers: {
+        Authorization: `Bearer ${loginBody.access_token}`,
+      },
+    });
+
+    expect(response.status()).toBe(200);
+
+    const body = await response.json();
+
+    expect(Array.isArray(body.data)).toBe(true);
+    expect(body.data.length).toBeGreaterThan(0);
+
+    for (const invoice of body.data) {
+      expect(invoice.invoice_number).toContain(searchTerm);
+    }
+  });
+
+  test("API-177: Verify invoice search case sensitivity", async ({ request }) => {
+    const loginResponse = await request.post(`${apiConfig.baseURL}/users/login`, {
+      data: {
+        email: "customer@practicesoftwaretesting.com",
+        password: "welcome01",
+      },
+    });
+
+    expect(loginResponse.status()).toBe(200);
+
+    const loginBody = await loginResponse.json();
+
+    const invoicesResponse = await request.get(`${apiConfig.baseURL}/invoices`, {
+      headers: {
+        Authorization: `Bearer ${loginBody.access_token}`,
+      },
+    });
+
+    expect(invoicesResponse.status()).toBe(200);
+
+    const invoicesBody = await invoicesResponse.json();
+    const invoiceNumber = invoicesBody.data[0].invoice_number;
+    const searchTerm = invoiceNumber.slice(0, 5);
+
+    const [upperResponse, lowerResponse] = await Promise.all([
+      request.get(`${apiConfig.baseURL}/invoices/search`, {
+        params: { q: searchTerm.toUpperCase() },
+        headers: {
+          Authorization: `Bearer ${loginBody.access_token}`,
+        },
+      }),
+      request.get(`${apiConfig.baseURL}/invoices/search`, {
+        params: { q: searchTerm.toLowerCase() },
+        headers: {
+          Authorization: `Bearer ${loginBody.access_token}`,
+        },
+      }),
+    ]);
+
+    expect(upperResponse.status()).toBe(200);
+    expect(lowerResponse.status()).toBe(200);
+
+    const upperBody = await upperResponse.json();
+    const lowerBody = await lowerResponse.json();
+
+    expect(upperBody.data.length).toBeGreaterThan(0);
+    expect(lowerBody.data.length).toBeGreaterThan(0);
+  });
+
+  test("API-178: Verify invoice search result uniqueness", async ({ request }) => {
+    const loginResponse = await request.post(`${apiConfig.baseURL}/users/login`, {
+      data: {
+        email: "customer@practicesoftwaretesting.com",
+        password: "welcome01",
+      },
+    });
+
+    expect(loginResponse.status()).toBe(200);
+
+    const loginBody = await loginResponse.json();
+
+    const response = await request.get(`${apiConfig.baseURL}/invoices/search`, {
+      params: { q: "INV" },
+      headers: {
+        Authorization: `Bearer ${loginBody.access_token}`,
+      },
+    });
+
+    expect(response.status()).toBe(200);
+
+    const body = await response.json();
+
+    expect(Array.isArray(body.data)).toBe(true);
+
+    const invoiceIds = body.data.map((invoice: { id: string }) => invoice.id);
+
+    const uniqueInvoiceIds = new Set(invoiceIds);
+
+    expect(uniqueInvoiceIds.size).toBe(invoiceIds.length);
+  });
+
+  test("API-179: Verify invoice search records are unique across pages", async ({ request }) => {
+    const loginResponse = await request.post(`${apiConfig.baseURL}/users/login`, {
+      data: {
+        email: "customer@practicesoftwaretesting.com",
+        password: "welcome01",
+      },
+    });
+
+    expect(loginResponse.status()).toBe(200);
+
+    const loginBody = await loginResponse.json();
+
+    const headers = {
+      Authorization: `Bearer ${loginBody.access_token}`,
+    };
+
+    const page1Response = await request.get(`${apiConfig.baseURL}/invoices/search?q=INV&page=1`, {
+      headers,
+    });
+
+    expect(page1Response.status()).toBe(200);
+
+    const page1 = await page1Response.json();
+
+    if (page1.last_page > 1) {
+      const page2Response = await request.get(`${apiConfig.baseURL}/invoices/search?q=INV&page=2`, {
+        headers,
+      });
+
+      expect(page2Response.status()).toBe(200);
+
+      const page2 = await page2Response.json();
+
+      const page1Ids = new Set(page1.data.map((invoice: { id: string }) => invoice.id));
+
+      for (const invoice of page2.data) {
+        expect(page1Ids.has(invoice.id)).toBe(false);
+      }
+    }
+  });
+
+  test("API-180: Verify invoice search pagination metadata consistency", async ({ request }) => {
+    const loginResponse = await request.post(`${apiConfig.baseURL}/users/login`, {
+      data: {
+        email: "customer@practicesoftwaretesting.com",
+        password: "welcome01",
+      },
+    });
+
+    expect(loginResponse.status()).toBe(200);
+
+    const loginBody = await loginResponse.json();
+
+    const headers = {
+      Authorization: `Bearer ${loginBody.access_token}`,
+    };
+
+    const page1Response = await request.get(`${apiConfig.baseURL}/invoices/search`, {
+      params: { q: "INV", page: 1 },
+      headers,
+    });
+
+    expect(page1Response.status()).toBe(200);
+
+    const page1 = await page1Response.json();
+
+    expect(typeof page1.total).toBe("number");
+    expect(typeof page1.last_page).toBe("number");
+    expect(typeof page1.per_page).toBe("number");
+
+    if (page1.last_page > 1) {
+      const page2Response = await request.get(`${apiConfig.baseURL}/invoices/search`, {
+        params: { q: "INV", page: 2 },
+        headers,
+      });
+
+      expect(page2Response.status()).toBe(200);
+
+      const page2 = await page2Response.json();
+
+      expect(page2.total).toBe(page1.total);
+      expect(page2.last_page).toBe(page1.last_page);
+      expect(page2.per_page).toBe(page1.per_page);
+    }
+  });
+
+  test("API-181: Verify invoice search response structure", async ({ request }) => {
+    const loginResponse = await request.post(`${apiConfig.baseURL}/users/login`, {
+      data: {
+        email: "customer@practicesoftwaretesting.com",
+        password: "welcome01",
+      },
+    });
+
+    expect(loginResponse.status()).toBe(200);
+
+    const loginBody = await loginResponse.json();
+
+    const response = await request.get(`${apiConfig.baseURL}/invoices/search`, {
+      params: { q: "INV" },
+      headers: {
+        Authorization: `Bearer ${loginBody.access_token}`,
+      },
+    });
+
+    expect(response.status()).toBe(200);
+    expect(response.headers()["content-type"]).toContain("application/json");
+
+    const body = await response.json();
+
+    expect(typeof body.current_page).toBe("number");
+    expect(typeof body.last_page).toBe("number");
+    expect(typeof body.per_page).toBe("number");
+    expect(typeof body.total).toBe("number");
+    expect(Array.isArray(body.data)).toBe(true);
+
+    for (const invoice of body.data) {
+      expect(typeof invoice.id).toBe("string");
+      expect(typeof invoice.invoice_number).toBe("string");
+      expect(typeof invoice.status).toBe("string");
+      expect(typeof invoice.total).toBe("number");
+    }
+  });
+
+  test("API-182: Verify invoice search with non-existent partial term", async ({ request }) => {
+    const loginResponse = await request.post(`${apiConfig.baseURL}/users/login`, {
+      data: {
+        email: "customer@practicesoftwaretesting.com",
+        password: "welcome01",
+      },
+    });
+
+    expect(loginResponse.status()).toBe(200);
+
+    const loginBody = await loginResponse.json();
+
+    const response = await request.get(`${apiConfig.baseURL}/invoices/search`, {
+      params: { q: "ZZZ-NONEXISTENT-999999" },
+      headers: {
+        Authorization: `Bearer ${loginBody.access_token}`,
+      },
+    });
+
+    expect(response.status()).toBe(200);
+
+    const body = await response.json();
+
+    expect(Array.isArray(body.data)).toBe(true);
+    expect(body.data).toHaveLength(0);
+    expect(body.total).toBe(0);
+  });
+
+  test("API-183: Verify invoice search with special characters", async ({ request }) => {
+    const loginResponse = await request.post(`${apiConfig.baseURL}/users/login`, {
+      data: {
+        email: "customer@practicesoftwaretesting.com",
+        password: "welcome01",
+      },
+    });
+
+    expect(loginResponse.status()).toBe(200);
+
+    const loginBody = await loginResponse.json();
+
+    const response = await request.get(`${apiConfig.baseURL}/invoices/search`, {
+      params: { q: "';@#$%&*" },
+      headers: {
+        Authorization: `Bearer ${loginBody.access_token}`,
+      },
+    });
+
+    expect(response.status()).toBe(200);
+    expect(response.headers()["content-type"]).toContain("application/json");
+
+    const body = await response.json();
+
+    expect(Array.isArray(body.data)).toBe(true);
+    expect(typeof body.total).toBe("number");
+  });
+
+  test("API-184: Verify invoice search with a very long query", async ({ request }) => {
+    const loginResponse = await request.post(`${apiConfig.baseURL}/users/login`, {
+      data: {
+        email: "customer@practicesoftwaretesting.com",
+        password: "welcome01",
+      },
+    });
+
+    expect(loginResponse.status()).toBe(200);
+
+    const loginBody = await loginResponse.json();
+    const longSearchTerm = "INV".repeat(100);
+
+    const response = await request.get(`${apiConfig.baseURL}/invoices/search`, {
+      params: { q: longSearchTerm },
+      headers: {
+        Authorization: `Bearer ${loginBody.access_token}`,
+      },
+    });
+
+    expect(response.status()).toBe(200);
+    expect(response.headers()["content-type"]).toContain("application/json");
+
+    const body = await response.json();
+
+    expect(Array.isArray(body.data)).toBe(true);
+    expect(body.data).toHaveLength(0);
+    expect(body.total).toBe(0);
+  });
+
+  test("API-185: Verify invoice search with numeric query", async ({ request }) => {
+    const loginResponse = await request.post(`${apiConfig.baseURL}/users/login`, {
+      data: {
+        email: "customer@practicesoftwaretesting.com",
+        password: "welcome01",
+      },
+    });
+
+    expect(loginResponse.status()).toBe(200);
+
+    const loginBody = await loginResponse.json();
+
+    const response = await request.get(`${apiConfig.baseURL}/invoices/search`, {
+      params: { q: "2022" },
+      headers: {
+        Authorization: `Bearer ${loginBody.access_token}`,
+      },
+    });
+
+    expect(response.status()).toBe(200);
+    expect(response.headers()["content-type"]).toContain("application/json");
+
+    const body = await response.json();
+
+    expect(Array.isArray(body.data)).toBe(true);
+    expect(typeof body.total).toBe("number");
+
+    for (const invoice of body.data) {
+      expect(invoice.invoice_number).toContain("2022");
+    }
+  });
+
+  test("API-186: Verify invoice search with alphanumeric query", async ({ request }) => {
+    const loginResponse = await request.post(`${apiConfig.baseURL}/users/login`, {
+      data: {
+        email: "customer@practicesoftwaretesting.com",
+        password: "welcome01",
+      },
+    });
+
+    expect(loginResponse.status()).toBe(200);
+
+    const loginBody = await loginResponse.json();
+
+    const response = await request.get(`${apiConfig.baseURL}/invoices/search`, {
+      params: { q: "INV-2022" },
+      headers: {
+        Authorization: `Bearer ${loginBody.access_token}`,
+      },
+    });
+
+    expect(response.status()).toBe(200);
+    expect(response.headers()["content-type"]).toContain("application/json");
+
+    const body = await response.json();
+
+    expect(Array.isArray(body.data)).toBe(true);
+    expect(body.total).toBeGreaterThan(0);
+
+    for (const invoice of body.data) {
+      expect(invoice.invoice_number).toContain("INV-2022");
+    }
+  });
+
+  test("API-187: Verify invoice search with a single-character query", async ({ request }) => {
+    const loginResponse = await request.post(`${apiConfig.baseURL}/users/login`, {
+      data: {
+        email: "customer@practicesoftwaretesting.com",
+        password: "welcome01",
+      },
+    });
+
+    expect(loginResponse.status()).toBe(200);
+
+    const loginBody = await loginResponse.json();
+
+    const response = await request.get(`${apiConfig.baseURL}/invoices/search`, {
+      params: { q: "I" },
+      headers: {
+        Authorization: `Bearer ${loginBody.access_token}`,
+      },
+    });
+
+    expect(response.status()).toBe(200);
+    expect(response.headers()["content-type"]).toContain("application/json");
+
+    const body = await response.json();
+
+    expect(Array.isArray(body.data)).toBe(true);
+    expect(typeof body.total).toBe("number");
+
+    for (const invoice of body.data) {
+      expect(invoice.invoice_number.toLowerCase()).toContain("i");
+    }
+  });
+
+  test("API-188: Verify invoice search with a hyphenated query", async ({ request }) => {
+    const loginResponse = await request.post(`${apiConfig.baseURL}/users/login`, {
+      data: {
+        email: "customer@practicesoftwaretesting.com",
+        password: "welcome01",
+      },
+    });
+
+    expect(loginResponse.status()).toBe(200);
+
+    const loginBody = await loginResponse.json();
+
+    const response = await request.get(`${apiConfig.baseURL}/invoices/search`, {
+      params: { q: "INV-2022" },
+      headers: {
+        Authorization: `Bearer ${loginBody.access_token}`,
+      },
+    });
+
+    expect(response.status()).toBe(200);
+    expect(response.headers()["content-type"]).toContain("application/json");
+
+    const body = await response.json();
+
+    expect(Array.isArray(body.data)).toBe(true);
+    expect(body.data.length).toBeGreaterThan(0);
+
+    for (const invoice of body.data) {
+      expect(invoice.invoice_number).toContain("-");
+      expect(invoice.invoice_number).toContain("INV-2022");
+    }
+  });
+
+  test("API-189: Verify invoice search with an out-of-range page number", async ({ request }) => {
+    const loginResponse = await request.post(`${apiConfig.baseURL}/users/login`, {
+      data: {
+        email: "customer@practicesoftwaretesting.com",
+        password: "welcome01",
+      },
+    });
+
+    expect(loginResponse.status()).toBe(200);
+
+    const loginBody = await loginResponse.json();
+
+    const response = await request.get(`${apiConfig.baseURL}/invoices/search`, {
+      params: {
+        q: "INV",
+        page: 999999,
+      },
+      headers: {
+        Authorization: `Bearer ${loginBody.access_token}`,
+      },
+    });
+
+    expect(response.status()).toBe(200);
+
+    const body = await response.json();
+
+    expect(Array.isArray(body.data)).toBe(true);
+    expect(body.data).toHaveLength(0);
+    expect(body.total).toBeGreaterThan(0);
+  });
+
+  test("API-190: Verify pagination metadata for an out-of-range search page", async ({
+    request,
+  }) => {
+    const loginResponse = await request.post(`${apiConfig.baseURL}/users/login`, {
+      data: {
+        email: "customer@practicesoftwaretesting.com",
+        password: "welcome01",
+      },
+    });
+
+    expect(loginResponse.status()).toBe(200);
+
+    const loginBody = await loginResponse.json();
+
+    const headers = {
+      Authorization: `Bearer ${loginBody.access_token}`,
+    };
+
+    const response = await request.get(`${apiConfig.baseURL}/invoices/search`, {
+      params: {
+        q: "INV",
+        page: 999999,
+      },
+      headers,
+    });
+
+    expect(response.status()).toBe(200);
+
+    const body = await response.json();
+
+    expect(Array.isArray(body.data)).toBe(true);
+    expect(body.data).toHaveLength(0);
+
+    expect(typeof body.current_page).toBe("number");
+    expect(typeof body.last_page).toBe("number");
+    expect(typeof body.per_page).toBe("number");
+    expect(typeof body.total).toBe("number");
+
+    expect(body.current_page).toBe(999999);
+    expect(body.total).toBeGreaterThan(0);
+  });
+
+  test("API-191: Verify invoice search with page number zero", async ({ request }) => {
+    const loginResponse = await request.post(`${apiConfig.baseURL}/users/login`, {
+      data: {
+        email: "customer@practicesoftwaretesting.com",
+        password: "welcome01",
+      },
+    });
+
+    expect(loginResponse.status()).toBe(200);
+
+    const loginBody = await loginResponse.json();
+
+    const response = await request.get(`${apiConfig.baseURL}/invoices/search`, {
+      params: {
+        q: "INV",
+        page: 0,
+      },
+      headers: {
+        Authorization: `Bearer ${loginBody.access_token}`,
+      },
+    });
+
+    expect(response.status()).toBe(200);
+
+    const body = await response.json();
+
+    expect(Array.isArray(body.data)).toBe(true);
+    expect(typeof body.current_page).toBe("number");
+    expect(typeof body.last_page).toBe("number");
+    expect(typeof body.total).toBe("number");
+  });
+
+  test("API-192: Verify invoice search with a negative page number", async ({ request }) => {
+    const loginResponse = await request.post(`${apiConfig.baseURL}/users/login`, {
+      data: {
+        email: "customer@practicesoftwaretesting.com",
+        password: "welcome01",
+      },
+    });
+
+    expect(loginResponse.status()).toBe(200);
+
+    const loginBody = await loginResponse.json();
+
+    const response = await request.get(`${apiConfig.baseURL}/invoices/search`, {
+      params: {
+        q: "INV",
+        page: -1,
+      },
+      headers: {
+        Authorization: `Bearer ${loginBody.access_token}`,
+      },
+    });
+
+    expect(response.status()).toBe(200);
+
+    const body = await response.json();
+
+    expect(Array.isArray(body.data)).toBe(true);
+    expect(typeof body.current_page).toBe("number");
+    expect(typeof body.last_page).toBe("number");
+    expect(typeof body.total).toBe("number");
+  });
+
+  test("API-193: Verify invoice search with a non-numeric page value", async ({ request }) => {
+    const loginResponse = await request.post(`${apiConfig.baseURL}/users/login`, {
+      data: {
+        email: "customer@practicesoftwaretesting.com",
+        password: "welcome01",
+      },
+    });
+
+    expect(loginResponse.status()).toBe(200);
+
+    const loginBody = await loginResponse.json();
+
+    const response = await request.get(`${apiConfig.baseURL}/invoices/search`, {
+      params: {
+        q: "INV",
+        page: "abc",
+      },
+      headers: {
+        Authorization: `Bearer ${loginBody.access_token}`,
+      },
+    });
+
+    expect(response.status()).toBe(200);
+
+    const body = await response.json();
+
+    expect(Array.isArray(body.data)).toBe(true);
+    expect(typeof body.total).toBe("number");
+    expect(typeof body.current_page).toBe("number");
+    expect(typeof body.last_page).toBe("number");
+  });
+
+  test("API-194: Verify invoice search with a decimal page number", async ({ request }) => {
+    const loginResponse = await request.post(`${apiConfig.baseURL}/users/login`, {
+      data: {
+        email: "customer@practicesoftwaretesting.com",
+        password: "welcome01",
+      },
+    });
+
+    expect(loginResponse.status()).toBe(200);
+
+    const loginBody = await loginResponse.json();
+
+    const response = await request.get(`${apiConfig.baseURL}/invoices/search`, {
+      params: {
+        q: "INV",
+        page: "1.5",
+      },
+      headers: {
+        Authorization: `Bearer ${loginBody.access_token}`,
+      },
+    });
+
+    expect(response.status()).toBe(200);
+
+    const body = await response.json();
+
+    expect(Array.isArray(body.data)).toBe(true);
+    expect(typeof body.current_page).toBe("number");
+    expect(typeof body.last_page).toBe("number");
+    expect(typeof body.total).toBe("number");
+  });
+
+  test("API-195: Verify invoice search with a numeric string page value", async ({ request }) => {
+    const loginResponse = await request.post(`${apiConfig.baseURL}/users/login`, {
+      data: {
+        email: "customer@practicesoftwaretesting.com",
+        password: "welcome01",
+      },
+    });
+
+    expect(loginResponse.status()).toBe(200);
+
+    const loginBody = await loginResponse.json();
+
+    const response = await request.get(`${apiConfig.baseURL}/invoices/search`, {
+      params: {
+        q: "INV",
+        page: "2",
+      },
+      headers: {
+        Authorization: `Bearer ${loginBody.access_token}`,
+      },
+    });
+
+    expect(response.status()).toBe(200);
+
+    const body = await response.json();
+
+    expect(body.current_page).toBe(2);
+    expect(Array.isArray(body.data)).toBe(true);
+    expect(typeof body.total).toBe("number");
+    expect(typeof body.last_page).toBe("number");
+  });
+
+  test("API-196: Verify invoice search with an empty page parameter", async ({ request }) => {
+    const loginResponse = await request.post(`${apiConfig.baseURL}/users/login`, {
+      data: {
+        email: "customer@practicesoftwaretesting.com",
+        password: "welcome01",
+      },
+    });
+
+    expect(loginResponse.status()).toBe(200);
+
+    const loginBody = await loginResponse.json();
+
+    const response = await request.get(`${apiConfig.baseURL}/invoices/search?page=&q=INV`, {
+      headers: {
+        Authorization: `Bearer ${loginBody.access_token}`,
+      },
+    });
+
+    expect(response.status()).toBe(200);
+
+    const body = await response.json();
+
+    expect(Array.isArray(body.data)).toBe(true);
+    expect(typeof body.current_page).toBe("number");
+    expect(typeof body.last_page).toBe("number");
+    expect(typeof body.total).toBe("number");
+  });
+
+  test("API-197: Verify invoice search with a null-like page value", async ({ request }) => {
+    const loginResponse = await request.post(`${apiConfig.baseURL}/users/login`, {
+      data: {
+        email: "customer@practicesoftwaretesting.com",
+        password: "welcome01",
+      },
+    });
+
+    expect(loginResponse.status()).toBe(200);
+
+    const loginBody = await loginResponse.json();
+
+    const response = await request.get(`${apiConfig.baseURL}/invoices/search`, {
+      params: {
+        q: "INV",
+        page: "null",
+      },
+      headers: {
+        Authorization: `Bearer ${loginBody.access_token}`,
+      },
+    });
+
+    expect(response.status()).toBe(200);
+
+    const body = await response.json();
+
+    expect(Array.isArray(body.data)).toBe(true);
+    expect(typeof body.current_page).toBe("number");
+    expect(typeof body.last_page).toBe("number");
+    expect(typeof body.total).toBe("number");
+  });
+
+  test("API-198: Verify invoice search with an extremely large page number", async ({
+    request,
+  }) => {
+    const loginResponse = await request.post(`${apiConfig.baseURL}/users/login`, {
+      data: {
+        email: "customer@practicesoftwaretesting.com",
+        password: "welcome01",
+      },
+    });
+
+    expect(loginResponse.status()).toBe(200);
+
+    const loginBody = await loginResponse.json();
+
+    const response = await request.get(`${apiConfig.baseURL}/invoices/search`, {
+      params: {
+        q: "INV",
+        page: "9007199254740991",
+      },
+      headers: {
+        Authorization: `Bearer ${loginBody.access_token}`,
+      },
+    });
+
+    expect(response.status()).toBe(200);
+
+    const body = await response.json();
+
+    expect(Array.isArray(body.data)).toBe(true);
+    expect(typeof body.current_page).toBe("number");
+    expect(typeof body.last_page).toBe("number");
+    expect(typeof body.total).toBe("number");
+  });
+
+  test("API-199: Verify invoice search with a leading-zero page value", async ({ request }) => {
+    const loginResponse = await request.post(`${apiConfig.baseURL}/users/login`, {
+      data: {
+        email: "customer@practicesoftwaretesting.com",
+        password: "welcome01",
+      },
+    });
+
+    expect(loginResponse.status()).toBe(200);
+
+    const loginBody = await loginResponse.json();
+
+    const response = await request.get(`${apiConfig.baseURL}/invoices/search`, {
+      params: {
+        q: "INV",
+        page: "02",
+      },
+      headers: {
+        Authorization: `Bearer ${loginBody.access_token}`,
+      },
+    });
+
+    expect(response.status()).toBe(200);
+
+    const body = await response.json();
+
+    expect(body.current_page).toBe(1);
+    expect(Array.isArray(body.data)).toBe(true);
+    expect(typeof body.total).toBe("number");
+  });
+
+  test("API-200: Verify invoice search with a plus-prefixed page value", async ({ request }) => {
+    const loginResponse = await request.post(`${apiConfig.baseURL}/users/login`, {
+      data: {
+        email: "customer@practicesoftwaretesting.com",
+        password: "welcome01",
+      },
+    });
+
+    expect(loginResponse.status()).toBe(200);
+
+    const loginBody = await loginResponse.json();
+
+    const response = await request.get(`${apiConfig.baseURL}/invoices/search`, {
+      params: {
+        q: "INV",
+        page: "+2",
+      },
+      headers: {
+        Authorization: `Bearer ${loginBody.access_token}`,
+      },
+    });
+
+    expect(response.status()).toBe(200);
+
+    const body = await response.json();
+
+    expect(Array.isArray(body.data)).toBe(true);
+    expect(typeof body.current_page).toBe("number");
+    expect(typeof body.last_page).toBe("number");
+    expect(typeof body.total).toBe("number");
+  });
+
+  test("API-201: Verify invoice search with a negative-zero page value", async ({ request }) => {
+    const loginResponse = await request.post(`${apiConfig.baseURL}/users/login`, {
+      data: {
+        email: "customer@practicesoftwaretesting.com",
+        password: "welcome01",
+      },
+    });
+
+    expect(loginResponse.status()).toBe(200);
+
+    const loginBody = await loginResponse.json();
+
+    const response = await request.get(`${apiConfig.baseURL}/invoices/search`, {
+      params: {
+        q: "INV",
+        page: "-0",
+      },
+      headers: {
+        Authorization: `Bearer ${loginBody.access_token}`,
+      },
+    });
+
+    expect(response.status()).toBe(200);
+
+    const body = await response.json();
+
+    expect(Array.isArray(body.data)).toBe(true);
+    expect(typeof body.current_page).toBe("number");
+    expect(typeof body.last_page).toBe("number");
+    expect(typeof body.total).toBe("number");
+  });
+
+  test("API-202: Verify unsupported DELETE method on invoice endpoint", async ({ request }) => {
+    const response = await request.delete(
+      `${apiConfig.baseURL}/invoices/00000000000000000000000000`,
+    );
+
+    expect(response.status()).toBe(405);
+  });
+
+  test("API-203: Verify unsupported POST method on a specific invoice endpoint", async ({
+    request,
+  }) => {
+    const response = await request.post(
+      `${apiConfig.baseURL}/invoices/00000000000000000000000000`,
+      {
+        data: {},
+      },
+    );
+
+    expect(response.status()).toBe(405);
+  });
+
+  test("API-204: Verify unsupported DELETE method on invoice search endpoint", async ({
+    request,
+  }) => {
+    const response = await request.delete(`${apiConfig.baseURL}/invoices/search`);
+
+    expect(response.status()).toBe(405);
+  });
+
+  test("API-205: Verify unsupported PUT method on invoice search endpoint", async ({ request }) => {
+    const response = await request.put(`${apiConfig.baseURL}/invoices/search`, {
+      data: {},
+    });
+
+    expect(response.status()).toBe(401);
+  });
+
+  test("API-206: Verify unsupported PUT method on invoice search with valid authentication", async ({
+    request,
+  }) => {
+    const loginResponse = await request.post(`${apiConfig.baseURL}/users/login`, {
+      data: {
+        email: "customer@practicesoftwaretesting.com",
+        password: "welcome01",
+      },
+    });
+
+    expect(loginResponse.status()).toBe(200);
+
+    const loginBody = await loginResponse.json();
+
+    const response = await request.put(`${apiConfig.baseURL}/invoices/search`, {
+      data: {},
+      headers: {
+        Authorization: `Bearer ${loginBody.access_token}`,
+      },
+    });
+
+    expect(response.status()).toBe(405);
+  });
+
+  test("API-207: Verify unsupported POST method on invoice search endpoint", async ({
+    request,
+  }) => {
+    const response = await request.post(`${apiConfig.baseURL}/invoices/search`, {
+      data: {},
+    });
+
+    expect(response.status()).toBe(405);
+  });
+
+  test("API-208: Verify unsupported PATCH method on invoice search endpoint", async ({
+    request,
+  }) => {
+    const response = await request.patch(`${apiConfig.baseURL}/invoices/search`, {
+      data: {},
+    });
+
+    expect(response.status()).toBe(401);
+  });
+
+  test("API-209: Verify unsupported DELETE method on guest invoice endpoint", async ({
+    request,
+  }) => {
+    const response = await request.delete(`${apiConfig.baseURL}/invoices/guest`);
+
+    expect(response.status()).toBe(405);
+  });
+
+  test("API-210: Verify unsupported GET method on guest invoice endpoint", async ({ request }) => {
+    const response = await request.get(`${apiConfig.baseURL}/invoices/guest`);
+
+    expect(response.status()).toBe(401);
+  });
+
+  test("API-211: Verify unsupported PUT method on guest invoice endpoint", async ({ request }) => {
+    const response = await request.put(`${apiConfig.baseURL}/invoices/guest`, {
+      data: {},
+    });
+
+    expect(response.status()).toBe(401);
+  });
+
+  test("API-212: Verify unsupported PATCH method on guest invoice endpoint", async ({
+    request,
+  }) => {
+    const response = await request.patch(`${apiConfig.baseURL}/invoices/guest`, {
+      data: {},
+    });
+
+    expect(response.status()).toBe(401);
+  });
+
+  test("API-213: Verify unsupported DELETE method on invoice status endpoint", async ({
+    request,
+  }) => {
+    const response = await request.delete(
+      `${apiConfig.baseURL}/invoices/00000000000000000000000000/status`,
+    );
+
+    expect(response.status()).toBe(405);
+  });
+
+  test("API-214: Verify unsupported POST method on invoice status endpoint", async ({
+    request,
+  }) => {
+    const response = await request.post(
+      `${apiConfig.baseURL}/invoices/00000000000000000000000000/status`,
+      {
+        data: {
+          status: "COMPLETED",
+          status_message: "Testing method validation",
+        },
+      },
+    );
+
+    expect(response.status()).toBe(405);
+  });
+
+  test("API-215: Verify unsupported PATCH method on invoice status endpoint", async ({
+    request,
+  }) => {
+    const response = await request.patch(
+      `${apiConfig.baseURL}/invoices/00000000000000000000000000/status`,
+      {
+        data: {
+          status: "COMPLETED",
+          status_message: "Testing method validation",
+        },
+      },
+    );
+
+    expect(response.status()).toBe(405);
+  });
+
+  test("API-216: Verify unsupported GET method on invoice status endpoint", async ({ request }) => {
+    const response = await request.get(
+      `${apiConfig.baseURL}/invoices/00000000000000000000000000/status`,
+    );
+
+    expect(response.status()).toBe(405);
+  });
+
+  test("API-217: Verify unsupported PUT method on invoice PDF download endpoint", async ({
+    request,
+  }) => {
+    const response = await request.put(
+      `${apiConfig.baseURL}/invoices/INV-2022000002/download-pdf`,
+      {
+        data: {},
+      },
+    );
+
+    expect(response.status()).toBe(405);
+  });
+
+  test("API-218: Verify unsupported POST method on invoice PDF download endpoint", async ({
+    request,
+  }) => {
+    const response = await request.post(
+      `${apiConfig.baseURL}/invoices/INV-2022000002/download-pdf`,
+      {
+        data: {},
+      },
+    );
+
+    expect(response.status()).toBe(405);
+  });
+
+  test("API-219: Verify unsupported DELETE method on invoice PDF download status endpoint", async ({
+    request,
+  }) => {
+    const response = await request.delete(
+      `${apiConfig.baseURL}/invoices/INV-2022000002/download-pdf-status`,
+    );
+
+    expect(response.status()).toBe(405);
+  });
+
+  test("API-220: Verify unsupported POST method on invoice PDF download status endpoint", async ({
+    request,
+  }) => {
+    const response = await request.post(
+      `${apiConfig.baseURL}/invoices/INV-2022000002/download-pdf-status`,
+      {
+        data: {},
+      },
+    );
+
+    expect(response.status()).toBe(405);
+  });
+
+  test("API-221: Verify unsupported PUT method on invoice PDF download status endpoint", async ({
+    request,
+  }) => {
+    const response = await request.put(
+      `${apiConfig.baseURL}/invoices/INV-2022000002/download-pdf-status`,
+      {
+        data: {},
+      },
+    );
+
+    expect(response.status()).toBe(405);
+  });
+
+  test("API-222: Verify unsupported PATCH method on invoice PDF download endpoint", async ({
+    request,
+  }) => {
+    const response = await request.patch(
+      `${apiConfig.baseURL}/invoices/INV-2022000002/download-pdf`,
+      {
+        data: {},
+      },
+    );
+
+    expect(response.status()).toBe(405);
+  });
+
+  test("API-223: Verify unsupported PATCH method on invoice PDF download status endpoint", async ({
+    request,
+  }) => {
+    const response = await request.patch(
+      `${apiConfig.baseURL}/invoices/INV-2022000002/download-pdf-status`,
+      {
+        data: {},
+      },
+    );
+
+    expect(response.status()).toBe(405);
+  });
+
+  test("API-224: Verify unsupported DELETE method on invoice search endpoint", async ({
+    request,
+  }) => {
+    const response = await request.delete(`${apiConfig.baseURL}/invoices/search?q=INV-2022`);
+
+    expect(response.status()).toBe(405);
+  });
+
+  test("API-225: Verify PUT method on invoice search endpoint without authentication", async ({
+    request,
+  }) => {
+    const response = await request.put(`${apiConfig.baseURL}/invoices/search?q=INV-2022`, {
+      data: {},
+    });
+
+    expect(response.status()).toBe(401);
+  });
+
+  test("API-226: Verify PATCH method on invoice search endpoint without authentication", async ({
+    request,
+  }) => {
+    const response = await request.patch(`${apiConfig.baseURL}/invoices/search?q=INV-2022`, {
+      data: {},
+    });
+
+    expect(response.status()).toBe(401);
+  });
+
+  test("API-227: Verify unsupported DELETE method on invoice creation endpoint", async ({
+    request,
+  }) => {
+    const response = await request.delete(`${apiConfig.baseURL}/invoices`);
+
+    expect(response.status()).toBe(405);
+  });
+
+  test("API-228: Verify unsupported PATCH method on invoice collection endpoint", async ({
+    request,
+  }) => {
+    const response = await request.patch(`${apiConfig.baseURL}/invoices`, {
+      data: {},
+    });
+
+    expect(response.status()).toBe(405);
+  });
+
+  test("API-229: Verify unsupported PUT method on invoice collection endpoint", async ({
+    request,
+  }) => {
+    const response = await request.put(`${apiConfig.baseURL}/invoices`, {
+      data: {},
+    });
+
+    expect(response.status()).toBe(405);
+  });
+
+  test("API-230: Verify unsupported PUT method on guest invoice endpoint", async ({ request }) => {
+    const response = await request.put(`${apiConfig.baseURL}/invoices/guest`, {
+      data: {},
+    });
+
+    expect(response.status()).toBe(401);
+  });
+
+  test("API-231: Verify invoice search endpoint with trailing slash", async ({ request }) => {
+    const response = await request.get(`${apiConfig.baseURL}/invoices/search/?q=INV-2022`);
+
+    expect(response.status()).toBe(401);
+  });
+
+  test("API-232: Verify invoice collection endpoint with trailing slash", async ({ request }) => {
+    const response = await request.get(`${apiConfig.baseURL}/invoices/`);
+
+    expect(response.status()).toBe(401);
+  });
+
+  test("API-233: Verify invoice search with missing query and trailing slash", async ({
+    request,
+  }) => {
+    const response = await request.get(`${apiConfig.baseURL}/invoices/search/`);
+
+    expect(response.status()).toBe(401);
+  });
+
+  test("API-234: Verify invoice search with empty query and trailing slash", async ({
+    request,
+  }) => {
+    const response = await request.get(`${apiConfig.baseURL}/invoices/search/?q=`);
+
+    expect(response.status()).toBe(401);
+  });
+
+  test("API-235: Verify invoice search with whitespace query and trailing slash", async ({
+    request,
+  }) => {
+    const response = await request.get(`${apiConfig.baseURL}/invoices/search/?q=%20%20%20`);
+
+    expect(response.status()).toBe(401);
+  });
+
+  test("API-236: Verify OPTIONS method on invoice collection endpoint", async ({ request }) => {
+    const response = await request.fetch(`${apiConfig.baseURL}/invoices`, {
+      method: "OPTIONS",
+    });
+
+    expect(response.status()).toBe(204);
+  });
+
+  test("API-237: Verify OPTIONS method on invoice search endpoint", async ({ request }) => {
+    const response = await request.fetch(`${apiConfig.baseURL}/invoices/search`, {
+      method: "OPTIONS",
+    });
+
+    expect(response.status()).toBe(204);
+  });
+
+  test("API-238: Verify OPTIONS method on guest invoice endpoint", async ({ request }) => {
+    const response = await request.fetch(`${apiConfig.baseURL}/invoices/guest`, {
+      method: "OPTIONS",
+    });
+
+    expect(response.status()).toBe(204);
+  });
+
+  test("API-239: Verify OPTIONS method on invoice status endpoint", async ({ request }) => {
+    const response = await request.fetch(
+      `${apiConfig.baseURL}/invoices/00000000000000000000000000/status`,
+      {
+        method: "OPTIONS",
+      },
+    );
+
+    expect(response.status()).toBe(204);
+  });
+
+  test("API-240: Verify OPTIONS method on invoice PDF download endpoint", async ({ request }) => {
+    const response = await request.fetch(
+      `${apiConfig.baseURL}/invoices/INV-2022000002/download-pdf`,
+      {
+        method: "OPTIONS",
+      },
+    );
+
+    expect(response.status()).toBe(204);
+  });
+
+  test("API-241: Reject guest invoice creation with an empty request body", async ({ request }) => {
+    const response = await request.post(`${apiConfig.baseURL}/invoices/guest`, {
+      data: {},
+    });
+
+    expect(response.status()).toBe(404);
+  });
+
+  test("API-242: Reject guest invoice creation without guest email", async ({ request }) => {
+    const response = await request.post(`${apiConfig.baseURL}/invoices/guest`, {
+      data: {
+        guest_first_name: "Test",
+        guest_last_name: "Customer",
+      },
+    });
+
+    expect(response.status()).toBe(404);
+  });
+
+  test("API-243: Reject guest invoice creation with an invalid email format", async ({
+    request,
+  }) => {
+    const response = await request.post(`${apiConfig.baseURL}/invoices/guest`, {
+      data: {
+        guest_email: "invalid-email",
+        guest_first_name: "Test",
+        guest_last_name: "Customer",
+      },
+    });
+
+    expect(response.status()).toBe(404);
+  });
+
+  test("API-244: Reject guest invoice creation without guest first name", async ({ request }) => {
+    const response = await request.post(`${apiConfig.baseURL}/invoices/guest`, {
+      data: {
+        guest_email: "test@example.com",
+        guest_last_name: "Customer",
+      },
+    });
+
+    expect(response.status()).toBe(404);
+  });
+
+  test("API-245: Reject guest invoice creation without guest last name", async ({ request }) => {
+    const response = await request.post(`${apiConfig.baseURL}/invoices/guest`, {
+      data: {
+        guest_email: "test@example.com",
+        guest_first_name: "Test",
+      },
+    });
+
+    expect(response.status()).toBe(404);
+  });
+
+  test("API-246: Reject guest invoice creation with an empty email", async ({ request }) => {
+    const response = await request.post(`${apiConfig.baseURL}/invoices/guest`, {
+      data: {
+        guest_email: "",
+        guest_first_name: "Test",
+        guest_last_name: "Customer",
+      },
+    });
+
+    expect(response.status()).toBe(404);
+  });
+
+  test("API-247: Reject guest invoice creation with an empty first name", async ({ request }) => {
+    const response = await request.post(`${apiConfig.baseURL}/invoices/guest`, {
+      data: {
+        guest_email: "test@example.com",
+        guest_first_name: "",
+        guest_last_name: "Customer",
+      },
+    });
+
+    expect(response.status()).toBe(404);
+  });
+
+  test("API-248: Reject guest invoice creation with an empty last name", async ({ request }) => {
+    const response = await request.post(`${apiConfig.baseURL}/invoices/guest`, {
+      data: {
+        guest_email: "test@example.com",
+        guest_first_name: "Test",
+        guest_last_name: "",
+      },
+    });
+
+    expect(response.status()).toBe(404);
+  });
+
+  test("API-249: Reject guest invoice creation with a null email", async ({ request }) => {
+    const response = await request.post(`${apiConfig.baseURL}/invoices/guest`, {
+      data: {
+        guest_email: null,
+        guest_first_name: "Test",
+        guest_last_name: "Customer",
+      },
+    });
+
+    expect(response.status()).toBe(404);
+  });
+
+  test("API-250: Reject guest invoice creation with a null first name", async ({ request }) => {
+    const response = await request.post(`${apiConfig.baseURL}/invoices/guest`, {
+      data: {
+        guest_email: "test@example.com",
+        guest_first_name: null,
+        guest_last_name: "Customer",
+      },
+    });
+
+    expect(response.status()).toBe(404);
+  });
+
+  test("API-251: Reject guest invoice creation with a null last name", async ({ request }) => {
+    const response = await request.post(`${apiConfig.baseURL}/invoices/guest`, {
+      data: {
+        guest_email: "test@example.com",
+        guest_first_name: "Test",
+        guest_last_name: null,
+      },
+    });
+
+    expect(response.status()).toBe(404);
+  });
 });
