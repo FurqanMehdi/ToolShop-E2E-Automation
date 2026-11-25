@@ -3113,4 +3113,33 @@ test("API-252: Reject guest invoice creation with a numeric email", async ({ req
   expect(response.status()).toBe(404);
 });
 
+test("API-253: Reject guest invoice creation with a boolean email", async ({ request }) => {
+  const response = await request.post(
+    `${apiConfig.baseURL}/invoices/guest`,
+    {
+      data: {
+        guest_email: true,
+        guest_first_name: "Test",
+        guest_last_name: "Customer",
+      },
+    },
+  );
+
+  expect(response.status()).toBe(404);
+});
+
+test("API-254: Reject guest invoice creation with an array email", async ({ request }) => {
+  const response = await request.post(
+    `${apiConfig.baseURL}/invoices/guest`,
+    {
+      data: {
+        guest_email: ["test@example.com"],
+        guest_first_name: "Test",
+        guest_last_name: "Customer",
+      },
+    },
+  );
+
+  expect(response.status()).toBe(404);
+});
 });

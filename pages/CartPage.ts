@@ -1,4 +1,3 @@
-
 import { type Page } from "@playwright/test";
 import { BasePage } from "./BasePage";
 
@@ -15,9 +14,7 @@ export class CartPage extends BasePage {
 
   readonly removeProductButton = this.page.locator("a.btn-danger");
 
-  readonly emptyCartMessage = this.page.getByText(
-    "The cart is empty. Nothing to display.",
-  );
+  readonly emptyCartMessage = this.page.getByText("The cart is empty. Nothing to display.");
 
   readonly productQuantityInput = this.page.getByTestId("product-quantity");
 
@@ -25,10 +22,7 @@ export class CartPage extends BasePage {
     super(page);
   }
 
-  async updateProductQuantity(
-    quantity: number,
-    key: "Enter" | "Tab" = "Enter",
-  ): Promise<void> {
+  async updateProductQuantity(quantity: number, key: "Enter" | "Tab" = "Enter"): Promise<void> {
     await this.productQuantityInput.fill(String(quantity));
     await this.productQuantityInput.press(key);
   }
@@ -47,9 +41,6 @@ export class CartPage extends BasePage {
 
   async getProductQuantities(): Promise<string[]> {
     const quantityInputs = await this.productQuantityInput.all();
-
-    return Promise.all(
-      quantityInputs.map((input) => input.inputValue()),
-    );
+    return Promise.all(quantityInputs.map((input) => input.inputValue()));
   }
 }
