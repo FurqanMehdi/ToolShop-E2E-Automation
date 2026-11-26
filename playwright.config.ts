@@ -1,3 +1,4 @@
+﻿
 import { defineConfig, devices } from '@playwright/test';
 import { baseURL } from './utils/env';
 
@@ -9,7 +10,15 @@ export default defineConfig({
   retries: process.env.CI ? 2 : 0,
   workers: process.env.CI ? 1 : 2,
 
-  reporter: 'html',
+  reporter: [
+  [
+    'html',
+    {
+      outputFolder: process.env.PW_REPORT_DIR || 'playwright-report',
+      open: 'never',
+    },
+  ],
+],
 
   timeout: 30_000,
 
@@ -33,6 +42,18 @@ export default defineConfig({
         launchOptions: {
           args: ['--disable-quic'],
         },
+      },
+    },
+    {
+      name: 'firefox',
+      use: {
+        ...devices['Desktop Firefox'],
+      },
+    },
+    {
+      name: 'webkit',
+      use: {
+        ...devices['Desktop Safari'],
       },
     },
   ],

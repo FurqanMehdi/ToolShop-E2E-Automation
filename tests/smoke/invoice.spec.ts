@@ -514,7 +514,6 @@ test("TC-INV-006: Verify invoice details page displays correct information @regr
 
 
 
-
 test("TC-INV-007: Verify complete invoice details after successful order @smoke", async ({
   page,
   homePage,
@@ -526,6 +525,39 @@ test("TC-INV-007: Verify complete invoice details after successful order @smoke"
 }) => {
   const user = generateUser();
   const finalPassword = `${user.password}4`;
+
+  // STEP 0: Safe network diagnostics
+  const isApiRequest = (resourceType: string) =>
+    resourceType === "xhr" || resourceType === "fetch";
+
+  page.on("request", (request) => {
+    if (isApiRequest(request.resourceType())) {
+      console.log("[TC-INV-007 REQUEST]", {
+        method: request.method(),
+        path: new URL(request.url()).pathname,
+      });
+    }
+  });
+
+  page.on("response", (response) => {
+    if (isApiRequest(response.request().resourceType())) {
+      console.log("[TC-INV-007 RESPONSE]", {
+        status: response.status(),
+        method: response.request().method(),
+        path: new URL(response.url()).pathname,
+      });
+    }
+  });
+
+  page.on("requestfailed", (request) => {
+    if (isApiRequest(request.resourceType())) {
+      console.log("[TC-INV-007 FAILED]", {
+        method: request.method(),
+        path: new URL(request.url()).pathname,
+        error: request.failure()?.errorText,
+      });
+    }
+  });
 
   // STEP 1: Register a new user
   await registerPage.openRegisterPage();
@@ -542,7 +574,6 @@ test("TC-INV-007: Verify complete invoice details after successful order @smoke"
   await registerPage.phoneInput.fill(user.phone);
   await registerPage.emailInput.fill(user.email);
 
-  // Password strength interaction
   await registerPage.passwordInput.fill(user.password);
   await registerPage.passwordInput.press("Tab");
   await registerPage.passwordInput.click();
@@ -552,6 +583,7 @@ test("TC-INV-007: Verify complete invoice details after successful order @smoke"
   await expect(registerPage.passwordStrengthLabel).toHaveText("Excellent");
 
   await registerPage.registerButton.click();
+
   await expect(page).toHaveURL(/auth\/login/);
 
   // STEP 2: Login
@@ -561,7 +593,7 @@ test("TC-INV-007: Verify complete invoice details after successful order @smoke"
 
   await expect(page).not.toHaveURL(/auth\/login/);
 
-  // STEP 3: Select an in-stock product
+  // STEP 3: Select product and add to cart
   await homePage.openHomePage();
 
   const pliersProduct = homePage.productCards
@@ -580,11 +612,11 @@ test("TC-INV-007: Verify complete invoice details after successful order @smoke"
   // STEP 5: Proceed to checkout
   await checkoutPage.proceedToCheckoutButton.click();
 
+  // STEP 6: Enter billing details
   await page.getByRole("button", {
     name: "Proceed to checkout",
   }).click();
 
-  // STEP 6: Fill billing address
   await expect(checkoutPage.countrySelect).toBeVisible({
     timeout: 10000,
   });
@@ -606,26 +638,36 @@ test("TC-INV-007: Verify complete invoice details after successful order @smoke"
 
   await checkoutPage.paymentMethodSelect.selectOption("cash-on-delivery");
 
-  // STEP 8: Complete payment and confirm order
-  // Reusing the successful sequence from TC-INV-005
+  // STEP 8: Complete payment and reach confirmation stage
   await checkoutPage.finishButton.click();
   await checkoutPage.finishButton.click();
 
   await expect(checkoutPage.finishButton).toHaveText("Confirm");
   await expect(checkoutPage.finishButton).toBeEnabled();
 
+  // STEP 9: Confirm order
   await checkoutPage.finishButton.click();
 
-  // STEP 9: Verify order confirmation
-  await expect(checkoutPage.orderConfirmation).toBeVisible({
-    timeout: 15000,
-  });
+  // STEP 10: Verify order confirmation
+  try {
+    await expect(checkoutPage.orderConfirmation).toBeVisible({
+      timeout: 15000,
+    });
+  } catch (error) {
+    console.log("[TC-INV-007 CONFIRMATION DIAGNOSTIC]", {
+      currentPath: new URL(page.url()).pathname,
+      confirmationVisible: await checkoutPage.orderConfirmation
+        .isVisible()
+        .catch(() => false),
+    });
+
+    throw error;
+  }
 
   await expect(checkoutPage.orderConfirmation).toContainText(
     "Thanks for your order!"
   );
 
-  // STEP 10: Capture generated invoice number
   const confirmationText =
     await checkoutPage.orderConfirmation.innerText();
 
@@ -642,7 +684,6 @@ test("TC-INV-007: Verify complete invoice details after successful order @smoke"
 
   await expect(invoicePage.pageTitle).toHaveText("Invoices");
 
-  // STEP 12: Find the generated invoice
   const matchingInvoice = invoicePage.invoiceRows.filter({
     hasText: generatedInvoiceNumber,
   });
@@ -651,12 +692,12 @@ test("TC-INV-007: Verify complete invoice details after successful order @smoke"
     timeout: 15000,
   });
 
-  // STEP 13: Open invoice details
+  // STEP 12: Open invoice details
   await matchingInvoice.getByRole("link", {
     name: "Details",
   }).click();
 
-  // STEP 14: Verify general information
+  // STEP 13: Verify invoice information
   await expect(invoicePage.detailInvoiceNumber).toHaveValue(
     generatedInvoiceNumber
   );
@@ -664,26 +705,28 @@ test("TC-INV-007: Verify complete invoice details after successful order @smoke"
   await expect(invoicePage.detailInvoiceDate).not.toHaveValue("");
   await expect(invoicePage.detailInvoiceTotal).not.toHaveValue("");
 
-  // STEP 15: Verify billing address fields
+  // STEP 14: Verify billing address
   await expect(invoicePage.detailStreet).toBeVisible();
-  await expect(invoicePage.detailPostalCode).toBeVisible();
-  await expect(invoicePage.detailCity).toBeVisible();
-  await expect(invoicePage.detailState).toBeVisible();
-  await expect(invoicePage.detailCountry).toBeVisible();
-
   await expect(invoicePage.detailStreet).not.toHaveValue("");
+
+  await expect(invoicePage.detailPostalCode).toBeVisible();
   await expect(invoicePage.detailPostalCode).not.toHaveValue("");
+
+  await expect(invoicePage.detailCity).toBeVisible();
   await expect(invoicePage.detailCity).not.toHaveValue("");
+
+  await expect(invoicePage.detailState).toBeVisible();
   await expect(invoicePage.detailState).not.toHaveValue("");
+
+  await expect(invoicePage.detailCountry).toBeVisible();
   await expect(invoicePage.detailCountry).not.toHaveValue("");
 
-  // STEP 16: Verify payment method
+  // STEP 15: Verify payment method
   await expect(invoicePage.detailPaymentMethod).toBeVisible();
   await expect(invoicePage.detailPaymentMethod).not.toHaveValue("");
 
-  // STEP 17: Verify purchased product
+  // STEP 16: Verify invoice product details
   await expect(invoicePage.detailProductTable).toBeVisible();
-
   await expect(invoicePage.detailProductRows).toHaveCount(1);
 
   const productRow = invoicePage.detailProductRows.first();
@@ -693,9 +736,6 @@ test("TC-INV-007: Verify complete invoice details after successful order @smoke"
 
   console.log("Invoice details verified:", generatedInvoiceNumber);
 });
-
-
-
 
 
 test("TC-INV-008: Verify invoice data matches edited checkout details @regression", async ({

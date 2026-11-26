@@ -67,6 +67,8 @@ export class CheckoutPage extends BasePage {
   readonly orderConfirmation = this.page.locator("#order-confirmation");
 
   readonly invoiceNumber = this.page.locator("#order-confirmation span");
+  
+
 
   constructor(page: Page) {
     super(page);
