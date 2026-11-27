@@ -11,14 +11,14 @@ export default defineConfig({
   workers: process.env.CI ? 1 : 2,
 
   reporter: [
-  [
-    'html',
-    {
-      outputFolder: process.env.PW_REPORT_DIR || 'playwright-report',
-      open: 'never',
-    },
+    [
+      'html',
+      {
+        outputFolder: process.env.PW_REPORT_DIR || 'playwright-report',
+        open: 'never',
+      },
+    ],
   ],
-],
 
   timeout: 30_000,
 
@@ -35,8 +35,10 @@ export default defineConfig({
   },
 
   projects: [
+    // Existing cross-browser projects
     {
       name: 'chromium',
+      testIgnore: '**/responsive/**',
       use: {
         ...devices['Desktop Chrome'],
         launchOptions: {
@@ -46,14 +48,64 @@ export default defineConfig({
     },
     {
       name: 'firefox',
+      testIgnore: '**/responsive/**',
       use: {
         ...devices['Desktop Firefox'],
       },
     },
     {
       name: 'webkit',
+      testIgnore: '**/responsive/**',
       use: {
         ...devices['Desktop Safari'],
+      },
+    },
+
+    // Responsive testing projects
+    {
+      name: 'responsive-desktop',
+      testMatch: '**/responsive/**/*.spec.ts',
+      use: {
+        ...devices['Desktop Chrome'],
+        viewport: {
+          width: 1920,
+          height: 1080,
+        },
+        launchOptions: {
+          args: ['--disable-quic'],
+        },
+      },
+    },
+    {
+      name: 'responsive-tablet',
+      testMatch: '**/responsive/**/*.spec.ts',
+      use: {
+        ...devices['Desktop Chrome'],
+        viewport: {
+          width: 768,
+          height: 1024,
+        },
+        isMobile: true,
+        hasTouch: true,
+        launchOptions: {
+          args: ['--disable-quic'],
+        },
+      },
+    },
+    {
+      name: 'responsive-mobile',
+      testMatch: '**/responsive/**/*.spec.ts',
+      use: {
+        ...devices['Desktop Chrome'],
+        viewport: {
+          width: 390,
+          height: 844,
+        },
+        isMobile: true,
+        hasTouch: true,
+        launchOptions: {
+          args: ['--disable-quic'],
+        },
       },
     },
   ],
