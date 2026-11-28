@@ -11,3 +11,8 @@ node_modules/
 .env
 .env.*
 !.env.example
+
+# Generated reports
+reports/
+
+test-backup-before-tagging/
