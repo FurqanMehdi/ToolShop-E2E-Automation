@@ -217,3 +217,184 @@ The order confirmation displays invoice number `INV-2026000018`, but My invoices
 **Evidence:** TC-INV-008 execution output and failure screenshot.
 
 **Impact:** Customer invoices may contain incorrect billing information.
+
+# BUG-A11Y-001: Language Selector Accessible Name Does Not Match Visible Text
+
+**Severity:** Serious (axe impact)  
+**Priority:** High  
+**Category:** Accessibility  
+**WCAG:** 2.5.3 – Label in Name  
+**Affected Element:** `#language`  
+**Affected Pages:** Homepage, Product Details, Product Listing, Cart  
+**Browsers:** Chromium, Firefox, WebKit (page-specific results below)
+
+### Description
+The language selector displays `EN` as its visible text but has the accessible name `Select language` through its `aria-label` attribute.
+
+The visible label is not included in the accessible name, triggering axe's `label-content-name-mismatch` violation.
+
+### Steps to Reproduce
+1. Open the Practice Software Testing website.
+2. Navigate to the homepage.
+3. Inspect the language selector in the navigation bar.
+4. Run an axe-core accessibility scan.
+5. Observe the `label-content-name-mismatch` violation for `#language`.
+
+### Actual Result
+- Visible text: `EN`
+- Accessible name: `Select language`
+- Axe reports a serious accessibility violation.
+
+### Expected Result
+The accessible name should include the visible text `EN`, so users interacting through speech recognition and assistive technologies can identify the control consistently.
+
+### Evidence
+- Axe rule: `label-content-name-mismatch`
+- Target: `#language`
+- Homepage: Chromium detected the violation.
+- Product Details, Product Listing and Cart: all three browsers detected the violation.
+
+### Suggested Fix
+Update the accessible name or visible label so the accessible name includes the visible text `EN`. Preserve a meaningful accessible name for the language selector.
+
+### Impact
+Users relying on speech recognition or assistive technologies may experience inconsistent identification of the language selector.
+
+# BUG-A11Y-002: Cart Navigation Accessible Name Does Not Match Visible Content
+
+**Severity:** Serious (axe impact)  
+**Priority:** High  
+**Category:** Accessibility  
+**WCAG:** 2.5.3 – Label in Name  
+**Affected Element:** `a[data-test="nav-cart"]`  
+**Affected Page:** Cart / Checkout  
+**Browsers:** Chromium, Firefox, WebKit
+
+### Description
+The cart navigation link has an accessible name of `cart`, but its visible content is not included in the accessible name.
+
+The mismatch triggers axe-core's `label-content-name-mismatch` accessibility violation.
+
+### Steps to Reproduce
+1. Open the Practice Software Testing website.
+2. Add a product to the cart.
+3. Navigate to the cart page.
+4. Inspect the cart navigation link.
+5. Run an axe-core accessibility scan.
+
+### Actual Result
+- Accessible name: `cart`
+- Visible content: Not included in the accessible name.
+- Axe reports a serious `label-content-name-mismatch` violation.
+
+### Expected Result
+The accessible name should include the link's visible text or other visible labeling, while retaining a meaningful description of the cart navigation control.
+
+### Evidence
+- Axe rule: `label-content-name-mismatch`
+- Target: `a[data-test="nav-cart"]`
+- Affected browsers: Chromium, Firefox and WebKit.
+- Two affected elements were reported on the cart page: the language selector and cart navigation link.
+
+### Suggested Fix
+Review the cart link's `aria-label` and visible content. Ensure its accessible name includes the visible label.
+
+### Impact
+Users relying on speech recognition and assistive technologies may have difficulty identifying or activating the cart navigation link consistently.
+
+# BUG-A11Y-003: Invalid HTML List Structure in Product Filters
+
+**Severity:** Serious (axe impact)  
+**Priority:** High  
+**Category:** Accessibility  
+**Affected Page:** Product Listing  
+**Browsers:** Chromium, Firefox, WebKit  
+**Axe Rule:** `list`
+
+### Description
+The product listing page contains invalid HTML list structures. Three `ul` elements have direct `fieldset` children instead of valid list items.
+
+This violates the expected HTML list structure and triggers axe-core's `list` accessibility violation.
+
+### Steps to Reproduce
+1. Open the Practice Software Testing website.
+2. Navigate to the Product Listing page.
+3. Inspect the product filter sections.
+4. Run an axe-core accessibility scan.
+5. Observe the `list` violation.
+
+### Actual Result
+Axe reports invalid list structures at:
+
+- `.checkbox:nth-child(2) > ul`
+- `.checkbox:nth-child(3) > ul`
+- `.checkbox:nth-child(4) > ul`
+
+The `ul` elements contain direct `fieldset` children.
+
+### Expected Result
+Each `ul` should contain valid list-item elements (`li`) as direct children. Any fieldsets and their controls should be placed within an appropriate valid list-item structure, or the markup should use a suitable alternative semantic structure.
+
+### Evidence
+- Axe rule: `list`
+- Impact: Serious
+- Three affected list structures.
+- Reproduced in Chromium, Firefox and WebKit.
+
+### Suggested Fix
+Review the product filter HTML structure. Use valid list markup, ensuring `ul` contains `li` elements directly, with fieldsets nested appropriately where required.
+
+### Impact
+Invalid semantic structure can make product filters harder to interpret and navigate for users of screen readers and other assistive technologies.
+
+# BUG-A11Y-004: ArrowDown Does Not Move Focus to Language Dropdown Options
+
+**Severity:** Moderate (provisional assessment)  
+**Priority:** Medium  
+**Category:** Accessibility / Keyboard Navigation  
+**Affected Component:** Language dropdown  
+**Browsers:** Chromium, Firefox, WebKit  
+**WCAG Mapping:** Pending further assessment
+
+### Description
+When users open the language dropdown using the keyboard and press `ArrowDown`, focus remains on the language selector button instead of moving to the first language option.
+
+This prevents the expected keyboard focus movement during the tested interaction.
+
+### Steps to Reproduce
+1. Open the Practice Software Testing website.
+2. Navigate to the language selector.
+3. Focus the selector using the keyboard.
+4. Press `Enter` to open the dropdown.
+5. Press `ArrowDown`.
+6. Inspect the active element.
+
+### Actual Result
+- Dropdown opens successfully.
+- German language option becomes visible.
+- Focus remains on the language selector button (`#language`).
+- German option (`[data-test="lang-de"]`) does not receive focus.
+
+### Expected Result
+Keyboard users should be able to navigate the language options using the interaction pattern supported by the dropdown.
+
+### Evidence
+- Automated test: `TC-A11Y-008`
+- Chromium: FAIL
+- Firefox: FAIL
+- WebKit: FAIL
+- Chromium diagnostic confirmed `document.activeElement` remained the language button.
+
+### Additional Observations
+- `Enter` opens the dropdown successfully in all three browsers.
+- `Escape` closes the dropdown successfully.
+- Focus returns to the language selector after pressing `Escape`.
+
+### Suggested Fix
+Review the language dropdown's keyboard interaction implementation. Ensure its supported keyboard pattern allows users to navigate options and that focus behavior is consistent.
+
+### Impact
+Keyboard-only users may have difficulty navigating language options if the expected keyboard interaction is not supported.
+
+### Assessment Note
+Severity and WCAG mapping are provisional. Confirm the intended dropdown interaction pattern before assigning a definitive WCAG failure.
