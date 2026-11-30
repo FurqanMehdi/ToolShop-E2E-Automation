@@ -98,7 +98,7 @@ test("TC-INV-001: Verify successful order appears in My Invoices @smoke", async 
   await checkoutPage.paymentMethodSelect.selectOption("cash-on-delivery");
 
   await checkoutPage.finishButton.click();
-  await checkoutPage.finishButton.click();
+
 
   await expect(checkoutPage.finishButton).toHaveText("Confirm");
   await expect(checkoutPage.finishButton).toBeEnabled();
