@@ -1,7 +1,9 @@
-name: Playwright Regression Test Discovery
+﻿name: Playwright Regression Test Discovery
 
 on:
   workflow_dispatch:
+  schedule:
+    - cron: "0 21 * * 6"
 
 jobs:
   regression-discovery:
