@@ -1,4 +1,4 @@
-﻿name: Playwright Regression Test Discovery
+﻿name: Playwright Regression Tests
 
 on:
   workflow_dispatch:
@@ -6,10 +6,10 @@ on:
     - cron: "0 21 * * 6"
 
 jobs:
-  regression-discovery:
+  regression-tests:
     name: Regression - ${{ matrix.browser }}
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 60
 
     strategy:
       fail-fast: false
@@ -29,5 +29,19 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Discover regression tests
-        run: npx playwright test --project=${{ matrix.browser }} --grep "@regression" --list
+      - name: Install Playwright browser
+        run: npx playwright install --with-deps ${{ matrix.browser }}
+
+      - name: Execute regression tests
+        run: npx playwright test --project=${{ matrix.browser }} --grep "@regression"
+
+      - name: Upload regression reports and evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-regression-${{ matrix.browser }}-${{ github.run_number }}
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 14
+          if-no-files-found: warn
