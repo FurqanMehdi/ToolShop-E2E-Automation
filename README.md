@@ -83,7 +83,7 @@ ToolShop-E2E-Automation/
 ### Installation
 
 ```bash
-git clone YOUR_OFFICIAL_REPOSITORY_URL
+git clone https://github.com/FurqanMehdi/ToolShop-E2E-Automation.git
 cd ToolShop-E2E-Automation
 npm ci
 npx playwright install
