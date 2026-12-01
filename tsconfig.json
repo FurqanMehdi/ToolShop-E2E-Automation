@@ -1,4 +1,4 @@
-﻿{
+{
   "compilerOptions": {
     "target": "ES2022",
     "module": "NodeNext",
@@ -20,8 +20,8 @@
     "api/**/*.ts",
     "utils/**/*.ts",
     "test-data/**/*.ts",
+    "database/**/*.ts",
     "tests/**/*.ts",
     "playwright.config.ts"
   ]
 }
-

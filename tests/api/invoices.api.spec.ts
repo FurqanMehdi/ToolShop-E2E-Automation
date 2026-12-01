@@ -1,5 +1,8 @@
 import { test, expect } from "../fixtures/test-fixtures";
 import { apiConfig } from "../../config/api/api-config";
+import { registerAndLoginUser } from "../../utils/auth.helper";
+import { RegisterPage } from "../../pages/RegisterPage";
+import { LoginPage } from "../../pages/LoginPage";
 
 test.describe("Invoice API", () => {
   test("API-116: Reject invoice list request without authentication", async ({ request }) => {
@@ -3097,49 +3100,153 @@ test.describe("Invoice API", () => {
     expect(response.status()).toBe(404);
   });
 
-
-test("API-252: Reject guest invoice creation with a numeric email", async ({ request }) => {
-  const response = await request.post(
-    `${apiConfig.baseURL}/invoices/guest`,
-    {
+  test("API-252: Reject guest invoice creation with a numeric email", async ({ request }) => {
+    const response = await request.post(`${apiConfig.baseURL}/invoices/guest`, {
       data: {
         guest_email: 12345,
         guest_first_name: "Test",
         guest_last_name: "Customer",
       },
-    },
-  );
+    });
 
-  expect(response.status()).toBe(404);
-});
+    expect(response.status()).toBe(404);
+  });
 
-test("API-253: Reject guest invoice creation with a boolean email", async ({ request }) => {
-  const response = await request.post(
-    `${apiConfig.baseURL}/invoices/guest`,
-    {
+  test("API-253: Reject guest invoice creation with a boolean email", async ({ request }) => {
+    const response = await request.post(`${apiConfig.baseURL}/invoices/guest`, {
       data: {
         guest_email: true,
         guest_first_name: "Test",
         guest_last_name: "Customer",
       },
-    },
-  );
+    });
 
-  expect(response.status()).toBe(404);
-});
+    expect(response.status()).toBe(404);
+  });
 
-test("API-254: Reject guest invoice creation with an array email", async ({ request }) => {
-  const response = await request.post(
-    `${apiConfig.baseURL}/invoices/guest`,
-    {
+  test("API-254: Reject guest invoice creation with an array email", async ({ request }) => {
+    const response = await request.post(`${apiConfig.baseURL}/invoices/guest`, {
       data: {
         guest_email: ["test@example.com"],
         guest_first_name: "Test",
         guest_last_name: "Customer",
       },
-    },
-  );
+    });
 
-  expect(response.status()).toBe(404);
-});
+    expect(response.status()).toBe(404);
+  });
+
+  test("SEC-003: Prevent User B from accessing User A's invoice", async ({
+    browser,
+    request,
+    page,
+    registerPage,
+    loginPage,
+    homePage,
+    productDetailPage,
+    checkoutPage,
+  }) => {
+    // STEP 1: Register and authenticate User A
+    const userA = await registerAndLoginUser(page, registerPage, loginPage);
+
+    // STEP 2: User A purchases a product
+    await homePage.openHomePage();
+
+    const pliersProduct = homePage.productCards.filter({ hasText: "Pliers" }).last();
+
+    await expect(pliersProduct).toBeVisible();
+    await pliersProduct.click();
+
+    await expect(productDetailPage.addToCartButton).toBeEnabled();
+    await productDetailPage.addToCartButton.click();
+
+    await page.locator('[data-test="nav-cart"]').click();
+    await checkoutPage.proceedToCheckoutButton.click();
+
+    await page
+      .getByRole("button", {
+        name: "Proceed to checkout",
+      })
+      .click();
+
+    await expect(checkoutPage.countrySelect).toBeVisible();
+
+    await checkoutPage.countrySelect.selectOption(userA.country);
+    await checkoutPage.postalCodeInput.fill(userA.postalCode);
+    await checkoutPage.houseNumberInput.fill(userA.houseNumber);
+
+    await expect(checkoutPage.streetInput).not.toHaveValue("");
+    await expect(checkoutPage.cityInput).not.toHaveValue("");
+    await expect(checkoutPage.stateInput).not.toHaveValue("");
+
+    await checkoutPage.proceedBillingButton.click();
+
+    await expect(checkoutPage.paymentMethodSelect).toBeVisible();
+    await checkoutPage.paymentMethodSelect.selectOption("cash-on-delivery");
+
+    await checkoutPage.finishButton.click();
+    await checkoutPage.finishButton.click();
+
+    await expect(checkoutPage.finishButton).toHaveText("Confirm");
+    await expect(checkoutPage.finishButton).toBeEnabled();
+
+    // STEP 3: Capture User A's invoice
+    const invoiceResponsePromise = page.waitForResponse(
+      (response) => response.request().method() === "POST" && response.url().includes("/invoices"),
+      { timeout: 15000 },
+    );
+
+    await checkoutPage.finishButton.click();
+
+    const invoiceResponse = await invoiceResponsePromise;
+
+    expect(invoiceResponse.status()).toBe(201);
+
+    const invoiceBody = await invoiceResponse.json();
+
+    expect(invoiceBody.id).toBeTruthy();
+    expect(invoiceBody.user_id).toBeTruthy();
+
+    const invoiceId = invoiceBody.id;
+
+    // STEP 4: Register a separate User B in an isolated browser context
+    const userBContext = await browser.newContext();
+
+    try {
+      const userBPage = await userBContext.newPage();
+      const userBRegisterPage = new RegisterPage(userBPage);
+      const userBLoginPage = new LoginPage(userBPage);
+
+      const userB = await registerAndLoginUser(userBPage, userBRegisterPage, userBLoginPage);
+
+      // STEP 5: Obtain User B's API access token
+      const loginResponse = await request.post(`${apiConfig.baseURL}/users/login`, {
+        data: {
+          email: userB.email,
+          password: `${userB.password}4`,
+        },
+      });
+
+      expect(loginResponse.status()).toBe(200);
+
+      const loginBody = await loginResponse.json();
+
+      expect(loginBody.access_token).toBeTruthy();
+
+      // STEP 6: User B attempts to retrieve User A's invoice
+      const unauthorizedInvoiceResponse = await request.get(
+        `${apiConfig.baseURL}/invoices/${invoiceId}`,
+        {
+          headers: {
+            Authorization: `Bearer ${loginBody.access_token}`,
+          },
+        },
+      );
+
+      // Another user's invoice must not be accessible
+      expect([403, 404]).toContain(unauthorizedInvoiceResponse.status());
+    } finally {
+      await userBContext.close();
+    }
+  });
 });

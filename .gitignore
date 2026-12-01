@@ -1,5 +1,4 @@
-
-# Playwright
+﻿# Playwright
 node_modules/
 /test-results/
 /playwright-report/
@@ -15,4 +14,11 @@ node_modules/
 # Generated reports
 reports/
 
+# Local SQLite databases
+database/*.db
+database/*.db-*
+database/*.sqlite
+database/*.sqlite-*
+
+# Local test backup
 test-backup-before-tagging/

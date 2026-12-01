@@ -1037,4 +1037,59 @@ test("API-046: Delete product specification with invalid authentication", async 
   expect(response.status()).toBe(401);
 });
 
+
+test("SEC-006: Handle harmless injection-like search inputs safely", async ({
+  request,
+}) => {
+  const payloads = [
+    "' OR '1'='1",
+    '"; --',
+    "<script>alert(1)</script>",
+  ];
+
+  for (const payload of payloads) {
+    const response = await request.get(
+      `${apiConfig.baseURL}/products/search`,
+      {
+        params: { q: payload },
+      },
+    );
+
+    // Search should not produce a server error
+    expect(response.status()).toBe(200);
+    expect(response.headers()["content-type"]).toContain("application/json");
+
+    const responseBody: unknown = await response.json();
+
+    // Validate the normal search response structure
+    expect(responseBody).toEqual(
+      expect.objectContaining({
+        data: expect.any(Array),
+      }),
+    );
+
+    if (
+      typeof responseBody !== "object" ||
+      responseBody === null ||
+      !("data" in responseBody) ||
+      !Array.isArray(responseBody.data)
+    ) {
+      throw new Error("Invalid search response for injection-like input.");
+    }
+
+    // These inputs should not return an unexpected full product catalogue
+    const baselineResponse = await request.get(
+      `${apiConfig.baseURL}/products`,
+    );
+
+    expect(baselineResponse.status()).toBe(200);
+
+    const baselineBody = await baselineResponse.json();
+
+    expect(responseBody.data.length).toBeLessThan(
+      baselineBody.data.length,
+    );
+  }
+});
+
 });

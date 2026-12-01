@@ -112,4 +112,42 @@ test.describe("Authentication API", () => {
     // Step 2: Verify authentication is rejected
     expect(response.status()).toBe(401);
   });
+
+
+test("SEC-007: Prevent sensitive information exposure in login response", async ({
+  request,
+}) => {
+  const response = await request.post(`${apiConfig.baseURL}/users/login`, {
+    data: {
+      email: "customer@practicesoftwaretesting.com",
+      password: "welcome01",
+    },
+  });
+
+  expect(response.status()).toBe(200);
+
+  const responseBody: unknown = await response.json();
+
+  expect(responseBody).toEqual({
+    access_token: expect.any(String),
+    token_type: expect.stringMatching(/^bearer$/i),
+    expires_in: expect.any(Number),
+  });
+
+  if (
+    typeof responseBody !== "object" ||
+    responseBody === null
+  ) {
+    throw new Error("Invalid login response.");
+  }
+
+  const responseFields = Object.keys(responseBody);
+
+  expect(responseFields).not.toContain("password");
+  expect(responseFields).not.toContain("password_hash");
+  expect(responseFields).not.toContain("email");
+  expect(responseFields).not.toContain("phone");
+  expect(responseFields).not.toContain("address");
+});
+
 });

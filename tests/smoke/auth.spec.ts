@@ -1,4 +1,4 @@
-import { test, expect } from "../fixtures/test-fixtures";
+﻿import { test, expect } from "../fixtures/test-fixtures";
 import { generateUser } from "../../test-data/users";
 import { generateUniqueEmail } from "../../utils/test-data-generator";
 import { validTestData, invalidTestData } from "../../test-data/validation-data";
@@ -131,10 +131,7 @@ test.describe("Authentication - Login", () => {
     await registerPage.openRegisterPage();
 
     await expect(registerPage.emailInput).toHaveAttribute("type", "text");
-    await expect(registerPage.passwordInput).toHaveAttribute(
-      "type",
-      "password",
-    );
+    await expect(registerPage.passwordInput).toHaveAttribute("type", "password");
 
     await expect(registerPage.countrySelect).toHaveValue("");
 
@@ -363,9 +360,7 @@ test.describe("Authentication - Login", () => {
 
     await registerPage.registerButton.click();
 
-    await expect(
-      page.getByText("Password must be minimal 6 characters long."),
-    ).toBeVisible();
+    await expect(page.getByText("Password must be minimal 6 characters long.")).toBeVisible();
   });
 
   test("TC-AUTH-021 - Registration displays password requirements @regression", async ({
@@ -375,13 +370,9 @@ test.describe("Authentication - Login", () => {
     await registerPage.openRegisterPage();
 
     await expect(page.getByText("Be at least 8 characters long")).toBeVisible();
-    await expect(
-      page.getByText("Contain both uppercase and lowercase letters"),
-    ).toBeVisible();
+    await expect(page.getByText("Contain both uppercase and lowercase letters")).toBeVisible();
     await expect(page.getByText("Include at least one number")).toBeVisible();
-    await expect(
-      page.getByText("Have at least one special symbol"),
-    ).toBeVisible();
+    await expect(page.getByText("Have at least one special symbol")).toBeVisible();
   });
 
   test("TC-AUTH-022 - Password uppercase and lowercase requirement validation @regression", async ({
@@ -392,9 +383,7 @@ test.describe("Authentication - Login", () => {
 
     await registerPage.passwordInput.fill("furqan@123");
 
-    await expect(
-      page.getByText("Contain both uppercase and lowercase letters"),
-    ).toBeVisible();
+    await expect(page.getByText("Contain both uppercase and lowercase letters")).toBeVisible();
   });
 
   test("TC-AUTH-023 - Password number requirement is displayed @regression", async ({
@@ -416,9 +405,7 @@ test.describe("Authentication - Login", () => {
 
     await registerPage.passwordInput.fill("Furqan123");
 
-    await expect(
-      page.getByText("Have at least one special symbol"),
-    ).toBeVisible();
+    await expect(page.getByText("Have at least one special symbol")).toBeVisible();
   });
 
   test("TC-AUTH-025 - Valid password satisfies all password requirements @regression", async ({
@@ -430,13 +417,9 @@ test.describe("Authentication - Login", () => {
     await registerPage.passwordInput.fill("Furqan@123");
 
     await expect(page.getByText("Be at least 8 characters long")).toBeVisible();
-    await expect(
-      page.getByText("Contain both uppercase and lowercase letters"),
-    ).toBeVisible();
+    await expect(page.getByText("Contain both uppercase and lowercase letters")).toBeVisible();
     await expect(page.getByText("Include at least one number")).toBeVisible();
-    await expect(
-      page.getByText("Have at least one special symbol"),
-    ).toBeVisible();
+    await expect(page.getByText("Have at least one special symbol")).toBeVisible();
   });
 
   test("TC-AUTH-026 - Password strength updates after password modification @regression", async ({
@@ -450,10 +433,7 @@ test.describe("Authentication - Login", () => {
     await registerPage.passwordInput.press("Tab");
 
     // Verify initial strength bar is not updated
-    await expect(registerPage.passwordStrengthBar).toHaveAttribute(
-      "style",
-      /width:\s*0%/,
-    );
+    await expect(registerPage.passwordStrengthBar).toHaveAttribute("style", /width:\s*0%/);
 
     // Modify password
     await registerPage.passwordInput.click();
@@ -465,10 +445,7 @@ test.describe("Authentication - Login", () => {
 
     await expect(registerPage.passwordStrengthBar).toHaveClass(/excellent/);
 
-    await expect(registerPage.passwordStrengthBar).toHaveAttribute(
-      "style",
-      /width:\s*100%/,
-    );
+    await expect(registerPage.passwordStrengthBar).toHaveAttribute("style", /width:\s*100%/);
   });
 
   test("TC-AUTH-027 - Password strength displays Weak @regression", async ({
@@ -565,14 +542,11 @@ test.describe("Authentication - Login", () => {
     await registerPage.passwordInput.press("End");
     await registerPage.passwordInput.press("Backspace");
     console.log(
-      "Final Password:",
-      await registerPage.passwordInput.inputValue(),
+      "Password field is populated:",
+      (await registerPage.passwordInput.inputValue()).length > 0,
     );
 
-    console.log(
-      "Final Strength:",
-      await registerPage.passwordStrengthLabel.textContent(),
-    );
+    console.log("Final Strength:", await registerPage.passwordStrengthLabel.textContent());
 
     await expect(registerPage.passwordStrengthLabel).toHaveText("Excellent");
 
@@ -616,10 +590,7 @@ test.describe("Authentication - Login", () => {
     // Verify password strength
     await expect(registerPage.passwordStrengthLabel).toHaveText("Excellent");
     await expect(registerPage.passwordStrengthBar).toHaveClass(/excellent/);
-    await expect(registerPage.passwordStrengthBar).toHaveAttribute(
-      "style",
-      /width:\s*100%/,
-    );
+    await expect(registerPage.passwordStrengthBar).toHaveAttribute("style", /width:\s*100%/);
 
     // Submit registration
     await registerPage.registerButton.click();
@@ -636,9 +607,7 @@ test.describe("Authentication - Login", () => {
       timeout: 10000,
     });
   });
-  test("TC-AUTH-033 - Login password visibility toggle @regression", async ({
-    loginPage,
-  }) => {
+  test("TC-AUTH-033 - Login password visibility toggle @regression", async ({ loginPage }) => {
     await loginPage.openLoginPage();
 
     await loginPage.passwordInput.fill("TestPassword123");
@@ -662,10 +631,7 @@ test.describe("Authentication - Login", () => {
     await registerPage.passwordInput.fill("TestPassword123");
 
     // Password should initially be hidden
-    await expect(registerPage.passwordInput).toHaveAttribute(
-      "type",
-      "password",
-    );
+    await expect(registerPage.passwordInput).toHaveAttribute("type", "password");
 
     // Click eye icon to show password
     await registerPage.passwordVisibilityButton.click();
@@ -675,56 +641,53 @@ test.describe("Authentication - Login", () => {
     // Click again to hide password
     await registerPage.passwordVisibilityButton.click();
 
-    await expect(registerPage.passwordInput).toHaveAttribute(
-      "type",
-      "password",
-    );
+    await expect(registerPage.passwordInput).toHaveAttribute("type", "password");
   });
 
   test("TC-AUTH-035 - Registration rejects an already registered email @regression", async ({
-  registerPage,
-  page,
-}) => {
-  await registerPage.openRegisterPage();
+    registerPage,
+    page,
+  }) => {
+    await registerPage.openRegisterPage();
 
-  const user = generateUser();
+    const user = generateUser();
 
-  await registerPage.firstNameInput.fill(user.firstName);
-  await registerPage.lastNameInput.fill(user.lastName);
-  await registerPage.dobInput.fill(user.dateOfBirth);
+    await registerPage.firstNameInput.fill(user.firstName);
+    await registerPage.lastNameInput.fill(user.lastName);
+    await registerPage.dobInput.fill(user.dateOfBirth);
 
-  await registerPage.countrySelect.selectOption(user.country);
-  await registerPage.postalCodeInput.fill(user.postalCode);
-  await registerPage.houseNumberInput.fill(user.houseNumber);
+    await registerPage.countrySelect.selectOption(user.country);
+    await registerPage.postalCodeInput.fill(user.postalCode);
+    await registerPage.houseNumberInput.fill(user.houseNumber);
 
-  await expect(registerPage.streetInput).not.toHaveValue("", {
-    timeout: 30000,
+    await expect(registerPage.streetInput).not.toHaveValue("", {
+      timeout: 30000,
+    });
+
+    await registerPage.phoneInput.fill(user.phone);
+
+    // Use an existing registered email
+    await registerPage.emailInput.fill("thdevfive@gmail.com");
+
+    await registerPage.passwordInput.fill(user.password);
+    await registerPage.passwordInput.press("Tab");
+
+    await registerPage.passwordInput.click();
+    await registerPage.passwordInput.press("End");
+    await registerPage.passwordInput.pressSequentially("4");
+
+    await expect(registerPage.passwordStrengthLabel).toHaveText("Excellent");
+
+    // Submit registration once
+    await registerPage.registerButton.click();
+
+    // Verify duplicate email validation
+    await expect(page.getByText("A customer with this email address already exists.")).toBeVisible({
+      timeout: 10000,
+    });
+
+    await expect(page).toHaveURL(/auth\/register/);
   });
-
-  await registerPage.phoneInput.fill(user.phone);
-
-  // Use an existing registered email
-  await registerPage.emailInput.fill("thdevfive@gmail.com");
-
-  await registerPage.passwordInput.fill(user.password);
-  await registerPage.passwordInput.press("Tab");
-
-  await registerPage.passwordInput.click();
-  await registerPage.passwordInput.press("End");
-  await registerPage.passwordInput.pressSequentially("4");
-
-  await expect(registerPage.passwordStrengthLabel).toHaveText("Excellent");
-
-  // Submit registration once
-  await registerPage.registerButton.click();
-
-  // Verify duplicate email validation
-  await expect(
-    page.getByText("A customer with this email address already exists.")
-  ).toBeVisible({ timeout: 10000 });
-
-  await expect(page).toHaveURL(/auth\/register/);
-});
 
   test("TC-AUTH-036 - Registration rejects non-numeric phone number @regression", async ({
     registerPage,
@@ -813,9 +776,7 @@ test.describe("Authentication - Login", () => {
     await registerPage.registerButton.click();
 
     // Verify invalid DOB validation
-    await expect(
-      page.getByText("Please enter a valid date in YYYY-MM-DD format."),
-    ).toBeVisible();
+    await expect(page.getByText("Please enter a valid date in YYYY-MM-DD format.")).toBeVisible();
 
     await expect(page).toHaveURL(/auth\/register/);
   });
@@ -933,7 +894,7 @@ test.describe("Authentication - Login", () => {
     loginPage,
     page,
   }) => {
-     const unregisteredEmail = generateUniqueEmail("unknown");
+    const unregisteredEmail = generateUniqueEmail("unknown");
 
     await loginPage.openLoginPage();
 
@@ -949,10 +910,7 @@ test.describe("Authentication - Login", () => {
     await expect(page).toHaveURL(/auth\/login/);
   });
 
-  test("TC-AUTH-041 - Login fails with empty email @regression", async ({
-    loginPage,
-    page,
-  }) => {
+  test("TC-AUTH-041 - Login fails with empty email @regression", async ({ loginPage, page }) => {
     await loginPage.openLoginPage();
 
     // Enter password but leave email empty
@@ -968,10 +926,7 @@ test.describe("Authentication - Login", () => {
     await expect(page).toHaveURL(/auth\/login/);
   });
 
-  test("TC-AUTH-042 - Login fails with empty password @regression", async ({
-    loginPage,
-    page,
-  }) => {
+  test("TC-AUTH-042 - Login fails with empty password @regression", async ({ loginPage, page }) => {
     await loginPage.openLoginPage();
 
     // Enter email but leave password empty
@@ -981,10 +936,7 @@ test.describe("Authentication - Login", () => {
     await loginPage.loginButton.click();
 
     // Verify password required validation
-    await expect(loginPage.passwordInput).toHaveAttribute(
-      "aria-invalid",
-      "true",
-    );
+    await expect(loginPage.passwordInput).toHaveAttribute("aria-invalid", "true");
 
     // Verify user remains on login page
     await expect(page).toHaveURL(/auth\/login/);
@@ -1003,10 +955,7 @@ test.describe("Authentication - Login", () => {
     await expect(loginPage.emailInput).toHaveAttribute("aria-invalid", "true");
 
     // Verify password validation
-    await expect(loginPage.passwordInput).toHaveAttribute(
-      "aria-invalid",
-      "true",
-    );
+    await expect(loginPage.passwordInput).toHaveAttribute("aria-invalid", "true");
 
     // Verify user remains on login page
     await expect(page).toHaveURL(/auth\/login/);
@@ -1197,9 +1146,7 @@ test.describe("Authentication - Login", () => {
     // Verify email field and submit button
     await expect(page.locator('[data-test="email"]')).toBeVisible();
 
-    await expect(
-      page.locator('[data-test="forgot-password-submit"]'),
-    ).toBeVisible();
+    await expect(page.locator('[data-test="forgot-password-submit"]')).toBeVisible();
   });
 
   test("TC-AUTH-049 - Forgot password request with registered email @regression", async ({
@@ -1258,7 +1205,7 @@ test.describe("Authentication - Login", () => {
     loginPage,
     page,
   }) => {
-      const unregisteredEmail = generateUniqueEmail("unknown");
+    const unregisteredEmail = generateUniqueEmail("unknown");
 
     // Open Forgot Password page
     await loginPage.openLoginPage();
@@ -1271,8 +1218,7 @@ test.describe("Authentication - Login", () => {
 
     // Capture API response before submitting
     const responsePromise = page.waitForResponse(
-      (response) =>
-        response.status() === 422 && response.request().method() === "POST",
+      (response) => response.status() === 422 && response.request().method() === "POST",
     );
 
     await page.locator('[data-test="forgot-password-submit"]').click();
@@ -1283,21 +1229,15 @@ test.describe("Authentication - Login", () => {
     // Verify backend validation
     expect(response.status()).toBe(422);
     expect(responseBody.message).toBe("The selected email is invalid.");
-    expect(responseBody.errors.email).toContain(
-      "The selected email is invalid.",
-    );
+    expect(responseBody.errors.email).toContain("The selected email is invalid.");
 
     // Verify frontend displays the validation error
-    await expect(
-      page.getByText("The selected email is invalid.", { exact: true }),
-    ).toBeVisible({ timeout: 3000 });
+    await expect(page.getByText("The selected email is invalid.", { exact: true })).toBeVisible({
+      timeout: 3000,
+    });
   });
 
-  test("TC-AUTH-051 - Logout successfully @smoke", async ({
-    registerPage,
-    loginPage,
-    page,
-  }) => {
+  test("TC-AUTH-051 - Logout successfully @smoke", async ({ registerPage, loginPage, page }) => {
     const user = generateUser();
     const finalPassword = `${user.password}4`;
 
@@ -1350,5 +1290,66 @@ test.describe("Authentication - Login", () => {
     });
 
     await expect(loginPage.loginButton).toBeVisible();
+  });
+
+  test("SEC-004: Prevent access to protected invoice page after logout", async ({
+    registerPage,
+    loginPage,
+    page,
+  }) => {
+    const user = generateUser();
+    const finalPassword = `${user.password}4`;
+
+    // Register a new user
+    await registerPage.openRegisterPage();
+    await registerPage.firstNameInput.fill(user.firstName);
+    await registerPage.lastNameInput.fill(user.lastName);
+    await registerPage.dobInput.fill(user.dateOfBirth);
+    await registerPage.countrySelect.selectOption(user.country);
+    await registerPage.postalCodeInput.fill(user.postalCode);
+    await registerPage.houseNumberInput.fill(user.houseNumber);
+
+    await expect(registerPage.streetInput).not.toHaveValue("", {
+      timeout: 30000,
+    });
+
+    await registerPage.phoneInput.fill(user.phone);
+    await registerPage.emailInput.fill(user.email);
+    await registerPage.passwordInput.fill(user.password);
+    await registerPage.passwordInput.press("Tab");
+    await registerPage.passwordInput.click();
+    await registerPage.passwordInput.press("End");
+    await registerPage.passwordInput.pressSequentially("4");
+
+    await registerPage.registerButton.click();
+
+    await expect(page).toHaveURL(/auth\/login/, { timeout: 10000 });
+
+    // Login
+    await loginPage.login(user.email, finalPassword);
+    await expect(page).not.toHaveURL(/auth\/login/, { timeout: 10000 });
+
+    // Open protected invoice page
+    await page.goto("/account/invoices");
+
+    await expect(page.locator('[data-test="page-title"]')).toHaveText("Invoices");
+
+    // Logout
+    await page.locator('[data-test="nav-menu"]').click();
+    await page.locator('[data-test="nav-sign-out"]').click();
+
+    await expect(page).toHaveURL(/auth\/login/, { timeout: 10000 });
+
+    // Verify browser Back does not restore protected content
+    await page.goBack();
+
+    await expect(page).toHaveURL(/auth\/login/, { timeout: 10000 });
+    await expect(page.locator('[data-test="page-title"]')).not.toBeVisible();
+
+    // Verify direct URL access is blocked after logout
+    await page.goto("/account/invoices");
+
+    await expect(page).toHaveURL(/auth\/login/, { timeout: 10000 });
+    await expect(page.locator('[data-test="page-title"]')).not.toBeVisible();
   });
 });
