@@ -1,6 +1,3 @@
-# ToolShop-E2E-Automation
-End-to-end test automation framework using Playwright and TypeScript, covering UI, API, database, cross-browser, responsive, accessibility, visual, performance, and security testing.
-
 # ToolShop E2E Automation
 
 A comprehensive **End-to-End Test Automation Framework** built with **Playwright and TypeScript**, designed to demonstrate practical Software Quality Assurance (SQA) engineering skills.
